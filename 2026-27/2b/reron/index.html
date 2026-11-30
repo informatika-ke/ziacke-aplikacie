@@ -1,18 +1,1072 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divy sveta architektúry – Kvíz</title>
+    <style>
+        /* =====================================================================
+           1. PREMENNÉ FARIEB A ROZMEROV (Pravidlo 60 - 30 - 10)
+           Tu si môžeš jednoducho upraviť farby a základné rozmery celej aplikácie.
+           ===================================================================== */
+        :root {
+            /* Hlavná paleta 60 - 30 - 10 */
+            --farba-pozadie-bezova: #F3ECE0;      /* 60 % - Dominujúca béžová */
+            --farba-biela: #FFFFFF;               /* 30 % - Sekundárna čisto biela */
+            --farba-cierna: #141414;              /* 10 % - Akcentová čierna */
+
+            /* Doplnkové funkčné farby */
+            --farba-spravne-zelena: #6B9E78;      /* Tlmená zelená pre správnu odpoveď */
+            --farba-nespravne-cervena: #C86D6D;   /* Tlmená červená pre chybnú odpoveď */
+            --farba-autor-siva: #DFDFDF;          /* Svetlosivá pre štítok autora */
+            --farba-hviezda-zlta: #FFD23F;        /* Žiarivo žltá pre získané hviezdy */
+            --farba-hviezda-prazdna: #5A5A5A;     /* Sivý stred prázdnej hviezdy */
+
+            /* Zaoblenie a rámčeky */
+            --zaoblenie-boxu: 14px;
+            --odsadenie-2cm: clamp(14px, 2cm, 75px); /* 2 cm na desktope, plynule prispôsobené menším displejom */
+        }
+
+        /* =====================================================================
+           2. ZÁKLADNÉ NASTAVENIA STRÁNKY A ROZLOŽENIA
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--farba-pozadie-bezova);
+            color: var(--farba-cierna);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Hlavný kontajner snímky na celú obrazovku */
+        .snimka-obal {
+            position: relative;
+            width: 100vw;
+            min-height: 100vh;
+            background-color: var(--farba-pozadie-bezova);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.8vw;
+        }
+
+        /* =====================================================================
+           3. DVOJITÉ OKRAJOVÉ RÁMČEKY SNÍMKY
+           - Úvodná (1.) a Záverečná (17.) snímka:
+             Vonkajší biely rámček = 2 : 297 šírky snímky (cca 0.6734vw)
+             Vnútorný čierny rámček = 5 : 297 šírky snímky (cca 1.6835vw)
+           - Otázkové snímky (2. až 16.):
+             Presne 2× tenšie: 1 : 297 (0.3367vw) a 2.5 : 297 (0.8417vw)
+           ===================================================================== */
+        .ramcek-vonkajsi-biely {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            border-style: solid;
+            border-color: var(--farba-biela);
+            border-width: calc(100vw * 2 / 297);
+            transition: border-width 0.25s ease;
+        }
+
+        .ramcek-vnutorny-cierny {
+            position: fixed;
+            inset: calc(100vw * 2 / 297);
+            pointer-events: none;
+            z-index: 50;
+            border-style: solid;
+            border-color: var(--farba-cierna);
+            border-width: calc(100vw * 5 / 297);
+            transition: inset 0.25s ease, border-width 0.25s ease;
+        }
+
+        /* 2× tenšie okrajové rámčeky pre otázkové snímky (2 až 16) */
+        body.rezim-otazka .ramcek-vonkajsi-biely {
+            border-width: calc(100vw * 1 / 297);
+        }
+
+        body.rezim-otazka .ramcek-vnutorny-cierny {
+            inset: calc(100vw * 1 / 297);
+            border-width: calc(100vw * 2.5 / 297);
+        }
+
+        /* Vnútorný bezpečný priestor vo vnútri okrajových rámčekov */
+        .obsah-snimky {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            height: 100%;
+            padding: calc(100vw * 7 / 297 + 12px);
+        }
+
+        body.rezim-otazka .obsah-snimky {
+            padding: calc(100vw * 3.5 / 297 + 10px);
+        }
+
+        /* =====================================================================
+           4. SPOLOČNÉ VIZUÁLNE PRVKY (Biele obdĺžniky a čiernobiele tlačidlá)
+           ===================================================================== */
+        .biely-obdlznik {
+            background-color: var(--farba-biela);
+            color: var(--farba-cierna);
+            border-radius: var(--zaoblenie-boxu);
+            padding: 12px 26px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        /* Akčné tlačidlá: Spustiť kvíz, Ďalej, Hrať znovu */
+        .tlacidlo-akcia {
+            background-color: var(--farba-biela);
+            color: var(--farba-cierna);
+            border: 2.5px solid var(--farba-cierna);
+            border-radius: var(--zaoblenie-boxu);
+            padding: 13px 34px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            user-select: none;
+        }
+
+        .tlacidlo-akcia:hover {
+            background-color: var(--farba-cierna);
+            color: var(--farba-biela);
+            transform: translateY(-2px);
+        }
+
+        .tlacidlo-akcia:active {
+            transform: translateY(0);
+        }
+
+        .skryte {
+            display: none !important;
+        }
+
+        /* =====================================================================
+           5. SNÍMKA Č. 1 – ÚVODNÁ OBRAZOVKA
+           ===================================================================== */
+        #obrazovka-uvod {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 8px 0;
+        }
+
+        .uvod-hlavicka {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .uvod-nadpis {
+            font-size: clamp(1.6rem, 3vw, 2.7rem);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            padding: 14px 36px;
+        }
+
+        .uvod-podnadpis {
+            font-size: clamp(1rem, 1.4vw, 1.25rem);
+            font-weight: 500;
+            padding: 10px 28px;
+        }
+
+        .uvod-obrazok-obal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--farba-biela);
+            padding: 14px;
+            border-radius: calc(var(--zaoblenie-boxu) + 4px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+            max-width: 780px;
+            width: 90%;
+        }
+
+        .uvod-obrazok-obal img {
+            width: 100%;
+            max-height: 44vh;
+            object-fit: cover;
+            border-radius: var(--zaoblenie-boxu);
+            display: block;
+        }
+
+        /* Spodný riadok na úvode: Tlačidlo Spustiť kvíz + štítok autora vedľa neho */
+        .uvod-spodok {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 6px;
+        }
+
+        .autor-stitok {
+            background-color: var(--farba-autor-siva);
+            color: var(--farba-cierna);
+            border-radius: var(--zaoblenie-boxu);
+            padding: 11px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1.5px solid rgba(20, 20, 20, 0.25);
+        }
+
+        /* =====================================================================
+           6. SNÍMKY Č. 2 AŽ 16 – OTÁZKOVÉ OBRAZOVKY
+           ===================================================================== */
+        #obrazovka-kviz {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        /* Horný riadok: Skóre vľavo hore, Otázka hore v strede */
+        .kviz-horny-riadok {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .skore-box {
+            justify-self: start;
+            font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+            font-weight: 700;
+            padding: 10px 20px;
+            white-space: nowrap;
+        }
+
+        .otazka-nadpis-box {
+            justify-self: center;
+            font-size: clamp(1.1rem, 1.7vw, 1.55rem);
+            font-weight: 700;
+            padding: 11px 32px;
+        }
+
+        /* Stredná časť: Obrázok stavby v bielom zaoblenom rámčeku s presahom 2 cm */
+        .stavba-stred-obal {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+        }
+
+        .stavba-biely-ramcek {
+            background-color: var(--farba-biela);
+            /* Presah 2 cm na každú stranu okolo obrázka */
+            padding: clamp(12px, 2cm, 56px);
+            border-radius: calc(var(--zaoblenie-boxu) + 8px);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.07);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 92vw;
+        }
+
+        .stavba-biely-ramcek img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: min(68vw, 760px);
+            max-height: 41vh;
+            object-fit: contain;
+            border-radius: var(--zaoblenie-boxu);
+        }
+
+        /* Spodná časť: 4 možnosti (2 vľavo, 2 vpravo) + tlačidlo Ďalej na priesečníku uhlopriečok */
+        .odpovede-sekcia {
+            width: 100%;
+            /* Vzdialenosť 2 cm od vnútorného okraja obvodového rámčeka snímky */
+            padding-left: var(--odsadenie-2cm);
+            padding-right: var(--odsadenie-2cm);
+            padding-bottom: 6px;
+        }
+
+        .odpovede-mriezka {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            grid-template-rows: auto auto;
+            column-gap: clamp(16px, 3vw, 48px);
+            row-gap: 14px;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Umiestnenie 4 možností do ľavého a pravého stĺpca */
+        .moznost-btn[data-pozicia="0"] { grid-column: 1; grid-row: 1; }
+        .moznost-btn[data-pozicia="1"] { grid-column: 1; grid-row: 2; }
+        .moznost-btn[data-pozicia="2"] { grid-column: 3; grid-row: 1; }
+        .moznost-btn[data-pozicia="3"] { grid-column: 3; grid-row: 2; }
+
+        /* Tlačidlo Ďalej presne na priesečníku uhlopriečok medzi 4 odpoveďami */
+        .stred-tlacidlo-obal {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .moznost-btn {
+            width: 100%;
+            background-color: var(--farba-biela);
+            color: var(--farba-cierna);
+            border: 2px solid transparent;
+            border-radius: var(--zaoblenie-boxu);
+            padding: 15px 22px;
+            font-size: clamp(1rem, 1.3vw, 1.2rem);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .moznost-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: var(--farba-cierna);
+        }
+
+        .moznost-btn:disabled {
+            cursor: default;
+        }
+
+        /* Stavy vyhodnotenia odpovede */
+        .moznost-btn.spravna {
+            background-color: var(--farba-spravne-zelena) !important;
+            color: var(--farba-biela) !important;
+            border-color: #4D7A59 !important;
+        }
+
+        .moznost-btn.nespravna {
+            background-color: var(--farba-nespravne-cervena) !important;
+            color: var(--farba-biela) !important;
+            border-color: #9E4A4A !important;
+        }
+
+        /* =====================================================================
+           7. SNÍMKA Č. 16 – IMPOSSIBLE ÚROVEŇ (Textové vstupné pole)
+           ===================================================================== */
+        .impossible-obal {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+            padding-bottom: 6px;
+        }
+
+        .impossible-vstup-riadok {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 580px;
+        }
+
+        .impossible-input {
+            width: 100%;
+            background-color: var(--farba-biela);
+            color: var(--farba-cierna);
+            border: 2.5px solid rgba(20, 20, 20, 0.25);
+            border-radius: var(--zaoblenie-boxu);
+            padding: 15px 22px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        .impossible-input:focus {
+            border-color: var(--farba-cierna);
+        }
+
+        .impossible-input.spravna {
+            background-color: var(--farba-spravne-zelena);
+            color: var(--farba-biela);
+            border-color: #4D7A59;
+        }
+
+        .impossible-input.nespravna {
+            background-color: var(--farba-nespravne-cervena);
+            color: var(--farba-biela);
+            border-color: #9E4A4A;
+        }
+
+        /* =====================================================================
+           8. SNÍMKA Č. 17 – ZÁVEREČNÁ OBRAZOVKA A HVIEZDIČKY
+           ===================================================================== */
+        #obrazovka-zaver {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 34px;
+            padding: 20px 0;
+        }
+
+        .zaver-skore-text {
+            font-size: clamp(1.4rem, 2.5vw, 2.3rem);
+            font-weight: 800;
+            padding: 18px 42px;
+        }
+
+        /* Čierny zaoblený obdĺžnik obsahujúci 3 hviezdičky */
+        .hviezdy-cierny-box {
+            background-color: var(--farba-cierna);
+            border-radius: calc(var(--zaoblenie-boxu) + 6px);
+            padding: 28px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(20px, 4vw, 44px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        .hviezda-slot {
+            position: relative;
+            width: clamp(64px, 8vw, 96px);
+            height: clamp(64px, 8vw, 96px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hviezda-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Prázdna hviezda: sivý stred s jemným žltým obrysom */
+        .hviezda-prazdna path {
+            fill: var(--farba-hviezda-prazdna);
+            stroke: var(--farba-hviezda-zlta);
+            stroke-width: 2.2;
+            stroke-linejoin: round;
+        }
+
+        /* Rozsvietená žiarivo žltá hviezda prekrytá na vrchu s PowerPoint Zoom animáciou */
+        .hviezda-zlta-vrstva {
+            position: absolute;
+            inset: 0;
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        .hviezda-zlta-vrstva path {
+            fill: var(--farba-hviezda-zlta);
+            stroke: #FFF3B0;
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+        }
+
+        /* Animácia zväčšenia zo stredu (PowerPoint Zoom / Pop-in) */
+        @keyframes powerpointZoomPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            75% {
+                transform: scale(1.16);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .hviezda-zlta-vrstva.aktivna {
+            animation: powerpointZoomPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* =====================================================================
+           9. RESPONZIVITA PRE MENŠIE OBRAZOVKY A MOBILY
+           ===================================================================== */
+        @media (max-width: 820px) {
+            .kviz-horny-riadok {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+
+            .skore-box {
+                justify-self: center;
+            }
+
+            .odpovede-sekcia {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .odpovede-mriezka {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+
+            .moznost-btn[data-pozicia="0"],
+            .moznost-btn[data-pozicia="1"],
+            .moznost-btn[data-pozicia="2"],
+            .moznost-btn[data-pozicia="3"] {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            .stred-tlacidlo-obal {
+                grid-column: 1;
+                grid-row: auto;
+                margin-top: 6px;
+            }
+
+            .stavba-biely-ramcek {
+                padding: 14px;
+            }
+
+            .stavba-biely-ramcek img {
+                max-width: 82vw;
+                max-height: 34vh;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.B</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+    <!-- Dvojitý obvodový rámček snímky (biely vonkajší, čierny vnútorný) -->
+    <div class="ramcek-vonkajsi-biely"></div>
+    <div class="ramcek-vnutorny-cierny"></div>
+
+    <main class="snimka-obal">
+        <div class="obsah-snimky">
+
+            <!-- ===============================================================
+                 SNÍMKA Č. 1 – ÚVODNÁ OBRAZOVKA
+                 =============================================================== -->
+            <section id="obrazovka-uvod">
+                <div class="uvod-hlavicka">
+                    <h1 class="biely-obdlznik uvod-nadpis">Divy sveta architektúry</h1>
+                    <p class="biely-obdlznik uvod-podnadpis">
+                        Otestuj svoje znalosti svetovej architektúry od klasiky až po mrakodrapy.
+                    </p>
+                </div>
+
+                <!-- Úvodný ilustračný obrázok z priečinka 03_OBRAZKY -->
+                <div class="uvod-obrazok-obal">
+                    <img src="03_OBRAZKY/00_Uvod/00_uvodny_obrazok.jpg"
+                         alt="Koláž svetovej architektúry"
+                         onerror="this.alt='Obrázok nebol nájdený: skontroluj priečinok 03_OBRAZKY/00_Uvod/00_uvodny_obrazok.jpg'">
+                </div>
+
+                <!-- Spodná časť: Tlačidlo Spustiť kvíz a meno autora v svetlosivom rámčeku -->
+                <div class="uvod-spodok">
+                    <button id="btn-spustit" class="tlacidlo-akcia">Spustiť kvíz</button>
+                    <div class="autor-stitok">Róbert Urban 2.B</div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 SNÍMKY Č. 2 AŽ 16 – OTÁZKOVÉ OBRAZOVKY (15 otázok)
+                 =============================================================== -->
+            <section id="obrazovka-kviz" class="skryte">
+                <!-- Horná lišta: Skóre vľavo hore, Otázka hore v strede -->
+                <div class="kviz-horny-riadok">
+                    <div id="priebezne-skore" class="biely-obdlznik skore-box">Skóre: 0 / 15</div>
+                    <h2 class="biely-obdlznik otazka-nadpis-box">Aká stavba je na obrázku?</h2>
+                    <div></div>
+                </div>
+
+                <!-- Stred: Fotografia stavby v bielom zaoblenom rámčeku s presahom 2 cm -->
+                <div class="stavba-stred-obal">
+                    <div class="stavba-biely-ramcek">
+                        <img id="obrazok-stavby" src="" alt="Fotografia stavby">
+                    </div>
+                </div>
+
+                <!-- Spodná časť pre otázky 1 až 14 (4 možnosti + tlačidlo Ďalej v strede) -->
+                <div id="sekcia-styri-moznosti" class="odpovede-sekcia">
+                    <div class="odpovede-mriezka">
+                        <button class="moznost-btn" data-pozicia="0"></button>
+                        <button class="moznost-btn" data-pozicia="1"></button>
+
+                        <!-- Tlačidlo Ďalej na priesečníku uhlopriečok -->
+                        <div class="stred-tlacidlo-obal">
+                            <button id="btn-dalej-moznosti" class="tlacidlo-akcia">Ďalej</button>
+                        </div>
+
+                        <button class="moznost-btn" data-pozicia="2"></button>
+                        <button class="moznost-btn" data-pozicia="3"></button>
+                    </div>
+                </div>
+
+                <!-- Spodná časť pre otázku 15 (Úroveň Impossible - textové pole) -->
+                <div id="sekcia-impossible" class="impossible-obal skryte">
+                    <div class="impossible-vstup-riadok">
+                        <input type="text"
+                               id="vstup-impossible"
+                               class="impossible-input"
+                               placeholder="Napíš presný názov stavby..."
+                               autocomplete="off"
+                               spellcheck="false">
+                    </div>
+                    <button id="btn-dalej-impossible" class="tlacidlo-akcia">Ďalej</button>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 SNÍMKA Č. 17 – ZÁVEREČNÁ OBRAZOVKA (Bez obrázka)
+                 =============================================================== -->
+            <section id="obrazovka-zaver" class="skryte">
+                <div id="zaver-skore-nadpis" class="biely-obdlznik zaver-skore-text">
+                    Gratulujem, získal si 0 z 15 bodov!
+                </div>
+
+                <!-- Čierny zaoblený obdĺžnik s 3 hviezdičkami -->
+                <div class="hviezdy-cierny-box" aria-label="Hviezdičkové hodnotenie">
+                    <!-- Hviezda 1 -->
+                    <div class="hviezda-slot">
+                        <svg class="hviezda-svg hviezda-prazdna" viewBox="0 0 24 24">
+                            <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                        </svg>
+                        <div class="hviezda-zlta-vrstva" id="hviezda-1">
+                            <svg class="hviezda-svg" viewBox="0 0 24 24">
+                                <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Hviezda 2 -->
+                    <div class="hviezda-slot">
+                        <svg class="hviezda-svg hviezda-prazdna" viewBox="0 0 24 24">
+                            <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                        </svg>
+                        <div class="hviezda-zlta-vrstva" id="hviezda-2">
+                            <svg class="hviezda-svg" viewBox="0 0 24 24">
+                                <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Hviezda 3 -->
+                    <div class="hviezda-slot">
+                        <svg class="hviezda-svg hviezda-prazdna" viewBox="0 0 24 24">
+                            <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                        </svg>
+                        <div class="hviezda-zlta-vrstva" id="hviezda-3">
+                            <svg class="hviezda-svg" viewBox="0 0 24 24">
+                                <path d="M12 2.4l2.95 6.08 6.7.95-4.86 4.71 1.16 6.66L12 17.65 6.05 20.8l1.16-6.66L2.35 9.43l6.7-.95L12 2.4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tlačidlo Hrať znovu -->
+                <button id="btn-hrat-znovu" class="tlacidlo-akcia">Hrať znovu</button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =======================================================================
+         JAVASCRIPT – LOGIKA KVÍZU, OTÁZKY A VYHODNOTENIE
+         ======================================================================= -->
+    <script>
+        /* =====================================================================
+           ZOZNAM 15 OTÁZOK A OBRAZOVÝCH CIEST
+           Tu si môžeš kedykoľvek zmeniť názvy stavieb, možnosti alebo cesty k fotkám.
+           ===================================================================== */
+        const OTAZKY_KVIZU = [
+            // --- ÚROVEŇ EASY (1 až 7) ---
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/01_eiffelova_veza.jpg",
+                spravna: "Eiffelova veža",
+                nespravne: ["Tokyo Tower", "Blackpool Tower", "CN Tower"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/02_big_ben.jpg",
+                spravna: "Big Ben",
+                nespravne: ["Westminsterská katedrála", "Radnica v Manchestri", "Orloj v Prahe"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/03_empire_state_building.jpg",
+                spravna: "Empire State Building",
+                nespravne: ["Chrysler Building", "One World Trade Center", "Willis Tower"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/04_opera_v_sydney.jpg",
+                spravna: "Opera v Sydney",
+                nespravne: ["Múzeum Guggenheim v Bilbau", "Lotte World Tower", "Audytorium v Tenerife"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/05_burj_khalifa.jpg",
+                spravna: "Burj Khalifa",
+                nespravne: ["Shanghai Tower", "Makkah Clock Tower", "Merdeka 118"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/06_world_trade_center.png",
+                spravna: "World Trade Center (Dvojičky)",
+                nespravne: ["Petronas Twin Towers", "Deutsche Bank Twin Towers", "Lippo Centre"]
+            },
+            {
+                uroven: "Easy",
+                obrazok: "03_OBRAZKY/01_Easy/07_sikma_veza_v_pise.jpg",
+                spravna: "Šikmá veža v Pise",
+                nespravne: ["Veža Asinelli v Bologni", "Zvonica sv. Marka", "Veža v Toruni"]
+            },
+
+            // --- ÚROVEŇ MEDIUM (8 až 11) ---
+            {
+                uroven: "Medium",
+                obrazok: "03_OBRAZKY/02_Medium/08_chrysler_building.jpg",
+                spravna: "Chrysler Building",
+                nespravne: ["Empire State Building", "Woolworth Building", "Bank of America Tower"]
+            },
+            {
+                uroven: "Medium",
+                obrazok: "03_OBRAZKY/02_Medium/09_lakhta_center.jpg",
+                spravna: "Lakhta Center",
+                nespravne: ["The Shard", "Federation Tower", "Mercury City Tower"]
+            },
+            {
+                uroven: "Medium",
+                obrazok: "03_OBRAZKY/02_Medium/10_the_shard.jpg",
+                spravna: "The Shard",
+                nespravne: ["Lakhta Center", "Transamerica Pyramid", "Ryugyong Hotel"]
+            },
+            {
+                uroven: "Medium",
+                obrazok: "03_OBRAZKY/02_Medium/11_zizkovska_veza.png",
+                spravna: "Žižkovská televízna veža",
+                nespravne: ["Televízna veža Kamzík", "Fernsehturm Berlín", "Ostankino Tower"]
+            },
+
+            // --- ÚROVEŇ HARD (12 až 14) ---
+            {
+                uroven: "Hard",
+                obrazok: "03_OBRAZKY/03_Hard/12_tokyo_tower.jpg",
+                spravna: "Tokyo Tower",
+                nespravne: ["Eiffelova veža", "Canton Tower", "Oriental Pearl Tower"]
+            },
+            {
+                uroven: "Hard",
+                obrazok: "03_OBRAZKY/03_Hard/13_taipei_101.jpg",
+                spravna: "Taipei 101",
+                nespravne: ["Jin Mao Tower", "CITIC Plaza", "Tuntex Sky Tower"]
+            },
+            {
+                uroven: "Hard",
+                obrazok: "03_OBRAZKY/03_Hard/14_petronas_twin_towers.jpg",
+                spravna: "Petronas Twin Towers",
+                nespravne: ["World Trade Center", "Emporio Towers", "Torres KIO"]
+            },
+
+            // --- ÚROVEŇ IMPOSSIBLE (15) ---
+            {
+                uroven: "Impossible",
+                obrazok: "03_OBRAZKY/04_Impossible/15_mecca_clock_tower.jpg",
+                // Akceptované presné varianty názvu (ignoruje veľkosť písmen a diakritiku, bez tolerancie preklepov)
+                akceptovaneNazvy: ["mecca clock tower", "makkah clock tower"]
+            }
+        ];
+
+        /* =====================================================================
+           STAVOVÉ PREMENNÉ HRY
+           ===================================================================== */
+        let aktualnyIndexOtazky = 0;
+        let skore = 0;
+        let otazkaUzamknuta = false;
+
+        /* =====================================================================
+           ODKAZY NA HTML PRVKY
+           ===================================================================== */
+        const obrazovkaUvod = document.getElementById("obrazovka-uvod");
+        const obrazovkaKviz = document.getElementById("obrazovka-kviz");
+        const obrazovkaZaver = document.getElementById("obrazovka-zaver");
+
+        const btnSpustit = document.getElementById("btn-spustit");
+        const btnHratZnovu = document.getElementById("btn-hrat-znovu");
+
+        const priebezneSkoreEl = document.getElementById("priebezne-skore");
+        const obrazokStavbyEl = document.getElementById("obrazok-stavby");
+
+        const sekciaStyriMoznosti = document.getElementById("sekcia-styri-moznosti");
+        const tlacidlaMoznosti = document.querySelectorAll(".moznost-btn");
+        const btnDalejMoznosti = document.getElementById("btn-dalej-moznosti");
+
+        const sekciaImpossible = document.getElementById("sekcia-impossible");
+        const vstupImpossible = document.getElementById("vstup-impossible");
+        const btnDalejImpossible = document.getElementById("btn-dalej-impossible");
+
+        const zaverSkoreNadpis = document.getElementById("zaver-skore-nadpis");
+
+        /* =====================================================================
+           POMOCNÉ FUNKCIE
+           ===================================================================== */
+        // Náhodné premiešanie poľa (Fisher-Yates algoritmus)
+        function premiesajPole(pole) {
+            const kopia = [...pole];
+            for (let i = kopia.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [kopia[i], kopia[j]] = [kopia[j], kopia[i]];
+            }
+            return kopia;
+        }
+
+        // Normalizácia textu pre Impossible otázku:
+        // Odstráni diakritiku, prevedie na malé písmená a zjednotí medzery (bez tolerancie preklepov)
+        function normalizujText(text) {
+            return text
+                .normalize("NFD")
+                .replace(/[̀-ͯ]/g, "")
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, " ");
+        }
+
+        // Aktualizácia zobrazeného skóre vľavo hore
+        function aktualizujSkoreZobrazenie() {
+            priebezneSkoreEl.textContent = `Skóre: ${skore} / ${OTAZKY_KVIZU.length}`;
+        }
+
+        /* =====================================================================
+           SPUSTENIE A NAČÍTANIE OTÁZKY
+           ===================================================================== */
+        function spustiKviz() {
+            aktualnyIndexOtazky = 0;
+            skore = 0;
+            otazkaUzamknuta = false;
+            aktualizujSkoreZobrazenie();
+
+            // Prepnutie na režim otázok (2× tenšie okrajové rámčeky)
+            document.body.classList.add("rezim-otazka");
+            obrazovkaUvod.classList.add("skryte");
+            obrazovkaZaver.classList.add("skryte");
+            obrazovkaKviz.classList.remove("skryte");
+
+            nacitajOtazku();
+        }
+
+        function nacitajOtazku() {
+            otazkaUzamknuta = false;
+            const data = OTAZKY_KVIZU[aktualnyIndexOtazky];
+
+            // Nastavenie obrázka danej stavby
+            obrazokStavbyEl.src = data.obrazok;
+            obrazokStavbyEl.alt = `Stavba č. ${aktualnyIndexOtazky + 1}`;
+
+            if (data.uroven !== "Impossible") {
+                // Snímky 2 až 15 (4 možnosti)
+                sekciaImpossible.classList.add("skryte");
+                sekciaStyriMoznosti.classList.remove("skryte");
+
+                // Premiešanie správnej odpovede medzi 3 nesprávne
+                const vsetkyMoznosti = premiesajPole([data.spravna, ...data.nespravne]);
+
+                tlacidlaMoznosti.forEach((btn, idx) => {
+                    btn.textContent = vsetkyMoznosti[idx];
+                    btn.disabled = false;
+                    btn.classList.remove("spravna", "nespravna");
+                });
+            } else {
+                // Snímka 16 (Impossible - textové pole)
+                sekciaStyriMoznosti.classList.add("skryte");
+                sekciaImpossible.classList.remove("skryte");
+
+                vstupImpossible.value = "";
+                vstupImpossible.disabled = false;
+                vstupImpossible.classList.remove("spravna", "nespravna");
+                setTimeout(() => vstupImpossible.focus(), 50);
+            }
+        }
+
+        /* =====================================================================
+           VYHODNOTENIE ODPOVEDÍ (Otázky 1 až 14)
+           ===================================================================== */
+        tlacidlaMoznosti.forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (otazkaUzamknuta) return;
+                otazkaUzamknuta = true;
+
+                const data = OTAZKY_KVIZU[aktualnyIndexOtazky];
+                const zvolenyText = btn.textContent;
+
+                // Uzamknutie všetkých 4 tlačidiel
+                tlacidlaMoznosti.forEach(b => b.disabled = true);
+
+                if (zvolenyText === data.spravna) {
+                    btn.classList.add("spravna");
+                    skore++;
+                    aktualizujSkoreZobrazenie();
+                } else {
+                    btn.classList.add("nespravna");
+                    // Zvýraznenie správnej odpovede tlmenou zelenou
+                    tlacidlaMoznosti.forEach(b => {
+                        if (b.textContent === data.spravna) {
+                            b.classList.add("spravna");
+                        }
+                    });
+                }
+            });
+        });
+
+        // Prechod na ďalšiu otázku pri otázkach 1 až 14
+        btnDalejMoznosti.addEventListener("click", () => {
+            // Ak hráč ešte neklikol na odpoveď, kliknutie na Ďalej ho posunie ďalej (bez bodu)
+            aktualnyIndexOtazky++;
+            if (aktualnyIndexOtazky < OTAZKY_KVIZU.length) {
+                nacitajOtazku();
+            } else {
+                zobrazZaver();
+            }
+        });
+
+        /* =====================================================================
+           VYHODNOTENIE IMPOSSIBLE OTÁZKY (Otázka 15 - Snímka 16)
+           ===================================================================== */
+        function vyhodnotImpossible() {
+            if (otazkaUzamknuta) return false;
+            const zadanyText = vstupImpossible.value;
+            if (!zadanyText.trim()) return false;
+
+            otazkaUzamknuta = true;
+            vstupImpossible.disabled = true;
+
+            const data = OTAZKY_KVIZU[aktualnyIndexOtazky];
+            const ocistenyVstup = normalizujText(zadanyText);
+
+            // Striktne bez tolerancie chýb (ignoruje iba veľké/malé písmená a diakritiku)
+            const jeSpravne = data.akceptovaneNazvy.includes(ocistenyVstup);
+
+            if (jeSpravne) {
+                vstupImpossible.classList.add("spravna");
+                skore++;
+                aktualizujSkoreZobrazenie();
+            } else {
+                vstupImpossible.classList.add("nespravna");
+            }
+            return true;
+        }
+
+        // Potvrdenie klávesom Enter v textovom poli
+        vstupImpossible.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                vyhodnotImpossible();
+            }
+        });
+
+        // Kliknutie na tlačidlo Ďalej na 16. snímke:
+        // 1. kliknutie vyhodnotí a zafarbí odpoveď (ak ešte nebola vyhodnotená), 2. kliknutie prejde na záver
+        btnDalejImpossible.addEventListener("click", () => {
+            if (!otazkaUzamknuta) {
+                // Ak študent niečo napísal, najprv vyhodnotíme a ukážeme farbu (zelená/červená)
+                if (vstupImpossible.value.trim() !== "") {
+                    vyhodnotImpossible();
+                    return;
+                }
+            }
+            zobrazZaver();
+        });
+
+        /* =====================================================================
+           SNÍMKA Č. 17 – ZÁVEREČNÁ OBRAZOVKA A HVIEZDIČKOVÁ ANIMÁCIA
+           ===================================================================== */
+        function zobrazZaver() {
+            // Vrátenie hrubších obvodových rámčekov (ako na úvodnej snímke)
+            document.body.classList.remove("rezim-otazka");
+            obrazovkaKviz.classList.add("skryte");
+            obrazovkaZaver.classList.remove("skryte");
+
+            // Výpis výsledného skóre
+            zaverSkoreNadpis.textContent = `Gratulujem, získal si ${skore} z ${OTAZKY_KVIZU.length} bodov!`;
+
+            // Určenie počtu hviezdičiek podľa pravidiel:
+            // 0 - 2 body: 0 hviezdičiek
+            // 3 - 6 bodov: 1 hviezdička
+            // 7 - 11 bodov: 2 hviezdičky
+            // 12 - 15 bodov: 3 hviezdičky
+            let pocetHviezd = 0;
+            if (skore >= 12) {
+                pocetHviezd = 3;
+            } else if (skore >= 7) {
+                pocetHviezd = 2;
+            } else if (skore >= 3) {
+                pocetHviezd = 1;
+            } else {
+                pocetHviezd = 0;
+            }
+
+            // Resetovanie hviezdičiek pred spustením animácie
+            const hviezdyEl = [
+                document.getElementById("hviezda-1"),
+                document.getElementById("hviezda-2"),
+                document.getElementById("hviezda-3")
+            ];
+
+            hviezdyEl.forEach(h => {
+                h.classList.remove("aktivna");
+                h.style.animationDelay = "0s";
+            });
+
+            // Postupné rozsvietenie žltých hviezdičiek s PowerPoint Zoom efektom
+            for (let i = 0; i < pocetHviezd; i++) {
+                setTimeout(() => {
+                    hviezdyEl[i].classList.add("aktivna");
+                }, 250 + i * 320);
+            }
+        }
+
+        /* =====================================================================
+           PREPOJENIE HLAVNÝCH TLAČIDIEL
+           ===================================================================== */
+        btnSpustit.addEventListener("click", spustiKviz);
+
+        btnHratZnovu.addEventListener("click", () => {
+            // Návrat na 1. snímku s vynulovaným stavom
+            skore = 0;
+            aktualnyIndexOtazky = 0;
+            otazkaUzamknuta = false;
+
+            document.body.classList.remove("rezim-otazka");
+            obrazovkaZaver.classList.add("skryte");
+            obrazovkaKviz.classList.add("skryte");
+            obrazovkaUvod.classList.remove("skryte");
+        });
+    </script>
 </body>
 </html>

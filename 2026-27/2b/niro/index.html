@@ -1,18 +1,146 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architektúra sveta — poznávačka</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334c;--text:#f4f7fb;--muted:#aab8ca;--accent:#67e8c0;--good:#35d39a;--bad:#ff7777}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top,#243c59 0,#101827 55%);color:var(--text);min-height:100vh;padding:24px}
+.wrap{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.brand{font-size:14px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-weight:800}.stats{display:flex;gap:10px}.pill{background:#19263a;border:1px solid #344761;border-radius:999px;padding:9px 14px;font-size:14px}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.02;margin:12px 0}p{color:var(--muted);line-height:1.6}.panel{background:rgba(25,38,58,.94);border:1px solid #344761;border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 60px #0003}.hidden{display:none!important}
+.btn{border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:750;cursor:pointer;transition:.15s}.primary{background:var(--accent);color:#102235}.secondary{background:#2c405b;color:var(--text);border:1px solid #405776}.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}.btn:focus-visible{outline:3px solid white;outline-offset:3px}
+.start-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:24px 0}.feature{background:#213149;border:1px solid #344761;border-radius:16px;padding:16px}.feature b{display:block;margin-bottom:5px}.feature span{font-size:14px;color:var(--muted)}
+.progress{height:7px;background:#30415a;border-radius:99px;overflow:hidden;margin:22px 0}.bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}.question{font-size:clamp(1.35rem,3vw,2rem);margin:16px 0 20px}.photo{ 
+    width: 100%;
+    height: 320px;
+    overflow: hidden;
+    border-radius: 20px;
+    margin: 12px 0 22px;
+    background: #22334c;
+}
+.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.answer{background:#22334c;color:var(--text);border:1px solid #405776;text-align:left;border-radius:15px;padding:16px;font:inherit;font-weight:700;cursor:pointer;min-height:58px}.answer:hover:not(:disabled){border-color:var(--accent);background:#2b425e}.answer:disabled{cursor:default}.answer.correct{border-color:var(--good);background:#124b3d}.answer.wrong{border-color:var(--bad);background:#572d3a}.feedback{margin-top:16px;padding:14px 16px;border-radius:14px;background:#22334c;line-height:1.5}.feedback.good{border:1px solid var(--good)}.feedback.bad{border:1px solid var(--bad)}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.hint{font-size:13px;color:var(--muted);margin-top:18px}footer{text-align:center;color:var(--muted);font-size:12px;margin:20px}
+@media(max-width:520px){body{padding:12px}.answers{grid-template-columns:1fr}.stats{width:100%;justify-content:space-between}.photo{min-height:140px}}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.B</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<div class="wrap">
+  <div class="top"><div><div class="brand">Atlas • poznávačka</div><div style="color:var(--muted);font-size:13px">Geografia × cestovanie × architektúra</div></div><div class="stats"><div class="pill">⭐ Body: <b id="scoreTop">0</b></div><div class="pill">🎯 Otázka: <b id="countTop">0/15</b></div></div></div>
+  <section class="panel" id="home">
+    <div style="font-size:48px">🌍 🏛️</div>
+    <h1>Architektúra<br>sveta</h1>
+    <p>Poznáš krajinu podľa jej slávnej stavby? Otestuj si geografiu v hre s 15 otázkami. Vyber správnu krajinu a nazbieraj čo najviac bodov.</p>
+    <div class="start-grid">
+      <div class="feature"><b>🧠 15 otázok</b><span>Štyri možnosti pri každej otázke.</span></div>
+      <div class="feature"><b>⭐ Bodovanie</b><span>Za správnu odpoveď získaš 1 bod.</span></div>
+      <div class="feature"><b>📱 Responzívna</b><span>Hra funguje na počítači aj mobile.</span></div>
+    </div>
+    <button class="btn primary" id="startBtn">SPUSTIŤ HRU →</button>
+    <p class="hint">Tip: Premýšľaj, v ktorej krajine sa daná pamiatka nachádza. Po odpovedi uvidíš vysvetlenie.</p>
+  </section>
+  <section class="panel hidden" id="game">
+    <div class="qmeta"><span id="qNumber">OTÁZKA 1 Z 15</span><span>+1 bod za správnu odpoveď</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="photo" id="emoji">
+       <img id="buildingImage" src="" alt="Fotografia stavby">
+</div>
+    <h2 class="question" id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+    <div class="bottom"><span id="scoreLine" style="color:var(--muted)">Tvoje skóre: 0 bodov</span><button class="btn primary hidden" id="nextBtn">ĎALŠIA OTÁZKA →</button></div>
+  </section>
+  <section class="panel hidden" id="end">
+    <div style="font-size:48px" id="endIcon">🏆</div><h1 id="endTitle">Výborne!</h1><p id="endText"></p>
+    <div class="start-grid">
+      <div class="feature"><b>⭐ Tvoje skóre</b><span id="finalScore">0 / 15 bodov</span></div>
+      <div class="feature"><b>✅ Správne odpovede</b><span id="finalCorrect">0 z 15</span></div>
+      <div class="feature"><b>📊 Úspešnosť</b><span id="finalPercent">0 %</span></div>
+    </div>
+    <button class="btn primary" id="againBtn">HRAŤ ZNOVA ↻</button>
+  </section>
+  <footer>Atlas • Vzdelávacia hra o geografii a svetovej architektúre</footer>
+</div>
+<script>
+const bank = [
+ {e:"🗼",q:"V ktorej krajine nájdeš Eiffelovu vežu?",a:["Taliansko","Francúzsko","Španielsko","Belgicko"],c:1,info:"Eiffelova veža stojí v Paríži, hlavnom meste Francúzska."},
+ {e:"🏛️",q:"V ktorej krajine sa nachádza staroveký Parthenón?",a:["Grécko","Turecko","Egypt","Chorvátsko"],c:0,info:"Parthenón stojí na Akropole v Aténach v Grécku."},
+ {e:"🕌",q:"V ktorej krajine stojí slávne mauzóleum Tádž Mahal?",a:["India","Pakistan","Nepál","Bangladéš"],c:0,info:"Tádž Mahal sa nachádza v meste Ágra v Indii."},
+ {e:"🏯",q:"Ktorá krajina je domovom hradu Himedži?",a:["Čína","Japonsko","Južná Kórea","Thajsko"],c:1,info:"Hrad Himedži je známy historický hrad v Japonsku."},
+ {e:"🏟️",q:"V ktorej krajine sa nachádza Koloseum?",a:["Grécko","Portugalsko","Taliansko","Francúzsko"],c:2,info:"Koloseum je staroveký amfiteáter v Ríme, hlavnom meste Talianska."},
+ {e:"🗿",q:"V ktorej krajine sa nachádza mesto Petra vytesané do skál?",a:["Jordánsko","Maroko","Irak","Irán"],c:0,info:"Petra je archeologické mesto vytesané do ružovkastých skál v Jordánsku."},
+ {e:"🏰",q:"V ktorej krajine nájdeš hrad Neuschwanstein?",a:["Rakúsko","Švajčiarsko","Nemecko","Česko"],c:2,info:"Rozprávkovo pôsobiaci hrad Neuschwanstein leží v Bavorsku v Nemecku."},
+ {e:"🛕",q:"Ktorá krajina je známa chrámovým komplexom Angkór Vat?",a:["Vietnam","Kambodža","Laos","Mjanmarsko"],c:1,info:"Angkór Vat je rozsiahly chrámový komplex v Kambodži."},
+ {e:"🏙️",q:"V ktorej krajine sa nachádza mrakodrap Burdž Chalífa?",a:["Katar","Saudská Arábia","Spojené arabské emiráty","Kuvajt"],c:2,info:"Burdž Chalífa sa týči v Dubaji v Spojených arabských emirátoch."},
+ {e:"⛪",q:"V ktorom štáte nájdeš baziliku Sagrada Família?",a:["Španielsko","Mexiko","Argentína","Brazília"],c:0,info:"Sagrada Família je slávna bazilika v Barcelone v Španielsku."},
+ {e:"🧱",q:"V ktorej krajine leží Veľký čínsky múr?",a:["Mongolsko","Čína","India","Japonsko"],c:1,info:"Veľký čínsky múr sa tiahne naprieč severnou časťou Číny."},
+ {e:"🕰️",q:"V ktorom meste stojí šikmá veža?",a:["Rím","Benátky","Pisa","Florencia"],c:2,info:"Šikmá veža stojí v meste Pisa v Taliansku."},
+ {e:"🏰",q:"V ktorej krajine sa nachádza Pražský hrad?",a:["Slovensko","Poľsko","Česko","Maďarsko"],c:2,info:"Pražský hrad je významný historický komplex v hlavnom meste Česka."},
+ {e:"🕍",q:"V ktorom meste nájdeš budovu opery so strechou pripomínajúcou plachty?",a:["Sydney","Auckland","Vancouver","Kapské Mesto"],c:0,info:"Budova opery v Sydney je jednou z najznámejších stavieb Austrálie."},
+ {e:"🏛️",q:"V ktorej krajine sa nachádza skalné mesto Lalibela s kostolmi vytesanými do skaly?",a:["Etiópia","Keňa","Ghana","Tanzánia"],c:0,info:"Lalibela v Etiópii je známa skupinou stredovekých kostolov vytesaných do skaly."}
+];
+let questions=[], index=0, score=0, locked=false;
+const buildingImages = [
+    "03_OBRAZKY/eiffel.jpg",
+    "03_OBRAZKY/parthenon.jpg",
+    "03_OBRAZKY/taj-mahal.jpg",
+    "03_OBRAZKY/himedzi.jpg",
+    "03_OBRAZKY/koloseum.jpg",
+    "03_OBRAZKY/petra.jpg",
+    "03_OBRAZKY/neuschwanstein.jpg",
+    "03_OBRAZKY/angkor-vat.jpg",
+    "03_OBRAZKY/burdz-chalifa.jpg",
+    "03_OBRAZKY/sagrada-familia.jpg",
+    "03_OBRAZKY/cinsky-mur.jpg",
+    "03_OBRAZKY/sikma-vez.jpg",
+    "03_OBRAZKY/prazsky-hrad.jpg",
+    "03_OBRAZKY/opera-sydney.jpg",
+    "03_OBRAZKY/lalibela.jpg"
+];
+const $=id=>document.getElementById(id);
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function start(){questions=shuffle(bank);index=0;score=0;locked=false;$("home").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.remove("hidden");render()}
+function render(){
+ locked=false;const item=questions[index];
+ $("qNumber").textContent=`OTÁZKA ${index+1} Z ${questions.length}`;
+ $("countTop").textContent=`${index+1}/15`;$("scoreTop").textContent=score;
+ $("bar").style.width =
+    `${index/questions.length*100}%`;
+
+$("buildingImage").src =
+    buildingImages[bank.indexOf(item)];
+
+$("buildingImage").alt =
+    "Fotografia stavby";
+ $("question").textContent=item.q;$("answers").innerHTML="";$("feedback").className="feedback hidden";$("nextBtn").classList.add("hidden");
+ item.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+answer;b.onclick=()=>choose(i,b);$("answers").appendChild(b)});
+ $("scoreLine").textContent=`Tvoje skóre: ${score} ${score===1?"bod":score>1&&score<5?"body":"bodov"}`;
+}
+function choose(choice,button){
+ if(locked)return;locked=true;const item=questions[index];const buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add("correct")});
+ const fb=$("feedback");
+ if(choice===item.c){score++;fb.textContent="Správne! +1 bod. "+item.info;fb.className="feedback good"}
+ else{button.classList.add("wrong");fb.textContent="Tentoraz nie. Správna odpoveď je: "+item.a[item.c]+". "+item.info;fb.className="feedback bad"}
+ $("scoreTop").textContent=score;$("scoreLine").textContent=`Tvoje skóre: ${score} ${score===1?"bod":score>1&&score<5?"body":"bodov"}`;
+ $("bar").style.width=`${(index+1)/questions.length*100}%`;
+ $("nextBtn").textContent=index===questions.length-1?"ZOBRAZIŤ VÝSLEDOK →":"ĎALŠIA OTÁZKA →";$("nextBtn").classList.remove("hidden");
+}
+function next(){if(!locked)return;if(index<questions.length-1){index++;render()}else finish()}
+function finish(){
+ $("game").classList.add("hidden");$("end").classList.remove("hidden");$("countTop").textContent="15/15";
+ const percent=Math.round(score/questions.length*100);$("finalScore").textContent=`${score} / 15 bodov`;$("finalCorrect").textContent=`${score} z 15`;$("finalPercent").textContent=percent+" %";
+ $("endIcon").textContent=percent>=80?"🏆":percent>=50?"🌟":"🧭";
+ $("endTitle").textContent=percent>=80?"Fantastický výsledok!":percent>=50?"Dobrá práca!":"Každá cesta sa začína!";
+ $("endText").textContent=percent>=80?"Výborne poznáš svetovú architektúru. Skús si zahrať znova a prekonať svoje skóre.":percent>=50?"Máš dobrý základ. Zahraj si ešte raz a zapamätaj si zaujímavosti pri odpovediach.":"Nevzdávaj to! Vyskúšaj si hru znova a postupne spoznáš ďalšie slávne stavby.";
+}
+$("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("againBtn").addEventListener("click",start);
+</script>
 </body>
 </html>

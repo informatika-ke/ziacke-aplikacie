@@ -1,18 +1,146 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AutoKvíz – autá a motory</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#69758a;--blue:#2463eb;--blue2:#1748b8;--green:#13834b;--red:#d33b46;--line:#e4e9f2;--shadow:0 18px 50px #1d2d4a12}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#e5edff 0,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{width:min(920px,calc(100% - 32px));margin:0 auto;padding:28px 0 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.3px}.logo{width:44px;height:44px;border-radius:14px;background:#14233d;color:white;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 18px #14233d30}.tag{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:clamp(20px,4vw,38px)}h1,h2,p{margin-top:0}h1{font-size:clamp(30px,5vw,48px);line-height:1.04;letter-spacing:-1.7px;margin-bottom:12px}h2{font-size:25px;letter-spacing:-.6px;margin-bottom:10px}.lead{color:var(--muted);font-size:16px;line-height:1.65;max-width:650px}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center}.hero-art{background:linear-gradient(145deg,#13233c,#2b4770);border-radius:20px;min-height:220px;display:grid;place-items:center;overflow:hidden;padding:12px}.hero-art svg{width:100%;max-width:420px;height:auto}.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:25px 0 18px}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:8px}.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font-size:15px;font-weight:650}
+button{border:0;border-radius:13px;padding:14px 19px;font-size:15px;font-weight:800;cursor:pointer;transition:.18s transform,.18s background,.18s box-shadow}button:hover{transform:translateY(-1px)}button:focus-visible,select:focus-visible{outline:3px solid #8db0ff;outline-offset:2px}.primary{background:var(--blue);color:white;box-shadow:0 8px 18px #2463eb35}.primary:hover{background:var(--blue2)}.secondary{background:#edf2fb;color:#21304b}.full{width:100%}.hint{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+.quiz-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.counter{font-size:13px;font-weight:800;color:var(--muted)}.score{background:#edf3ff;color:#1748b8;padding:9px 13px;border-radius:99px;font-weight:900;font-size:13px}.progress{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:12px 0 24px}.bar{height:100%;background:linear-gradient(90deg,#2463eb,#63a1ff);width:0%;transition:width .25s}.visual{height:230px;background:linear-gradient(145deg,#132238,#33527b);border-radius:18px;display:grid;place-items:center;overflow:hidden;margin-bottom:24px;padding:10px}.visual svg{width:100%;height:100%;max-width:560px}.qtype{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue);font-weight:900;margin-bottom:8px}.question{font-size:clamp(20px,3vw,27px);line-height:1.25;font-weight:850;letter-spacing:-.5px;margin-bottom:18px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{background:#f8faff;border:1px solid var(--line);color:var(--ink);text-align:left;min-height:58px;display:flex;align-items:center;gap:12px}.answer .letter{width:30px;height:30px;border-radius:9px;background:#e8eef9;color:#37517b;display:grid;place-items:center;flex:none;font-size:13px}.answer:disabled{cursor:default;transform:none}.answer.correct{border-color:#70c99a;background:#eaf8f0;color:#11683b}.answer.correct .letter{background:#c9efd9;color:#11683b}.answer.wrong{border-color:#f0a0a5;background:#fff0f1;color:#a51e2a}.answer.wrong .letter{background:#ffd9dc;color:#a51e2a}
+.feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:13px;line-height:1.5;font-size:14px}.feedback.show{display:block}.feedback.good{background:#eaf8f0;color:#11683b}.feedback.bad{background:#fff0f1;color:#a51e2a}.nextrow{display:flex;justify-content:flex-end;margin-top:16px}.result{text-align:center}.medal{font-size:56px;margin:6px 0 14px}.bigscore{font-size:56px;font-weight:950;letter-spacing:-3px;margin:6px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}.stat{background:#f6f8fc;border:1px solid var(--line);border-radius:15px;padding:16px 8px}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted);font-weight:750}.grade{display:inline-block;background:#edf3ff;color:#1748b8;border-radius:99px;padding:10px 17px;font-weight:900;margin-bottom:20px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.footer{text-align:center;color:#8791a2;font-size:12px;margin-top:18px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero-art{min-height:170px;order:-1}.controls{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.visual{height:190px}.wrap{padding-top:18px}.top{margin-bottom:16px}.stats{gap:7px}.stat{padding:13px 5px}}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.B</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">🏁</div><div>AutoKvíz<br><span class="tag">Autá a motory</span></div></div><div class="tag">Vedomostná výzva</div></header>
+<main id="app"></main>
+<div class="footer">AutoKvíz • Funguje aj bez pripojenia na internet</div>
+</div>
+<script>
+const questions = [
+{id:'bmw',type:"AUTO",kind:"car",label:"ZNAK AUTOMOBILKY",q:"Ktorá automobilová značka používa okrúhly znak rozdelený na modré a biele polia?",a:["BMW","Mercedes-Benz","Audi","Volvo"],c:0,e:"Znak BMW je tradične tvorený modrými a bielymi segmentmi v kruhu, ktoré odkazujú na farby Bavorska."},
+{id:'porsche',type:"AUTO",kind:"car",label:"ŠPORTOVÉ KUPÉ",q:"Ktorý model je známy motorom umiestneným až za zadnou nápravou a ikonickou siluetou?",a:["Porsche 911","Nissan GT-R","Toyota Supra","Chevrolet Camaro"],c:0,e:"Porsche 911 si už desaťročia zachováva typickú koncepciu s plochým motorom vzadu."},
+{id:'v8',type:"MOTOR",kind:"engine",label:"USPORIADANIE VALCOV",q:"Ako sú usporiadané valce v motore typu V8?",a:["V dvoch radoch po štyri do tvaru V","V jednom rade za sebou","V dvoch protiľahlých radoch vodorovne","V troch radoch po tri"],c:0,e:"Motor V8 má osem valcov rozdelených do dvoch naklonených radov po štyri valce."},
+{id:'mercedes',type:"AUTO",kind:"car",label:"ZNAK AUTOMOBILKY",q:"Ktorá nemecká značka má vo svojom znaku trojcípu hviezdu v kruhu?",a:["Mercedes-Benz","Lexus","Peugeot","Mazda"],c:0,e:"Trojcípa hviezda symbolizuje motorizáciu na zemi, vo vode a vo vzduchu."},
+{id:'r4',type:"MOTOR",kind:"engine",label:"RADOVÝ MOTOR",q:"Koľko valcov má bežný radový štvorvalcový motor (R4)?",a:["4","3","6","8"],c:0,e:"Radový štvorvalec má štyri valce usporiadané v jednom priamom rade za sebou."},
+{id:'quattro',type:"AUTO",kind:"car",label:"SYSTÉM POHONU",q:"S akým systémom pohonu sa spája slávne označenie quattro?",a:["Pohon všetkých kolies (4x4)","Pohon iba zadných kolies","Čisto elektrický pohon","Pohon na vodík"],c:0,e:"quattro je legendárne označenie systému pohonu všetkých kolies značky Audi."},
+{id:'boxer',type:"MOTOR",kind:"engine",label:"KONŠTRUKCIA MOTORA",q:"Čím je typický motor typu boxer (napr. v Subaru alebo Porsche)?",a:["Valce ležia proti sebe vodorovne","Valce sú v tvare ostrého písmena V","Všetky valce stoja v jednom rade zvislo","Motor nemá piesty"],c:0,e:"V motore boxer sa protiľahlé piesty pohybujú súčasne smerom od seba a k sebe ako rukavice boxera."},
+{id:'supra',type:"AUTO",kind:"car",label:"JAPONSKÁ LEGENDA",q:"Do akej kategórie vozidiel patrí slávna Toyota Supra?",a:["Športové kupé","Ťažký terénny pickup","Mestský minibus","Úžitková dodávka"],c:0,e:"Supra je športové kupé s pohonom zadných kolies, preslávené aj radovým šesťvalcom 2JZ."},
+{id:'turbo',type:"MOTOR",kind:"engine",label:"PREPLŇOVANIE",q:"Aká je hlavná úloha turbodúchadla v motore?",a:["Stlačiť a dostať viac vzduchu do valcov","Chladiť brzdové kotúče","Znižovať tlak motorového oleja","Dobíjať autobatériu"],c:0,e:"Turbodúchadlo využíva energiu výfukových plynov na roztočenie turbíny a stlačenie nasávaného vzduchu."},
+{id:'lambo',type:"AUTO",kind:"car",label:"TALIANSKY SUPERŠPORT",q:"Ktorá talianska značka superšportov má v znaku zúrivého býka?",a:["Lamborghini","Ferrari","McLaren","Maserati"],c:0,e:"Znak Lamborghini zobrazuje zlatého býka na čiernom štíte."},
+{id:'diesel',type:"MOTOR",kind:"engine",label:"VZNETOVÝ MOTOR",q:"Čo zapáli palivo v klasickom naftovom (dieselovom) motore?",a:["Vysoká teplota silno stlačeného vzduchu","Elektrická iskra zo sviečky","Žhaviaca špirála počas celej jazdy","Výfukové plyny"],c:0,e:"Pri dieseli sa vo valci najprv silno stlačí čistý vzduch, čím sa rozhorúči, a vstreknutá nafta sa sama vznieti."},
+{id:'ferrari',type:"AUTO",kind:"car",label:"MARANELLO",q:"Ktorá slávna automobilka sídli v talianskom meste Maranello a má v znaku vzpínajúceho sa koňa?",a:["Ferrari","Alfa Romeo","Pagani","Bugatti"],c:0,e:"Ferrari má svoje historické sídlo aj testovací okruh Fiorano v Maranelle."},
+{id:'v6',type:"MOTOR",kind:"engine",label:"ŠESŤVALEC",q:"Koľko valcov má motor s označením V6?",a:["6","4","8","12"],c:0,e:"Motor V6 má šesť valcov usporiadaných do dvoch radov po tri valce."},
+{id:'golf',type:"AUTO",kind:"car",label:"EURÓPSKY BESTSELLER",q:"Do akej automobilovej triedy patrí Volkswagen Golf?",a:["Kompaktná trieda (nižšia stredná)","Luxusné veľké SUV","Dvojmiestny superšport","Terénny off-road"],c:0,e:"Volkswagen Golf je najznámejším európskym zástupcom kompaktnej triedy hatchbackov."},
+{id:'wankel',type:"MOTOR",kind:"engine",label:"ROTAČNÝ MOTOR",q:"Čím sa Wankelov motor (známy z áut Mazda RX) líši od bežného motora?",a:["Používa trojuholníkový rotor namiesto piestov","Nemá žiadnu spaľovaciu komoru","Spaľuje výhradne letecký petrolej","Má 16 valcov v rade"],c:0,e:"Wankelov rotačný motor nemá klasické valce ani piesty – otáča sa v ňom trojhranný piest (rotor)."},
+{id:'jeep',type:"AUTO",kind:"car",label:"OFF-ROAD IKONA",q:"Na aký typ jazdy je Jeep Wrangler so siedmimi otvormi v maske chladiča stavaný?",a:["Náročná jazda v teréne","Rýchlostné rekordy na okruhu","Úsporné diaľničné presuny","Preprava ťažkých nákladov"],c:0,e:"Wrangler má rámovú konštrukciu, tuhé nápravy a pohon 4x4 určený do ťažkého terénu."},
+{id:'spark',type:"MOTOR",kind:"engine",label:"ZÁŽIHOVÝ MOTOR",q:"Na čo slúži zapaľovacia sviečka v benzínovom motore?",a:["Vytvorí elektrickú iskru na zapálenie zmesi","Vstrekuje palivo do nádrže","Filtruje nečistoty z oleja","Meria teplotu výfuku"],c:0,e:"Zapaľovacia sviečka preskočením iskry zapáli stlačenú zmes benzínu a vzduchu v hornej úvrati."},
+{id:'tesla',type:"AUTO",kind:"car",label:"ELEKTROMOBILITA",q:"Aký druh pohonu využívajú všetky sériové automobily značky Tesla?",a:["Čisto batériový elektrický pohon","Naftový motor s turbom","Plug-in hybrid s benzínom","Spaľovací motor na LPG"],c:0,e:"Všetky modely Tesla (S, 3, X, Y, Cybertruck) sú plne elektrické batériové vozidlá."},
+{id:'intercooler',type:"MOTOR",kind:"engine",label:"CHLADENIE VZDUCHU",q:"Akú funkciu plní medzichladič (intercooler) pri turbomotore?",a:["Ochladzuje stlačený nasávaný vzduch","Zohrieva motorový olej v zime","Čistí výfukové plyny od sadzí","Chladí klimatizáciu v kabíne"],c:0,e:"Stlačením v turbe sa vzduch zahreje. Intercooler ho ochladí, čím sa zvýši jeho hustota a výkon motora."},
+{id:'chiron',type:"AUTO",kind:"car",label:"HYPERŠPORT",q:"Koľko valcov má unikátny motor W16 v hyperšporte Bugatti Chiron?",a:["16","8","10","12"],c:0,e:"Motor W16 vznikol spojením dvoch osemvalcových blokov a má spolu 16 valcov a 4 turbodúchadlá."},
+{id:'abs',type:"AUTO",kind:"car",label:"BEZPEČNOSŤ",q:"Čomu zabraňuje elektronický systém ABS pri prudkom brzdení?",a:["Zablokovaniu kolies a strate ovládateľnosti","Prehriatiu motorového oleja","Preklzu kolies pri rozjazde na ľade","Vybíjaniu batérie počas státia"],c:0,e:"ABS prerušovaným brzdením bráni zablokovaniu kolies, takže auto zostáva ovládateľné aj na šmykľavom povrchu."},
+{id:'timing',type:"MOTOR",kind:"engine",label:"ROZVODY MOTORA",q:"Čo synchronizujú rozvody (rozvodový remeň alebo reťaz) v motore?",a:["Pohyb kľukového a vačkového hriadeľa","Otáčky predných a zadných kolies","Rýchlosť stieračov a otáčky motora","Tlak v pneumatikách"],c:0,e:"Rozvody zabezpečujú, aby sa ventily otvárali a zatvárali v presnom okamihu vzhľadom na pohyb piestov."},
+{id:'spoiler',type:"AUTO",kind:"car",label:"AERODYNAMIKA",q:"Aký je hlavný účel zadného prítlačného krídla na športovom aute?",a:["Zvyšuje prítlak zadnej nápravy vo vysokých rýchlostiach","Znižuje spotrebu paliva v meste","Slúži ako nárazník pri cúvaní","Zlepšuje výhľad dozadu"],c:0,e:"Prítlačné krídlo využíva prúdenie vzduchu na zatlačenie zadnej časti auta k vozovke, čo zvyšuje priľnavosť v zákrutách."},
+{id:'alternator',type:"MOTOR",kind:"engine",label:"ELEKTRICKÁ SÚSTAVA",q:"Čo vyrába elektrickú energiu v aute počas behu spaľovacieho motora?",a:["Alternátor","Štartér","Katalyzátor","Tlmič výfuku"],c:0,e:"Alternátor je poháňaný klinovým remeňom od motora a napája spotrebiče v aute aj dobíja akumulátor."}
+];
+
+function getVisual(id, label) {
+  const txt = `<text x="280" y="218" text-anchor="middle" fill="#cbdcf5" font-size="14" font-weight="800" letter-spacing="2.5">${label}</text>`;
+  const bg = `<g stroke="#ffffff" stroke-opacity=".07" stroke-width="2"><line x1="0" y1="45" x2="560" y2="45"/><line x1="0" y1="190" x2="560" y2="190"/><circle cx="280" cy="110" r="85" fill="none"/></g>`;
+  
+  const arts = {
+    bmw: `${bg}<circle cx="280" cy="108" r="64" fill="#111827" stroke="#e2e8f0" stroke-width="6"/><circle cx="280" cy="108" r="44" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M280 64 A44 44 0 0 1 324 108 L280 108 Z" fill="#2563eb"/><path d="M280 152 A44 44 0 0 1 236 108 L280 108 Z" fill="#2563eb"/><line x1="280" y1="64" x2="280" y2="152" stroke="#1e293b" stroke-width="3"/><line x1="236" y1="108" x2="324" y2="108" stroke="#1e293b" stroke-width="3"/>${txt}`,
+    
+    porsche: `${bg}<path d="M90 148 Q125 148 165 112 Q225 78 310 86 Q385 95 455 128 Q475 138 470 152 L90 152 Z" fill="#ef4444" stroke="#fecaca" stroke-width="3"/><path d="M185 112 Q235 88 302 93 L342 115 L185 115 Z" fill="#1e293b"/><circle cx="165" cy="152" r="24" fill="#0f172a" stroke="#cbd5e1" stroke-width="5"/><circle cx="405" cy="152" r="24" fill="#0f172a" stroke="#cbd5e1" stroke-width="5"/><rect x="115" y="122" width="38" height="16" rx="4" fill="#fbbf24" opacity=".9"/>${txt}`,
+    
+    v8: `${bg}<g transform="translate(280,115)"><path d="M-85 -45 L-25 35 L25 35 L85 -45 L62 -60 L0 12 L-62 -60 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="3"/><rect x="-78" y="-72" width="28" height="24" rx="4" fill="#38bdf8"/><rect x="50" y="-72" width="28" height="24" rx="4" fill="#38bdf8"/><circle cx="0" cy="35" r="22" fill="#1e293b" stroke="#fbbf24" stroke-width="5"/><text x="0" y="-25" text-anchor="middle" fill="#fff" font-weight="900" font-size="22">V8</text></g>${txt}`,
+    
+    mercedes: `${bg}<circle cx="280" cy="108" r="64" fill="none" stroke="#e2e8f0" stroke-width="7"/><circle cx="280" cy="108" r="57" fill="none" stroke="#94a3b8" stroke-width="2"/><polygon points="280,48 290,102 280,112 270,102" fill="#f8fafc"/><polygon points="332,138 282,115 280,105 290,102" fill="#cbd5e1"/><polygon points="228,138 270,102 280,105 278,115" fill="#f8fafc"/>${txt}`,
+    
+    r4: `${bg}<g transform="translate(145,58)">${[0,75,150,225].map((x,i)=>`<rect x="${x}" y="15" width="46" height="82" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="3"/><rect x="${x+5}" y="${i%2===0?25:55}" width="36" height="24" rx="3" fill="#38bdf8"/><line x1="${x+23}" y1="${i%2===0?49:79}" x2="${x+23}" y2="112" stroke="#cbd5e1" stroke-width="6"/>`).join('')}<line x1="10" y1="112" x2="265" y2="112" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/></g>${txt}`,
+    
+    quattro: `${bg}<g transform="translate(155,60)"><rect x="20" y="15" width="32" height="20" rx="5" fill="#38bdf8"/><rect x="198" y="15" width="32" height="20" rx="5" fill="#38bdf8"/><rect x="20" y="75" width="32" height="20" rx="5" fill="#38bdf8"/><rect x="198" y="75" width="32" height="20" rx="5" fill="#38bdf8"/><line x1="52" y1="25" x2="198" y2="25" stroke="#e2e8f0" stroke-width="5"/><line x1="52" y1="85" x2="198" y2="85" stroke="#e2e8f0" stroke-width="5"/><line x1="125" y1="25" x2="125" y2="85" stroke="#fbbf24" stroke-width="7"/><circle cx="125" cy="55" r="14" fill="#ef4444" stroke="#fff" stroke-width="3"/></g>${txt}`,
+    
+    boxer: `${bg}<g transform="translate(280,108)"><rect x="-135" y="-32" width="95" height="64" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="3"/><rect x="40" y="-32" width="95" height="64" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="3"/><rect x="-110" y="-22" width="26" height="44" rx="4" fill="#f97316"/><rect x="84" y="-22" width="26" height="44" rx="4" fill="#f97316"/><line x1="-84" y1="0" x2="84" y2="0" stroke="#e2e8f0" stroke-width="7"/><circle cx="0" cy="0" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="5"/></g>${txt}`,
+    
+    supra: `${bg}<path d="M75 148 L115 112 L195 104 L255 82 L355 84 L415 112 L475 122 L480 150 L75 150 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="3"/><path d="M220 105 L260 88 L345 90 L385 108 Z" fill="#0f172a"/><path d="M90 112 L90 88 L122 88 L115 112 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/><circle cx="155" cy="150" r="24" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/><circle cx="405" cy="150" r="24" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/>${txt}`,
+    
+    turbo: `${bg}<g transform="translate(280,108)"><path d="M-15 -58 A58 58 0 1 0 58 0 L58 -58 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="4"/><circle cx="0" cy="0" r="32" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/><path d="M-20 0 L20 0 M0 -20 L0 20 M-14 -14 L14 14 M-14 14 L14 -14" stroke="#38bdf8" stroke-width="4"/><path d="M-95 -20 L-58 -20 M-95 0 L-58 0 M-95 20 L-58 20" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></g>${txt}`,
+    
+    lambo: `${bg}<path d="M235 55 L325 55 L318 128 L280 162 L242 128 Z" fill="#111827" stroke="#fbbf24" stroke-width="5"/><path d="M255 85 Q280 72 305 85 L295 115 L280 132 L265 115 Z" fill="#fbbf24"/><path d="M255 85 Q245 70 258 65 M305 85 Q315 70 302 65" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>${txt}`,
+    
+    diesel: `${bg}<g transform="translate(280,108)"><rect x="-45" y="-58" width="90" height="115" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="4"/><rect x="-37" y="-12" width="74" height="55" rx="4" fill="#64748b"/><rect x="-37" y="-50" width="74" height="34" rx="4" fill="#ef4444" opacity=".85"/><text x="0" y="-28" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">700 °C</text><path d="M0 -68 L0 -46" stroke="#38bdf8" stroke-width="6"/></g>${txt}`,
+    
+    ferrari: `${bg}<rect x="238" y="54" width="84" height="106" rx="10" fill="#facc15" stroke="#111827" stroke-width="4"/><path d="M242 64 H318" stroke="#16a34a" stroke-width="4"/><path d="M242 68 H318" stroke="#fff" stroke-width="4"/><path d="M242 72 H318" stroke="#dc2626" stroke-width="4"/><path d="M270 135 L276 112 L266 96 L284 82 L296 92 L288 110 L294 135" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${txt}`,
+    
+    v6: `${bg}<g transform="translate(280,112)"><path d="M-75 -45 L-22 32 L22 32 L75 -45" fill="none" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/><circle cx="-62" cy="-35" r="14" fill="#38bdf8"/><circle cx="-42" cy="-5" r="14" fill="#38bdf8"/><circle cx="62" cy="-35" r="14" fill="#38bdf8"/><circle cx="42" cy="-5" r="14" fill="#38bdf8"/><text x="0" y="-15" text-anchor="middle" fill="#fff" font-weight="900" font-size="24">V6</text></g>${txt}`,
+    
+    golf: `${bg}<path d="M110 148 L125 96 L185 82 L335 82 L398 110 L442 122 L442 148 Z" fill="#3b82f6" stroke="#dbeafe" stroke-width="3"/><path d="M142 108 L185 90 L250 90 L250 112 L142 112 Z" fill="#0f172a"/><path d="M262 90 L328 90 L375 112 L262 112 Z" fill="#0f172a"/><circle cx="175" cy="148" r="23" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/><circle cx="385" cy="148" r="23" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/>${txt}`,
+    
+    wankel: `${bg}<g transform="translate(280,108)"><ellipse cx="0" cy="0" rx="76" ry="56" fill="#334155" stroke="#94a3b8" stroke-width="5"/><path d="M0 -42 Q46 0 38 34 Q0 46 -38 34 Q-46 0 0 -42 Z" fill="#f97316" stroke="#ffedd5" stroke-width="3"/><circle cx="0" cy="4" r="15" fill="#1e293b" stroke="#fff" stroke-width="3"/></g>${txt}`,
+    
+    jeep: `${bg}<g transform="translate(280,108)"><rect x="-110" y="-44" width="220" height="88" rx="14" fill="#22c55e" stroke="#dcfce7" stroke-width="4"/><circle cx="-78" cy="-8" r="18" fill="#fef08a" stroke="#1e293b" stroke-width="4"/><circle cx="78" cy="-8" r="18" fill="#fef08a" stroke="#1e293b" stroke-width="4"/>${[-42,-28,-14,0,14,28,42].map(x=>`<rect x="${x-3}" y="-28" width="6" height="44" rx="3" fill="#14532d"/>`).join('')}</g>${txt}`,
+    
+    spark: `${bg}<g transform="translate(280,108)"><rect x="-12" y="-58" width="24" height="36" rx="4" fill="#f8fafc"/><rect x="-18" y="-22" width="36" height="26" rx="3" fill="#94a3b8"/><rect x="-11" y="4" width="22" height="28" fill="#64748b"/><path d="M0 32 L0 44 M-10 48 L10 48 L10 34" fill="none" stroke="#e2e8f0" stroke-width="4"/><polygon points="0,36 -14,52 -2,52 -8,68 14,48 2,48" fill="#facc15"/></g>${txt}`,
+    
+    tesla: `${bg}<g transform="translate(280,108)"><rect x="-115" y="-36" width="230" height="72" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/><rect x="-98" y="-20" width="42" height="40" rx="5" fill="#22c55e"/><rect x="-46" y="-20" width="42" height="40" rx="5" fill="#22c55e"/><rect x="6" y="-20" width="42" height="40" rx="5" fill="#22c55e"/><rect x="58" y="-20" width="40" height="40" rx="5" fill="#22c55e"/><polygon points="6,-44 -14,-4 2,-4 -8,36 22,-8 4,-8" fill="#facc15" stroke="#1e293b" stroke-width="2"/></g>${txt}`,
+    
+    intercooler: `${bg}<g transform="translate(280,108)"><rect x="-90" y="-42" width="180" height="84" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/>${[-26,-13,0,13,26].map(y=>`<line x1="-82" y1="${y}" x2="82" y2="${y}" stroke="#475569" stroke-width="4"/>`).join('')}<path d="M-135 0 L-95 0" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/><path d="M95 0 L135 0" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/></g>${txt}`,
+    
+    chiron: `${bg}<path d="M85 148 Q125 110 215 92 Q295 82 375 96 L465 124 L472 150 L85 150 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="3"/><path d="M235 88 C295 88 305 145 245 148" fill="none" stroke="#e2e8f0" stroke-width="7"/><circle cx="165" cy="150" r="24" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/><circle cx="395" cy="150" r="24" fill="#0f172a" stroke="#e2e8f0" stroke-width="5"/>${txt}`,
+    
+    abs: `${bg}<g transform="translate(280,108)"><circle cx="0" cy="0" r="46" fill="#1e293b" stroke="#e2e8f0" stroke-width="8"/><circle cx="0" cy="0" r="22" fill="#64748b"/><path d="M-64 -32 A72 72 0 0 0 -64 32" fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><path d="M64 -32 A72 72 0 0 1 64 32" fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round"/><text x="0" y="6" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">ABS</text></g>${txt}`,
+    
+    timing: `${bg}<g transform="translate(280,108)"><circle cx="-55" cy="-22" r="26" fill="none" stroke="#38bdf8" stroke-width="8" stroke-dasharray="10 6"/><circle cx="55" cy="-22" r="26" fill="none" stroke="#38bdf8" stroke-width="8" stroke-dasharray="10 6"/><circle cx="0" cy="36" r="20" fill="none" stroke="#fbbf24" stroke-width="8" stroke-dasharray="8 5"/><path d="M-78 -35 L78 -35 L20 42 L-20 42 Z" fill="none" stroke="#e2e8f0" stroke-width="4"/></g>${txt}`,
+    
+    spoiler: `${bg}<g transform="translate(280,115)"><path d="M-130 28 L40 28 L120 -5 L120 28 Z" fill="#ef4444"/><path d="M75 -5 L75 -38 M108 -5 L108 -38" stroke="#cbd5e1" stroke-width="6"/><path d="M48 -42 L138 -34 L132 -25 L48 -33 Z" fill="#0f172a" stroke="#f8fafc" stroke-width="2"/><path d="M-90 -25 Q10 -30 95 -52" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 6"/><path d="M95 -20 L95 10" stroke="#facc15" stroke-width="5"/></g>${txt}`,
+    
+    alternator: `${bg}<g transform="translate(280,108)"><circle cx="0" cy="0" r="48" fill="#475569" stroke="#cbd5e1" stroke-width="5"/><circle cx="0" cy="0" r="26" fill="#1e293b" stroke="#f59e0b" stroke-width="5"/><circle cx="0" cy="0" r="10" fill="#94a3b8"/><path d="M-85 -35 H-55 M-70 -50 V-20 M55 -35 H85" stroke="#facc15" stroke-width="6" stroke-linecap="round"/></g>${txt}`
+  };
+
+  return `<svg viewBox="0 0 560 235" role="img" aria-label="${escapeHtml(label)}">${arts[id] || arts.porsche}</svg>`;
+}
+
+const app=document.getElementById('app');
+let pool=[],index=0,score=0,answered=false,total=20,difficulty='all';
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+function start(){
+ total=Number(document.getElementById('count').value);difficulty=document.getElementById('difficulty').value;
+ let source=questions.filter(q=>difficulty==='all'||(difficulty==='cars'?q.kind==='car':q.kind==='engine'));
+ pool=[...source]
+   .sort(()=>Math.random()-.5)
+   .slice(0,Math.min(total,source.length))
+   .map(q=>{
+     const correctAnswer=q.a[q.c];
+     const shuffledAnswers=[...q.a].sort(()=>Math.random()-.5);
+     return {...q,a:shuffledAnswers,c:shuffledAnswers.indexOf(correctAnswer)};
+   });
+ index=0;score=0;showQuestion();
+}
+
+function home(){
+  app.innerHTML=`<section class="card"><div class="hero"><div><div class="qtype">Otestuj svoje vedomosti</div><h1>Koľko toho vieš o autách a motoroch?</h1><p class="lead">Spoznávaj automobilové značky, modely a techniku motorov. Každá otázka má vlastný ilustračný obrázok, ktorý funguje aj bez internetu.</p></div><div class="hero-art">${getVisual('porsche','AUTOKVÍZ • 24 OTÁZOK')}</div></div><div class="controls"><div class="field"><label for="difficulty">Téma kvízu</label><select id="difficulty"><option value="all">Autá aj motory (24 otázok)</option><option value="cars">Iba autá (12 otázok)</option><option value="engines">Iba motory (12 otázok)</option></select></div><div class="field"><label for="count">Počet otázok</label><select id="count"><option value="5">5 otázok</option><option value="10">10 otázok</option><option value="15">15 otázok</option><option value="20" selected>20 otázok</option><option value="24">Všetkých 24 otázok</option></select></div></div><button class="primary full" onclick="start()">SPUSTIŤ KVÍZ →</button><p class="hint">Za každú správnu odpoveď získaš 1 bod. Nesprávna odpoveď má 0 bodov. Na konci uvidíš percentuálnu úspešnosť a orientačnú školskú známku.</p></section>`;
+}
+
+function showQuestion(){
+ answered=false;const q=pool[index];const letters=['A','B','C','D'];
+ app.innerHTML=`<section class="card"><div class="quiz-head"><div class="counter">OTÁZKA ${index+1} Z ${pool.length}</div><div class="score">★ ${score} bodov</div></div><div class="progress"><div class="bar" style="width:${index/pool.length*100}%"></div></div><div class="visual">${getVisual(q.id, q.label)}</div><div class="qtype">${q.type} • ${q.kind==='car'?'Automobil':'Automobilová technika'}</div><div class="question">${escapeHtml(q.q)}</div><div class="answers">${q.a.map((a,i)=>`<button class="answer" id="a${i}" onclick="choose(${i})"><span class="letter">${letters[i]}</span><span>${escapeHtml(a)}</span></button>`).join('')}</div><div id="feedback" class="feedback"></div><div class="nextrow"><button id="next" class="primary" style="display:none" onclick="nextQuestion()">${index===pool.length-1?'ZOBRAZIŤ VÝSLEDOK':'ĎALŠIA OTÁZKA'} →</button></div></section>`;
+}
+
+function choose(n){if(answered)return;answered=true;const q=pool[index];const f=document.getElementById('feedback');q.a.forEach((_,i)=>{const b=document.getElementById('a'+i);b.disabled=true;if(i===q.c)b.classList.add('correct');else if(i===n)b.classList.add('wrong')});if(n===q.c){score++;f.className='feedback show good';f.innerHTML='<strong>Správne! +1 bod</strong><br>'+escapeHtml(q.e)}else{f.className='feedback show bad';f.innerHTML='<strong>Nesprávna odpoveď.</strong> Správne je: '+escapeHtml(q.a[q.c])+'.<br>'+escapeHtml(q.e)}document.querySelector('.score').textContent='★ '+score+' bodov';document.getElementById('next').style.display='inline-block'}
+
+function nextQuestion(){index++;if(index<pool.length)showQuestion();else results()}
+
+function results(){const pct=Math.round(score/pool.length*100);const wrong=pool.length-score;let grade=pct>=90?'1 – výborný':pct>=75?'2 – chválitebný':pct>=50?'3 – dobrý':pct>=30?'4 – dostatočný':'5 – nedostatočný';let msg=pct>=90?'Fantastický výkon! Autám a motorom naozaj rozumieš.':pct>=75?'Veľmi dobrá práca! Máš solídne vedomosti.':pct>=50?'Dobrý základ. Ešte trochu tréningu a bude to lepšie.':'Nevzdávaj sa. Skús si kvíz zopakovať a naučíš sa nové veci.';app.innerHTML=`<section class="card result"><div class="medal">${pct>=90?'🏆':pct>=75?'🥇':pct>=50?'🏁':'🔧'}</div><div class="qtype">Kvíz dokončený</div><h1>Výsledok tvojej jazdy</h1><div class="bigscore">${score}<span style="font-size:25px;color:#8994a7"> / ${pool.length}</span></div><p class="lead" style="margin:0 auto">${msg}</p><div class="stats"><div class="stat"><strong>${score}</strong><span>SPRÁVNE</span></div><div class="stat"><strong>${wrong}</strong><span>NESPRÁVNE</span></div><div class="stat"><strong>${pct}%</strong><span>ÚSPEŠNOSŤ</span></div></div><div class="grade">Známka: ${grade}</div><div class="actions"><button class="primary" onclick="home()">HRAŤ ZNOVA</button><button class="secondary" onclick="start()">ROVNAKÉ NASTAVENIE</button></div><p class="hint">Známka je orientačná a nemusí zodpovedať pravidlám tvojej školy.</p></section>`}
+
+home();
+</script>
 </body>
 </html>

@@ -1,18 +1,518 @@
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spoznávame svet – Kvíz vlajok</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dff6ff, #fff1cf);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #263445;
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    background: white;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+h1 {
+    color: #2476b9;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #667788;
+    font-size: 17px;
+    margin-bottom: 25px;
+}
+
+.progress {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #2476b9;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #e5eaf0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #36bd79;
+    transition: width 0.3s;
+}
+
+.flag {
+    width: 220px;
+    height: 145px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 2px solid #eeeeee;
+    margin: 15px auto 20px;
+    display: block;
+}
+
+.question {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer-btn {
+    padding: 17px 10px;
+    border: 2px solid #c8dcec;
+    border-radius: 15px;
+    background: #eef7ff;
+    font-size: 18px;
+    font-weight: bold;
+    color: #25425c;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.answer-btn:hover:not(:disabled) {
+    background: #d3ebff;
+    border-color: #4198db;
+}
+
+.answer-btn:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.correct {
+    background: #c9f5d8 !important;
+    border: 2px solid #27ae60 !important;
+    color: #176b37 !important;
+}
+
+.wrong {
+    background: #ffd6d6 !important;
+    border: 2px solid #e74c3c !important;
+    color: #a52222 !important;
+}
+
+.feedback {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 20px;
+    min-height: 30px;
+}
+
+.fact {
+    background: #fff6d9;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 15px;
+    font-size: 16px;
+    line-height: 1.5;
+    display: none;
+}
+
+.next-btn, .restart-btn, .new-btn, .start-btn {
+    border: none;
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 5px;
+}
+
+.next-btn, .start-btn {
+    background: #318bd1;
+    color: white;
+}
+
+.restart-btn {
+    background: #36bd79;
+    color: white;
+}
+
+.new-btn {
+    background: #ffb84d;
+    color: #513500;
+}
+
+.next-btn:hover, .start-btn:hover {
+    background: #216da9;
+}
+
+.restart-btn:hover {
+    background: #26995e;
+}
+
+.new-btn:hover {
+    background: #f5a52f;
+}
+
+#game, #result {
+    display: none;
+}
+
+.result-emoji {
+    font-size: 65px;
+    margin: 15px;
+}
+
+.score {
+    font-size: 30px;
+    font-weight: bold;
+    color: #2476b9;
+    margin: 20px;
+}
+
+.result-message {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 550px) {
+    .container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .answers {
+        grid-template-columns: 1fr;
+    }
+
+    .flag {
+        width: 190px;
+        height: 125px;
+    }
+
+    .question {
+        font-size: 20px;
+    }
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.B</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+<div class="container">
+
+    <!-- Úvodná obrazovka -->
+    <div id="start">
+        <div style="font-size:65px;">🌍</div>
+
+        <h1>Spoznávame svet!</h1>
+
+        <p class="subtitle">
+            Vitaj v zábavnom kvíze o krajinách a vlajkách!
+            Spoznaj 6 krajín a otestuj svoje vedomosti.
+        </p>
+
+        <button class="start-btn" onclick="startGame()">
+            🚀 Začať hru
+        </button>
+    </div>
+
+    <!-- Hra -->
+    <div id="game">
+
+        <h1>🌍 Kvíz vlajok</h1>
+
+        <div class="progress" id="progress">
+            Otázka 1 / 6
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question">
+            Ktorá krajina má túto vlajku?
+        </div>
+
+        <img id="flag" class="flag" src="" alt="Vlajka krajiny">
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="fact" id="fact"></div>
+
+        <button class="next-btn" id="nextBtn"
+                onclick="nextQuestion()" style="display:none;">
+            Ďalšia otázka ➜
+        </button>
+
+    </div>
+
+    <!-- Výsledok -->
+    <div id="result">
+
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+
+        <h1>Kvíz dokončený!</h1>
+
+        <p class="result-message" id="resultMessage"></p>
+
+        <div class="score" id="score"></div>
+
+        <p>Skvelá práca! Pokračuj v spoznávaní sveta! 🌎</p>
+
+        <button class="restart-btn" onclick="restartGame()">
+            🔄 Spustiť znova
+        </button>
+
+        <button class="new-btn" onclick="newGame()">
+            🌟 Nová hra
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+// Údaje o krajinách
+const countries = [
+    {
+        name: "Slovensko",
+        flag: "obrazky/sk.png",
+        fact: "Hlavným mestom je Bratislava a symbolom sú Tatry."
+    },
+    {
+        name: "Japonsko",
+        flag: "obrazky/jp.png",
+        fact: "Hovorí sa mu aj krajina vychádzajúceho slnka a známe je suši."
+    },
+    {
+        name: "Taliansko",
+        flag: "obrazky/it.png",
+        fact: "Má tvar čižmy a obľúbenou pochúťkou je pizza."
+    },
+    {
+        name: "Francúzsko",
+        flag: "obrazky/fr.png",
+        fact: "V Paríži sa nachádza slávna Eiffelova veža."
+    },
+    {
+        name: "USA",
+        flag: "obrazky/us.png",
+        fact: "Jej vlajka má 50 hviezd pre 50 štátov."
+    },
+    {
+        name: "Brazília",
+        flag: "obrazky/br.png",
+        fact: "Je známa dažďovými pralesmi Amazónie a futbalom."
+    }
+];
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// Zamiešanie poradia otázok
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
+
+// Spustenie hry
+function startGame() {
+    questions = shuffle(countries);
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    showQuestion();
+}
+
+// Zobrazenie otázky
+function showQuestion() {
+    answered = false;
+
+    const country = questions[currentQuestion];
+
+    document.getElementById("progress").textContent =
+        `Otázka ${currentQuestion + 1} / ${questions.length}`;
+
+    document.getElementById("progressFill").style.width =
+        (currentQuestion / questions.length * 100) + "%";
+
+    document.getElementById("flag").src = country.flag;
+
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("fact").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+
+    // Vytvorenie štyroch možností odpovede
+    let wrongAnswers = shuffle(
+        countries.filter(item => item.name !== country.name)
+    ).slice(0, 3);
+
+    let answers = shuffle([country, ...wrongAnswers]);
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    answers.forEach(answer => {
+        const button = document.createElement("button");
+
+        button.className = "answer-btn";
+        button.textContent = answer.name;
+
+        button.onclick = () => checkAnswer(button, answer.name);
+
+        answersDiv.appendChild(button);
+    });
+}
+
+// Vyhodnotenie odpovede
+function checkAnswer(button, selectedAnswer) {
+    if (answered) return;
+
+    answered = true;
+
+    const correctAnswer = questions[currentQuestion].name;
+    const buttons = document.querySelectorAll(".answer-btn");
+    const feedback = document.getElementById("feedback");
+
+    buttons.forEach(btn => {
+        btn.disabled = true;
+
+        if (btn.textContent === correctAnswer) {
+            btn.classList.add("correct");
+            btn.textContent += " ✓";
+        }
+    });
+
+    if (selectedAnswer === correctAnswer) {
+        score++;
+
+        feedback.textContent = "🎉 Správne! Výborne!";
+        feedback.style.color = "#219653";
+
+    } else {
+        button.classList.add("wrong");
+        button.textContent += " ✗";
+
+        feedback.textContent =
+            "❌ Nesprávne! Správna odpoveď je " + correctAnswer + ".";
+
+        feedback.style.color = "#d63031";
+    }
+
+    // Zaujímavý fakt o krajine
+    const fact = document.getElementById("fact");
+
+    fact.textContent = "💡 Zaujímavosť: " +
+        questions[currentQuestion].fact;
+
+    fact.style.display = "block";
+
+    document.getElementById("nextBtn").style.display = "inline-block";
+
+    if (currentQuestion === questions.length - 1) {
+        document.getElementById("nextBtn").textContent =
+            "Zobraziť výsledok 🏆";
+    } else {
+        document.getElementById("nextBtn").textContent =
+            "Ďalšia otázka ➜";
+    }
+}
+
+// Prechod na ďalšiu otázku
+function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+// Zobrazenie výsledkov
+function showResult() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("progressFill").style.width = "100%";
+
+    document.getElementById("score").textContent =
+        score + " / " + questions.length + " bodov";
+
+    let message = "";
+    let emoji = "";
+
+    if (score === 6) {
+        message = "Fantastické! Si skutočný znalec sveta!";
+        emoji = "🏆";
+    } else if (score >= 4) {
+        message = "Výborne! Poznáš veľa krajín!";
+        emoji = "🌟";
+    } else if (score >= 2) {
+        message = "Dobrá práca! Ešte trochu potrénuj!";
+        emoji = "👏";
+    } else {
+        message = "Nevzdávaj sa! Skús to ešte raz!";
+        emoji = "💪";
+    }
+
+    document.getElementById("resultMessage").textContent = message;
+    document.getElementById("resultEmoji").textContent = emoji;
+}
+
+// Opakovanie rovnakého kvízu
+function restartGame() {
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    showQuestion();
+}
+
+// Nová hra s novým poradím otázok
+function newGame() {
+    startGame();
+}
+
+</script>
+
 </body>
 </html>

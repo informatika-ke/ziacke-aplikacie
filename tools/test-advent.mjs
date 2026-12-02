@@ -107,7 +107,7 @@ Object.assign(uloziste, {
   nacitajVydane: async (t, d) => vydane.get(k(t, d))?.html ?? null,
   zoznamVydanych: async () => [...vydane].map(([id, v]) => ({ trieda: id.split('-')[0], den: Number(id.split('-')[1]), autor: v.meta.autor, cas: v.meta.cas, velkost: v.html.length })),
   zmazVydane: async (t, d) => { vydane.delete(k(t, d)); },
-  vsetkoVydane: async () => [...vydane].map(([id, v]) => ({ trieda: id.split('-')[0], den: Number(id.split('-')[1]), html: v.html })),
+  vsetkoVydane: async (tr) => [...vydane].filter(([id]) => !tr || id.split('-')[0] === tr).map(([id, v]) => ({ trieda: id.split('-')[0], den: Number(id.split('-')[1]), html: v.html })),
 });
 const odovzdat = await import('../api/advent-odovzdat.js');
 const aktivita = await import('../api/advent-aktivita.js');
@@ -243,6 +243,19 @@ await test('záloha: ZIP obsahuje zverejnené aktivity', async () => {
   assert.match(r.headers.get('content-disposition'), /attachment; filename="advent-2026-zaloha-\d{4}-\d{2}-\d{2}\.zip"/);
   const b = new Uint8Array(await r.arrayBuffer());
   assert.ok(new TextDecoder().decode(b).includes('1c/07.html'));
+});
+await test('záloha po triede a po aktivite', async () => {
+  const h = await ucitelCookie();
+  const t = await zaloha.GET(get('/api/ucitel-zaloha/?trieda=1c', h));
+  assert.equal(t.status, 200);
+  assert.match(t.headers.get('content-disposition'), /zaloha-1c-/);
+  assert.ok(new TextDecoder().decode(new Uint8Array(await t.arrayBuffer())).includes('1c/07.html'));
+  const o = await zaloha.GET(get('/api/ucitel-zaloha/?trieda=1c&den=7', h));
+  assert.equal(o.status, 200);
+  assert.match(o.headers.get('content-disposition'), /advent-1c-07.html/);
+  assert.equal((await zaloha.GET(get('/api/ucitel-zaloha/?trieda=1c&den=9', h))).status, 404);
+  assert.equal((await zaloha.GET(get('/api/ucitel-zaloha/?trieda=..&den=7', h))).status, 400);
+  assert.equal((await zaloha.GET(get('/api/ucitel-zaloha/?trieda=1c&den=7'))).status, 401);
 });
 await test('zmazanie zverejnenej aktivity', async () => {
   const h = await ucitelCookie();

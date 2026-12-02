@@ -160,10 +160,17 @@ function vykresli() {
   }
   maticaTabulka.append(tb);
 
+  const zt = document.getElementById('uc-zaloha-triedy');
+  zt.replaceChildren(el('span', 'Záloha jednej triedy (ZIP): '));
+  for (const k of Object.keys(nazvyTried)) {
+    if (data.vydane.some((v) => v.trieda === k))
+      zt.append(el('a', nazovTriedy(k), { class: 'tlacidlo', href: `/api/ucitel-zaloha/?trieda=${encodeURIComponent(k)}` }), document.createTextNode(' '));
+  }
+
   const kv = document.getElementById('uc-vydane');
   kv.replaceChildren();
   if (vydane.length)
     kv.append(tabulka(['Trieda', 'Deň', 'Meno a Priezvisko', 'Zverejnené', 'Veľkosť', ''],
       vydane.map((v) => riadok(nazovTriedy(v.trieda), String(v.den), v.autor || '–', cas(v.cas), kb(v.velkost),
-        akcie(nahladTlacidlo('vydane', v.trieda, v.den, `${nazovTriedy(v.trieda)} · deň ${v.den}`), akcia('zmazat', '🗑 Zmazať', v.trieda, v.den, true))))));
+        akcie(nahladTlacidlo('vydane', v.trieda, v.den, `${nazovTriedy(v.trieda)} · deň ${v.den}`), el('a', '⬇ Stiahnuť', { class: 'tlacidlo', href: `/api/ucitel-zaloha/?trieda=${encodeURIComponent(v.trieda)}&den=${v.den}` }), akcia('zmazat', '🗑 Zmazať', v.trieda, v.den, true))))));
 }

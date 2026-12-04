@@ -395,6 +395,7 @@ function stranaUcitel(cfg) {
         <label>Deň <select id="f-v-den"><option value="">všetky</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i + 1}">${i + 1}. december</option>`).join('')}</select></label>
         <span id="f-v-info" class="poznamka"></span></div>
       <div id="uc-vydane" class="tabulka"></div>
+      <p id="uc-zaloha-triedy"></p>
       <p><a class="tlacidlo" href="/api/ucitel-zaloha/">⬇ Stiahnuť zálohu všetkých aktivít (ZIP)</a></p>
       <form method="post" action="/api/ucitel-odhlasenie"><button type="submit">Odhlásiť</button></form>
     </section>

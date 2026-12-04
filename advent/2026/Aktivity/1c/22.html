@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vianočné prekvapenie</title>
+    <style>
+        :root {
+            --bg-color: #0b192c;
+            --card-bg: rgba(16, 37, 66, 0.85);
+            --accent-color: #38ef7d;
+            --bad-color: #ff4b2b;
+            --text-color: #e0f7fc;
+            --silver: #b0bec5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b192c, #1e3c72, #2a5298);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Pozadie - zasnežená dedinka a snehuliak */
+        .background-scene {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snow-ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background: #e0f7fc;
+            border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+            box-shadow: 0 -5px 15px rgba(224, 247, 252, 0.3);
+        }
+
+        .snowman-container {
+            position: absolute;
+            bottom: 40px;
+            right: 15%;
+            font-size: 60px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.2s;
+            z-index: 2;
+        }
+
+        .snowman-container:active {
+            transform: scale(0.9);
+        }
+
+        .houses {
+            position: absolute;
+            bottom: 40px;
+            left: 10%;
+            font-size: 50px;
+            opacity: 0.8;
+        }
+
+        /* Padajúci sneh */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); }
+            100% { transform: translateY(105vh) translateX(20px); }
+        }
+
+        /* Hlavný kontajner hry */
+        .game-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 700px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(176, 190, 197, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Hlavička hry */
+        .game-header {
+            padding: 15px 20px;
+            background: rgba(11, 25, 44, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(176, 190, 197, 0.2);
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 14px;
+            color: var(--silver);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .mascot-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #80deea;
+        }
+
+        /* Hracia plocha */
+        .game-board {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Klikateľné predmety */
+        .target-item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        .target-item:active {
+            transform: scale(1.2);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Obrazovky (Úvodná, Kiec, Výhra/Prehra) */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 25, 44, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            z-index: 20;
+            transition: opacity 0.3s ease;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 15px;
+            color: #80deea;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            color: var(--silver);
+        }
+
+        /* Tlačidlá */
+        .btn {
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-height: 48px;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 180, 219, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Tajné prekvapenie - Dávidova hviezda / okno */
+        #secret-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: #ffffff;
+            color: #0b192c;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 80%;
+        }
+
+        #secret-modal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        #secret-modal h3 {
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .close-secret {
+            margin-top: 15px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Padajúci sneh generovaný cez JS -->
+    <div id="snow-container"></div>
+
+    <!-- Scéna v pozadí -->
+    <div class="background-scene">
+        <div class="houses">🏠 ⛪ 🏡</div>
+        <div class="snowman-container" id="snowman" title="Snehuliak so šalom">⛄</div>
+        <div class="snow-ground"></div>
+    </div>
+
+    <!-- Hlavná hra -->
+    <div class="game-wrapper">
+        <!-- Hlavička -->
+        <div class="game-header">
+            <div class="mascot-title">
+                <span>😇</span> Ježiško
+            </div>
+            <div class="stat-box">
+                <span>Skóre</span>
+                <span class="stat-value" id="score-display">0 / 20</span>
+            </div>
+            <div class="stat-box">
+                <span>Čas</span>
+                <span class="stat-value" id="time-display">25s</span>
+            </div>
+        </div>
+
+        <!-- Hacia plocha -->
+        <div class="game-board" id="game-board"></div>
+
+        <!-- Úvodná obrazovka -->
+        <div id="start-screen" class="screen">
+            <h1>🎁 Vianočné prekvapenie</h1>
+            <p>Ježiškovi po ceste vypadli darčeky! Pomôž mi ich pochytat. Získaj 20 bodov za 25 sekúnd. Dávaj si však pozor na čierne uhlie!</p>
+            <button class="btn" id="start-btn">Začať hru</button>
+        </div>
+
+        <!-- Koncová obrazovka -->
+        <div id="end-screen" class="screen hidden">
+            <h1 id="end-title">Koniec hry</h1>
+            <p id="end-message">Výsledok hry</p>
+            <button class="btn" id="restart-btn">Hrať znova</button>
+        </div>
+    </div>
+
+    <!-- Tajné okno -->
+    <div id="secret-modal">
+        <h3>✨ Tajné prekvapenie! ✨</h3>
+        <p style="color: #333; margin-bottom: 0;">Našiel si tajnú Dávidovu hviezdu za kliknutie na snehuliakov šal!</p>
+        <div style="font-size: 40px; margin: 10px 0;">✡️</div>
+        <button class="close-secret" id="close-secret-btn">Zavrieť</button>
+    </div>
+
+    <script>
+        // Generovanie snehu
+        const snowContainer = document.getElementById('snow-container');
+        for (let i = 0; i < 35; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.width = snowflake.style.height = (Math.random() * 5 + 3) + 'px';
+            snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            snowflake.style.animationDelay = (Math.random() * 5) + 's';
+            snowContainer.appendChild(snowflake);
+        }
+
+        // Herné premenné
+        let score = 0;
+        let timeLeft = 25;
+        let gameInterval = null;
+        let itemSpawnInterval = null;
+        let isPlaying = false;
+        let snowmanClicks = 0;
+
+        const targetScore = 20;
+        const initialTime = 25;
+
+        // DOM prvky
+        const gameBoard = document.getElementById('game-board');
+        const scoreDisplay = document.getElementById('score-display');
+        const timeDisplay = document.getElementById('time-display');
+        const startScreen = document.getElementById('start-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const endTitle = document.getElementById('end-title');
+        const endMessage = document.getElementById('end-message');
+        const snowman = document.getElementById('snowman');
+        const secretModal = document.getElementById('secret-modal');
+        const closeSecretBtn = document.getElementById('close-secret-btn');
+
+        // Tajné prekvapenie kliknutie na snehuliaka (šál)
+        snowman.addEventListener('click', () => {
+            snowmanClicks++;
+            if (snowmanClicks === 5) {
+                secretModal.classList.add('show');
+                snowmanClicks = 0;
+            }
+        });
+
+        closeSecretBtn.addEventListener('click', () => {
+            secretModal.classList.remove('show');
+        });
+
+        // Spustenie hry
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            // Reset premenných
+            score = 0;
+            timeLeft = initialTime;
+            isPlaying = true;
+
+            scoreDisplay.textContent = `${score} / ${targetScore}`;
+            timeDisplay.textContent = `${timeLeft}s`;
+
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            secretModal.classList.remove('show');
+
+            gameBoard.innerHTML = '';
+
+            // Časovač
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = `${timeLeft}s`;
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+
+            // Vytvorenie prvého predmetu
+            spawnItem();
+        }
+
+        // Generovanie predmetu (darček alebo uhlie)
+        function spawnItem() {
+            if (!isPlaying) return;
+
+            // Vyčistenie starých predmetov
+            gameBoard.innerHTML = '';
+
+            const item = document.createElement('div');
+            item.classList.add('target-item');
+
+            // 75% šanca na darček, 25% šanca na uhlie
+            const isBad = Math.random() < 0.25;
+            
+            if (isBad) {
+                item.innerHTML = '🪨'; // uhlie
+                item.dataset.type = 'bad';
+            } else {
+                item.innerHTML = '🎁'; // darček
+                item.dataset.type = 'good';
+            }
+
+            // Výpočet pozície tak, aby predmet zostal celý v hracej ploche (veľkosť 50x50 px)
+            const boardWidth = gameBoard.clientWidth - 60;
+            const boardHeight = gameBoard.clientHeight - 60;
+
+            const randomX = Math.max(10, Math.floor(Math.random() * boardWidth));
+            const randomY = Math.max(10, Math.floor(Math.random() * boardHeight));
+
+            item.style.left = `${randomX}px`;
+            item.style.top = `${randomY}px`;
+
+            // Kliknutie na predmet
+            item.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (!isPlaying) return;
+
+                if (item.dataset.type === 'good') {
+                    score++;
+                    scoreDisplay.textContent = `${score} / ${targetScore}`;
+
+                    if (score >= targetScore) {
+                        endGame(true);
+                        return;
+                    }
+                } else {
+                    // Zlý predmet (uhlie) - odpočíta bod
+                    score = Math.max(0, score - 1);
+                    scoreDisplay.textContent = `${score} / ${targetScore}`;
+                }
+
+                spawnItem();
+            });
+
+            gameBoard.appendChild(item);
+        }
+
+        // Kvietok / Koniec hry
+        function endGame(won) {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            gameBoard.innerHTML = '';
+
+            endScreen.classList.remove('hidden');
+
+            if (won) {
+                endTitle.textContent = "Výhra! 🎉";
+                endMessage.textContent = "Zachránil si darčeky a pomohol si Ježiškovi doručiť darčeky deťom!";
+            } else {
+                endTitle.textContent = "Čas vypršal! ⏰";
+                endMessage.textContent = `Podarilo sa ti chytiť ${score} z ${targetScores = 20} darčekov. Skús to znova a pomôž Ježiškovi!`;
+            }
+        }
+    </script>
+</body>
+</html>

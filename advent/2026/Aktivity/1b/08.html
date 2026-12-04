@@ -1,0 +1,2268 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brunova vianočná mágia</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --navy: #102445;
+    --ice: #cceeff;
+    --gold: #ffd45e;
+    --red: #b92b40;
+    --green: #176044;
+    --paper: #fff7df;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, sans-serif;
+    color: white;
+    background: linear-gradient(
+        180deg,
+        #091831,
+        #234d77,
+        #91c8e3
+    );
+    overflow-x: hidden;
+}
+
+button {
+    font: inherit;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+    outline: 4px solid #e8ab00;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Zasnežená dedinka */
+
+.village {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 45vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.moon {
+    position: fixed;
+    top: 35px;
+    right: 7%;
+    width: 75px;
+    height: 75px;
+    background: #fff5cc;
+    border-radius: 50%;
+    box-shadow: 0 0 45px #fff3ad88;
+    pointer-events: none;
+}
+
+/* Padajúci sneh */
+
+#snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.flake {
+    position: absolute;
+    top: -40px;
+    color: white;
+    animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(-30px) rotate(0);
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+/* Hlavné rozloženie */
+
+.game {
+    position: relative;
+    z-index: 2;
+    width: min(1120px, 100%);
+    margin: auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.advent {
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    color: var(--ice);
+}
+
+h1 {
+    font-size: clamp(29px, 5vw, 48px);
+    color: var(--gold);
+    margin: 10px 0;
+    text-shadow: 0 3px 12px #0006;
+}
+
+.subtitle {
+    color: #e8f7ff;
+    font-size: 16px;
+}
+
+.music-button {
+    padding: 10px 18px;
+    border: 1px solid #cceeff;
+    background: #102445;
+    color: white;
+    border-radius: 30px;
+    margin-top: 8px;
+}
+
+.stage {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 18px;
+}
+
+/* Škriatok Bruno */
+
+.bruno {
+    text-align: center;
+}
+
+.bruno svg {
+    width: 100%;
+    max-width: 155px;
+    animation: brunoMove 3s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+@keyframes brunoMove {
+    0%, 100% {
+        transform: rotate(-3deg) translateY(0);
+    }
+    50% {
+        transform: rotate(3deg) translateY(-7px);
+    }
+}
+
+.name {
+    display: inline-block;
+    background: var(--green);
+    border: 2px solid #f6d675;
+    padding: 8px 18px;
+    border-radius: 25px;
+    color: white;
+    font-weight: bold;
+}
+
+.speech {
+    background: #f0f9ff;
+    color: var(--navy);
+    font-size: 14px;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+    font-weight: 600;
+    box-shadow: 0 4px 10px #0002;
+}
+
+/* Čarovná kniha */
+
+.book {
+    background: linear-gradient(
+        90deg,
+        #f4e3b4 0%,
+        #fff9e8 5%,
+        #fff7df 49%,
+        #f1e2bb 50%,
+        #fff9e8 53%,
+        #fff7df 95%,
+        #e9d4a0 100%
+    );
+
+    color: var(--navy);
+    border: 6px solid #a47730;
+    border-radius: 15px 25px 25px 15px;
+    padding: clamp(18px, 4vw, 34px);
+    box-shadow:
+        0 8px 0 #65421c,
+        0 16px 35px #0005;
+    min-height: 450px;
+    text-align: center;
+    overflow-wrap: break-word;
+}
+
+.book h2 {
+    color: #173c60;
+    font-size: clamp(22px, 3vw, 29px);
+    line-height: 1.35;
+}
+
+.story {
+    line-height: 1.7;
+    font-size: 16px;
+}
+
+.story p {
+    margin: 12px 0;
+}
+
+.book-icon {
+    font-size: 56px;
+    animation: sparkle 2s infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+.main-button {
+    color: white;
+    background: var(--green);
+    border: 2px solid #d5b855;
+    border-radius: 14px;
+    padding: 14px 26px;
+    font-weight: bold;
+    font-size: 17px;
+    box-shadow: 0 4px 0 #10432e;
+    margin-top: 12px;
+}
+
+.main-button:hover {
+    background: #227b54;
+}
+
+.main-button:active {
+    transform: translateY(3px);
+    box-shadow: none;
+}
+
+/* Skóre a postup */
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.stats div {
+    padding: 9px 13px;
+    border-radius: 20px;
+    background: var(--navy);
+    color: white;
+}
+
+.progress {
+    height: 10px;
+    background: #ded4b9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(
+        90deg,
+        #c78c11,
+        #ffdc61
+    );
+    transition: width 0.3s;
+}
+
+.earned-stars {
+    min-height: 38px;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: #ad7c0e;
+    margin-bottom: 10px;
+}
+
+.star-pop {
+    animation: starPop 0.5s ease;
+}
+
+@keyframes starPop {
+    0% {
+        transform: scale(0.5);
+    }
+    60% {
+        transform: scale(1.3);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.difficulty {
+    color: #715622;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Hviezdicové odpovede */
+
+#answers {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.answer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 16px;
+    border: 3px solid transparent;
+    border-radius: 17px;
+    text-align: left;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #0002;
+    transition: transform 0.15s;
+}
+
+.answer:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.answer:nth-child(1) {
+    background: #244e87;
+}
+
+.answer:nth-child(2) {
+    background: #a52e42;
+}
+
+.answer:nth-child(3) {
+    background: #1b6348;
+}
+
+.answer-star {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+
+    clip-path: polygon(
+        50% 0%,
+        65% 32%,
+        100% 38%,
+        75% 63%,
+        81% 100%,
+        50% 82%,
+        19% 100%,
+        25% 63%,
+        0% 38%,
+        35% 32%
+    );
+
+    background: #ffda66;
+    color: #49320b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.answer.correct {
+    background: #16603b;
+    border-color: #e1b529;
+    box-shadow: 0 0 15px #e6bc5077;
+}
+
+.answer.wrong {
+    background: #8c2935;
+    border-color: #ef9b9b;
+}
+
+.answer.muted {
+    opacity: 0.65;
+}
+
+.answer-text {
+    flex: 1;
+}
+
+.answer-result {
+    font-size: 24px;
+}
+
+/* Spätná väzba */
+
+#feedback {
+    min-height: 70px;
+    margin: 18px 0 5px;
+    padding: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: bold;
+    border-radius: 14px;
+}
+
+#feedback.success {
+    background: #dcefe1;
+    color: #145335;
+}
+
+#feedback.error {
+    background: #fbe0dc;
+    color: #812c30;
+}
+
+#nextButton {
+    width: 100%;
+}
+
+/* Vianočný stromček */
+
+.tree {
+    text-align: center;
+}
+
+.tree svg {
+    width: 100%;
+    max-width: 165px;
+    filter: drop-shadow(0 5px 8px #0004);
+}
+
+.light {
+    animation: blink 1.5s infinite alternate;
+}
+
+.light:nth-child(even) {
+    animation-delay: 0.6s;
+}
+
+@keyframes blink {
+    from {
+        opacity: 0.5;
+    }
+    to {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #fff7ad);
+    }
+}
+
+/* Tajná hviezdička */
+
+.secret-area {
+    text-align: center;
+    margin-top: 28px;
+}
+
+.secret-star {
+    background: #152e50;
+    border: 2px solid #f1ce67;
+    border-radius: 50%;
+    width: 62px;
+    height: 62px;
+    font-size: 32px;
+    box-shadow: 0 0 18px #f4d67155;
+}
+
+.secret-star:active {
+    transform: scale(0.9);
+}
+
+.secret-hint {
+    font-size: 12px;
+    color: #edf8ff;
+    margin: 8px 0;
+    text-shadow: 0 1px 5px #000;
+}
+
+/* Tajné prekvapenie */
+
+.surprise {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #091831dd;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.surprise-card {
+    max-width: 420px;
+    width: 100%;
+    padding: 30px 20px;
+    border: 4px solid var(--gold);
+    border-radius: 25px;
+    background: linear-gradient(
+        #e7f8ff,
+        #fff8df
+    );
+    color: var(--navy);
+    text-align: center;
+    box-shadow: 0 0 40px #ffda6677;
+}
+
+.snowman {
+    font-size: 100px;
+    animation: dance 0.8s ease-in-out infinite;
+}
+
+@keyframes dance {
+    0%, 100% {
+        transform: rotate(-15deg) translateY(0);
+    }
+    50% {
+        transform: rotate(15deg) translateY(-20px);
+    }
+}
+
+/* Výsledok */
+
+.trophy {
+    font-size: 76px;
+    animation: sparkle 1.5s infinite;
+}
+
+.final-score {
+    color: #94620b;
+    font-size: clamp(38px, 8vw, 65px);
+    font-weight: 900;
+    margin: 10px 0;
+}
+
+#finalStars {
+    font-size: clamp(20px, 4vw, 32px);
+    letter-spacing: 2px;
+}
+
+#rating {
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+#finalText {
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #f1f8ff;
+    text-shadow: 0 1px 5px #000;
+}
+
+/* Mobilné zariadenia */
+
+@media (max-width: 850px) {
+    .stage {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .bruno {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .tree {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .book {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .bruno svg,
+    .tree svg {
+        height: 120px;
+    }
+
+    .speech {
+        display: none;
+    }
+
+    .name {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .game {
+        padding: 12px;
+    }
+
+    .book {
+        padding: 17px 12px;
+        border-width: 4px;
+    }
+
+    .answer {
+        font-size: 15px;
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .answer-star {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+    }
+
+    .stats {
+        justify-content: center;
+    }
+
+    .bruno svg,
+    .tree svg {
+        height: 100px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="moon" aria-hidden="true"></div>
+<div id="snow" aria-hidden="true"></div>
+
+<!-- Vlastná zasnežená vianočná dedinka -->
+
+<svg class="village"
+     viewBox="0 0 1200 400"
+     preserveAspectRatio="xMidYMax slice"
+     aria-hidden="true">
+
+    <defs>
+        <g id="house">
+            <rect x="0" y="0" width="100" height="90"
+                  fill="#845b48" rx="3"/>
+
+            <path d="M-15 0 L50 -65 L115 0 Z"
+                  fill="#314e61"/>
+
+            <path d="M-15 0 L50 -65 L115 0
+                     L100 0 L50 -49 L0 0 Z"
+                  fill="#ffffff"/>
+
+            <rect x="70" y="-48" width="17"
+                  height="38" fill="#795449"/>
+
+            <rect x="15" y="20" width="25"
+                  height="27" fill="#ffdd86"/>
+
+            <rect x="60" y="20" width="25"
+                  height="27" fill="#ffdd86"/>
+
+            <path d="M27 20 V47 M15 33 H40
+                     M72 20 V47 M60 33 H85"
+                  stroke="#67472d" stroke-width="3"/>
+
+            <rect x="40" y="50" width="24"
+                  height="40" fill="#4a372b"/>
+        </g>
+
+        <g id="pine">
+            <rect x="-7" y="0" width="14"
+                  height="40" fill="#624934"/>
+
+            <path d="M0 -125 L-35 -65 H35 Z"
+                  fill="#204b45"/>
+
+            <path d="M0 -85 L-50 0 H50 Z"
+                  fill="#286350"/>
+
+            <path d="M0 -125 L-16 -96 L5 -103 L17 -95 Z"
+                  fill="#fff"/>
+
+            <path d="M-23 -40 L-42 -12 L-5 -22
+                     L20 -13 L31 -24 Z"
+                  fill="#d9eff6"/>
+        </g>
+    </defs>
+
+    <path d="M0 220 L170 45 L340 220
+             L520 60 L720 220 L950 30
+             L1200 230 V400 H0 Z"
+          fill="#6c98b5"/>
+
+    <path d="M0 280 Q200 220 450 270
+             T900 260 T1200 270 V400 H0 Z"
+          fill="#dceff6"/>
+
+    <use href="#pine"
+         transform="translate(40 280) scale(1.2)"/>
+
+    <use href="#house"
+         transform="translate(100 240)"/>
+
+    <use href="#pine"
+         transform="translate(240 300)"/>
+
+    <use href="#house"
+         transform="translate(300 260) scale(.8)"/>
+
+    <use href="#house"
+         transform="translate(470 235) scale(1.2)"/>
+
+    <use href="#pine"
+         transform="translate(660 300) scale(1.3)"/>
+
+    <use href="#house"
+         transform="translate(740 250)"/>
+
+    <use href="#pine"
+         transform="translate(890 290)"/>
+
+    <use href="#house"
+         transform="translate(960 230) scale(1.2)"/>
+
+    <use href="#pine"
+         transform="translate(1140 300) scale(1.4)"/>
+
+    <path d="M0 355 Q250 300 500 350
+             T1200 340 V400 H0 Z"
+          fill="#f3fbff"/>
+
+</svg>
+
+<main class="game">
+
+<header>
+    <div class="advent">❄ ADVENTNÁ VÝZVA ❄</div>
+
+    <h1>⭐ Brunova vianočná mágia ⭐</h1>
+
+    <p class="subtitle">
+        Sedem otázok. Sedem hviezdičiek.
+        Jedna čarovná misia.
+    </p>
+
+    <button id="musicButton"
+            class="music-button"
+            type="button"
+            aria-pressed="false">
+        🔇 Zapnúť vianočnú hudbu
+    </button>
+</header>
+
+<div class="stage">
+
+    <!-- Škriatok Bruno -->
+
+    <aside class="bruno">
+
+        <div class="speech" id="brunoSpeech">
+            Pomôžeš mi zachrániť Vianoce?
+        </div>
+
+        <svg viewBox="0 0 160 240"
+             role="img"
+             aria-label="Veselý škriatok Bruno">
+
+            <ellipse cx="80" cy="228"
+                     rx="58" ry="8"
+                     fill="#000" opacity=".15"/>
+
+            <!-- Nohy -->
+
+            <rect x="53" y="169" width="20"
+                  height="42" rx="8" fill="#a82d38"/>
+
+            <rect x="87" y="169" width="20"
+                  height="42" rx="8" fill="#a82d38"/>
+
+            <!-- Topánky -->
+
+            <path d="M52 201 H73 V220 H30
+                     Q20 208 38 210 Z"
+                  fill="#173b2d"/>
+
+            <path d="M87 201 H108 L122 210
+                     Q140 208 130 220 H87 Z"
+                  fill="#173b2d"/>
+
+            <!-- Zelené oblečenie -->
+
+            <path d="M48 109 Q80 92 112 109
+                     L130 177 Q80 192 30 177 Z"
+                  fill="#20804e"/>
+
+            <rect x="35" y="150" width="90"
+                  height="14" rx="4" fill="#48382b"/>
+
+            <rect x="70" y="148" width="20"
+                  height="18" rx="3"
+                  fill="#ffce55"/>
+
+            <rect x="75" y="152" width="10"
+                  height="10" fill="#48382b"/>
+
+            <!-- Ruky -->
+
+            <path d="M48 117 L22 148"
+                  stroke="#20804e"
+                  stroke-width="19"
+                  stroke-linecap="round"/>
+
+            <circle cx="18" cy="151" r="11"
+                    fill="#ffd6a2"/>
+
+            <path d="M112 117 L139 84"
+                  stroke="#20804e"
+                  stroke-width="19"
+                  stroke-linecap="round"/>
+
+            <circle cx="141" cy="78" r="11"
+                    fill="#ffd6a2"/>
+
+            <!-- Špicaté uši -->
+
+            <path d="M44 70 L10 54 L31 87 Z"
+                  fill="#f4bc89"/>
+
+            <path d="M116 70 L150 54 L129 87 Z"
+                  fill="#f4bc89"/>
+
+            <!-- Tvár -->
+
+            <circle cx="80" cy="77" r="42"
+                    fill="#ffd6a2"/>
+
+            <!-- Červená čiapka -->
+
+            <path d="M35 55 Q37 10 92 10
+                     Q125 12 135 0
+                     Q142 46 122 58 Z"
+                  fill="#bd3042"/>
+
+            <rect x="32" y="47" width="97"
+                  height="15" rx="7"
+                  fill="#fff7e2"/>
+
+            <circle cx="137" cy="7" r="10"
+                    fill="#fff7e2"/>
+
+            <!-- Oči -->
+
+            <ellipse cx="63" cy="76"
+                     rx="4" ry="6" fill="#243044"/>
+
+            <ellipse cx="97" cy="76"
+                     rx="4" ry="6" fill="#243044"/>
+
+            <!-- Líčka -->
+
+            <circle cx="48" cy="89" r="7"
+                    fill="#ed9b91"/>
+
+            <circle cx="112" cy="89" r="7"
+                    fill="#ed9b91"/>
+
+            <!-- Úsmev -->
+
+            <path d="M65 94 Q80 111 95 94"
+                  fill="none"
+                  stroke="#8a4637"
+                  stroke-width="4"
+                  stroke-linecap="round"/>
+
+            <!-- Golier -->
+
+            <path d="M50 110 L65 130 L80 114
+                     L95 130 L110 110"
+                  fill="#f5d875"/>
+
+            <circle cx="80" cy="137" r="5"
+                    fill="#ffda66"/>
+
+        </svg>
+
+        <div class="name">Škriatok Bruno</div>
+
+    </aside>
+
+    <!-- Čarovná kniha -->
+
+    <section class="book">
+
+        <!-- Úvod -->
+
+        <div id="intro">
+
+            <div class="book-icon">📖✨</div>
+
+            <h2>Čarovná kniha Ježiška</h2>
+
+            <div class="story">
+
+                <p>
+                    Ježiško sa pripravuje na Vianoce,
+                    ale stala sa veľká nehoda!
+                    Z jeho čarovnej knihy zmizli všetky
+                    vianočné vedomosti a bez nich sa
+                    Vianoce nemôžu začať.
+                    Hlavná postava, škriatok Bruno,
+                    potrebuje pomoc šikovných hráčov.
+                </p>
+
+                <p>
+                    Hráči musia správne odpovedať
+                    na sériu vianočných otázok,
+                    ktoré budú postupne čoraz ťažšie.
+                    Za každú správnu odpoveď získajú
+                    zlatú hviezdičku.
+                    Musia preukázať svoje vedomosti
+                    o Vianociach, tradíciách,
+                    koledách a vianočných zvykoch.
+                </p>
+
+                <p>
+                    <strong>
+                        Cieľ hry: Získať všetky hviezdičky,
+                        obnoviť vianočnú mágiu
+                        a zachrániť Vianoce!
+                    </strong>
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="main-button"
+                    id="startButton">
+                ✨ Začať čarovnú misiu
+            </button>
+
+        </div>
+
+        <!-- Kvíz -->
+
+        <div id="quiz" hidden>
+
+            <div class="stats">
+
+                <div id="questionCounter">
+                    Otázka 1 / 7
+                </div>
+
+                <div id="scoreCounter">
+                    ⭐ 0 / 7
+                </div>
+
+            </div>
+
+            <div class="progress"
+                 id="progress"
+                 role="progressbar"
+                 aria-label="Postup kvízu"
+                 aria-valuemin="0"
+                 aria-valuemax="7"
+                 aria-valuenow="0">
+
+                <div id="progressBar"></div>
+
+            </div>
+
+            <div id="earnedStars"
+                 class="earned-stars"
+                 aria-label="Získané hviezdičky">
+                ☆☆☆☆☆☆☆
+            </div>
+
+            <div id="difficulty"
+                 class="difficulty">
+                Ľahká otázka
+            </div>
+
+            <h2 id="question" tabindex="-1"></h2>
+
+            <div id="answers"></div>
+
+            <div id="feedback"
+                 role="status"
+                 aria-live="polite">
+            </div>
+
+            <button class="main-button"
+                    id="nextButton"
+                    type="button"
+                    hidden>
+                Ďalšia otázka ➜
+            </button>
+
+        </div>
+
+        <!-- Výsledok -->
+
+        <div id="result" hidden>
+
+            <div class="trophy" id="trophy">🏆</div>
+
+            <h2 id="finalTitle" tabindex="-1">
+                🎄 Vianoce sú zachránené! 🎄
+            </h2>
+
+            <div class="final-score" id="finalScore">
+                7 / 7
+            </div>
+
+            <div id="finalStars"></div>
+
+            <p id="rating"></p>
+
+            <p id="finalText"></p>
+
+            <button type="button"
+                    id="restartButton"
+                    class="main-button">
+                🔄 Hrať znova
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Vianočný stromček -->
+
+    <aside class="tree">
+
+        <svg viewBox="0 0 180 260"
+             role="img"
+             aria-label="Ozdobený vianočný stromček s darčekmi">
+
+            <rect x="80" y="180" width="20"
+                  height="45" fill="#795136"/>
+
+            <path d="M90 20 L40 100 H140 Z"
+                  fill="#28744d"/>
+
+            <path d="M90 65 L25 157 H155 Z"
+                  fill="#1c6543"/>
+
+            <path d="M90 110 L10 210 H170 Z"
+                  fill="#124b35"/>
+
+            <!-- Hviezda -->
+
+            <polygon points="90,0 98,16 117,19
+                     103,32 106,50 90,41 74,50
+                     77,32 63,19 82,16"
+                     fill="#ffd454"/>
+
+            <!-- Zlaté reťaze -->
+
+            <path d="M52 85 Q90 115 128 85
+                     M38 135 Q90 175 142 135
+                     M23 190 Q90 230 157 190"
+                  fill="none"
+                  stroke="#eac660"
+                  stroke-width="4"/>
+
+            <!-- Farebné svetielka -->
+
+            <g class="light" fill="#ff6673">
+                <circle cx="80" cy="64" r="7"/>
+                <circle cx="53" cy="128" r="7"/>
+                <circle cx="124" cy="175" r="7"/>
+            </g>
+
+            <g class="light" fill="#ffe071">
+                <circle cx="105" cy="86" r="7"/>
+                <circle cx="105" cy="140" r="7"/>
+                <circle cx="45" cy="181" r="7"/>
+            </g>
+
+            <g class="light" fill="#83d8ff">
+                <circle cx="75" cy="110" r="7"/>
+                <circle cx="133" cy="148" r="7"/>
+                <circle cx="85" cy="193" r="7"/>
+            </g>
+
+            <!-- Darčeky -->
+
+            <rect x="15" y="222" width="43"
+                  height="30" rx="3" fill="#b92b40"/>
+
+            <path d="M36 222 V252 M15 235 H58"
+                  stroke="#ffd45e" stroke-width="6"/>
+
+            <rect x="67" y="214" width="45"
+                  height="38" rx="3" fill="#366db0"/>
+
+            <path d="M89 214 V252 M67 230 H112"
+                  stroke="#ffd45e" stroke-width="6"/>
+
+            <rect x="122" y="225" width="45"
+                  height="27" rx="3" fill="#b92b40"/>
+
+            <path d="M144 225 V252 M122 237 H167"
+                  stroke="#fff1bc" stroke-width="6"/>
+
+        </svg>
+
+    </aside>
+
+</div>
+
+<!-- Tajná zlatá hviezdička -->
+
+<div class="secret-area">
+
+    <button type="button"
+            id="secretStar"
+            class="secret-star"
+            aria-label="Tajomná zlatá hviezdička">
+        ⭐
+    </button>
+
+    <p class="secret-hint">
+        Aj malá hviezdička môže ukrývať veľké tajomstvo...
+    </p>
+
+</div>
+
+<footer>
+    ❄ Čarovný advent • Vianočné dobrodružstvo s Brunom ❄
+</footer>
+
+</main>
+
+<!-- Tajný tancujúci snehuliak -->
+
+<div class="surprise"
+     id="surprise"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="surpriseTitle"
+     hidden>
+
+    <div class="surprise-card">
+
+        <div class="snowman">⛄</div>
+
+        <h2 id="surpriseTitle">
+            ✨ Tajné prekvapenie! ✨
+        </h2>
+
+        <p>
+            Objavil/a si čarovné tajomstvo!
+        </p>
+
+        <h2>🎄 Veselé Vianoce! 🎄</h2>
+
+        <p>
+            Prajem ti veľa radosti, pohody,
+            smiechu a krásnych vianočných chvíľ!
+        </p>
+
+        <button type="button"
+                id="closeSurprise"
+                class="main-button">
+            Ďakujem, snehuliak!
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ===================================
+   OTÁZKY – pôvodné znenie zadania
+   =================================== */
+
+const questionBank = [
+
+    {
+        question:
+            "V ktorom meste sa podľa Biblie narodil Ježiš?",
+        correct: "Betlehem",
+        wrong: ["Jeruzalem", "Nazaret"],
+        difficulty: 2
+    },
+
+    {
+        question:
+            "Ako sa volá obdobie štyroch týždňov pred Vianocami?",
+        correct: "Advent",
+        wrong: ["Pôst", "Veľká noc"],
+        difficulty: 1
+    },
+
+    {
+        question:
+            "Ktoré tri dary priniesli mudrci Ježišovi?",
+        correct: "Zlato, kadidlo a myrhu",
+        wrong: [
+            "Striebro, zlato a med",
+            "Víno, chlieb a soľ"
+        ],
+        difficulty: 3
+    },
+
+    {
+        question:
+            "Ako sa volá rastlina s červenými listami, ktorá je symbolom Vianoc?",
+        correct: "Vianočná ruža",
+        wrong: ["Tulipán", "Slnečnica"],
+        difficulty: 1
+    },
+
+    {
+        question:
+            "Koľko dní má december?",
+        correct: "31",
+        wrong: ["30", "28"],
+        difficulty: 1
+    },
+
+    {
+        question:
+            "Ako sa nazýva posledná nedeľa pred Vianocami?",
+        correct: "Štvrtá adventná nedeľa",
+        wrong: ["Kvetná nedeľa", "Biela nedeľa"],
+        difficulty: 2
+    },
+
+    {
+        question:
+            "Ktorá krajina je známa tradíciou zdobenia vianočného stromčeka?",
+        correct: "Nemecko",
+        wrong: ["Egypt", "Austrália"],
+        difficulty: 3
+    },
+
+    {
+        question:
+            "Ako sa volá známa vianočná pieseň Tichá noc v angličtine?",
+        correct: "Silent Night",
+        wrong: ["Jingle Bells", "White Christmas"],
+        difficulty: 2
+    },
+
+    {
+        question:
+            "Ktorý deň oslavujeme sviatok svätého Štefana?",
+        correct: "26. decembra",
+        wrong: ["25. decembra", "1. januára"],
+        difficulty: 3
+    },
+
+    {
+        question:
+            "Čo symbolizuje adventný veniec?",
+        correct: "Čakanie na Vianoce",
+        wrong: ["Koniec leta", "Začiatok jari"],
+        difficulty: 1
+    }
+
+];
+
+/* ===================================
+   PREMENNÉ A PRVKY HRY
+   =================================== */
+
+const TOTAL = 7;
+
+const intro = document.getElementById("intro");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result");
+
+const questionElement =
+    document.getElementById("question");
+
+const answersElement =
+    document.getElementById("answers");
+
+const feedback =
+    document.getElementById("feedback");
+
+const nextButton =
+    document.getElementById("nextButton");
+
+const brunoSpeech =
+    document.getElementById("brunoSpeech");
+
+const surprise =
+    document.getElementById("surprise");
+
+const secretStar =
+    document.getElementById("secretStar");
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let playing = false;
+let secretClicks = 0;
+let surpriseShown = false;
+let previousFocus = null;
+
+/* Náhodné premiešanie */
+
+function shuffle(array) {
+
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [copy[i], copy[j]] =
+            [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+/* Výber siedmich otázok.
+   Najskôr ľahké, potom stredné,
+   nakoniec náročnejšie. */
+
+function selectQuestions() {
+
+    const easy = shuffle(
+        questionBank.filter(
+            q => q.difficulty === 1
+        )
+    ).slice(0, 2);
+
+    const medium = shuffle(
+        questionBank.filter(
+            q => q.difficulty === 2
+        )
+    ).slice(0, 3);
+
+    const hard = shuffle(
+        questionBank.filter(
+            q => q.difficulty === 3
+        )
+    ).slice(0, 2);
+
+    return [...easy, ...medium, ...hard];
+}
+
+/* ===================================
+   ZAČIATOK HRY
+   =================================== */
+
+function startGame() {
+
+    questions = selectQuestions();
+
+    current = 0;
+    score = 0;
+    answered = false;
+    playing = true;
+
+    secretClicks = 0;
+    surpriseShown = false;
+
+    surprise.hidden = true;
+
+    intro.hidden = true;
+    result.hidden = true;
+    quiz.hidden = false;
+
+    brunoSpeech.textContent =
+        "Spoločne obnovíme vianočnú mágiu!";
+
+    updateStats();
+
+    showQuestion();
+}
+
+/* Aktualizácia skóre a postupu */
+
+function updateStats() {
+
+    document.getElementById(
+        "questionCounter"
+    ).textContent =
+        "Otázka " +
+        Math.min(current + 1, TOTAL) +
+        " / " + TOTAL;
+
+    document.getElementById(
+        "scoreCounter"
+    ).textContent =
+        "⭐ " + score + " / " + TOTAL;
+
+    const completed =
+        Math.min(
+            TOTAL,
+            current + (answered ? 1 : 0)
+        );
+
+    document.getElementById(
+        "progressBar"
+    ).style.width =
+        (completed / TOTAL * 100) + "%";
+
+    document.getElementById(
+        "progress"
+    ).setAttribute(
+        "aria-valuenow",
+        completed
+    );
+
+    const stars =
+        document.getElementById("earnedStars");
+
+    stars.textContent =
+        "⭐".repeat(score) +
+        "☆".repeat(TOTAL - score);
+
+    stars.setAttribute(
+        "aria-label",
+        "Získané hviezdičky: " + score +
+        " zo " + TOTAL
+    );
+}
+
+/* ===================================
+   ZOBRAZENIE OTÁZKY
+   =================================== */
+
+function showQuestion() {
+
+    if (!playing) {
+        return;
+    }
+
+    if (current >= TOTAL) {
+        finishGame();
+        return;
+    }
+
+    answered = false;
+
+    const q = questions[current];
+
+    questionElement.textContent =
+        q.question;
+
+    const difficultyNames = {
+        1: "❄ Ľahká otázka",
+        2: "❄❄ Stredne náročná otázka",
+        3: "❄❄❄ Vianočná výzva"
+    };
+
+    document.getElementById(
+        "difficulty"
+    ).textContent =
+        difficultyNames[q.difficulty];
+
+    answersElement.replaceChildren();
+
+    feedback.textContent = "";
+    feedback.className = "";
+
+    nextButton.hidden = true;
+
+    const options = shuffle([
+        q.correct,
+        ...q.wrong
+    ]);
+
+    const letters = ["A", "B", "C"];
+
+    options.forEach(function (option, index) {
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+        button.className = "answer";
+
+        const star =
+            document.createElement("span");
+
+        star.className = "answer-star";
+        star.textContent = letters[index];
+
+        star.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        const text =
+            document.createElement("span");
+
+        text.className = "answer-text";
+        text.textContent = option;
+
+        const mark =
+            document.createElement("span");
+
+        mark.className = "answer-result";
+
+        button.append(star, text, mark);
+
+        button.dataset.answer = option;
+
+        button.addEventListener(
+            "click",
+            function () {
+                checkAnswer(option, button);
+            }
+        );
+
+        answersElement.appendChild(button);
+    });
+
+    updateStats();
+
+    questionElement.focus({
+        preventScroll: true
+    });
+}
+
+/* ===================================
+   KONTROLA ODPOVEDE
+   =================================== */
+
+function checkAnswer(selected, button) {
+
+    if (!playing || answered) {
+        return;
+    }
+
+    const q = questions[current];
+
+    const validAnswers = [
+        q.correct,
+        ...q.wrong
+    ];
+
+    if (!validAnswers.includes(selected)) {
+        return;
+    }
+
+    // Zabráni viacnásobnému bodovaniu.
+
+    answered = true;
+
+    const correct =
+        selected === q.correct;
+
+    const buttons =
+        answersElement.querySelectorAll(
+            ".answer"
+        );
+
+    buttons.forEach(function (item) {
+
+        item.disabled = true;
+
+        const mark = item.querySelector(
+            ".answer-result"
+        );
+
+        if (item.dataset.answer === q.correct) {
+
+            item.classList.add("correct");
+            mark.textContent = "✓";
+
+        } else if (item === button) {
+
+            item.classList.add("wrong");
+            mark.textContent = "✕";
+
+        } else {
+
+            item.classList.add("muted");
+
+        }
+    });
+
+    if (correct) {
+
+        score++;
+
+        feedback.className = "success";
+
+        feedback.textContent =
+            "⭐ Správne! Získavaš zlatú hviezdičku. " +
+            "Správna odpoveď: " + q.correct + ".";
+
+        brunoSpeech.textContent =
+            "Výborne! Ďalšia hviezdička je naša!";
+
+        const stars =
+            document.getElementById(
+                "earnedStars"
+            );
+
+        stars.classList.remove("star-pop");
+
+        void stars.offsetWidth;
+
+        stars.classList.add("star-pop");
+
+        playEffect(true);
+
+    } else {
+
+        feedback.className = "error";
+
+        feedback.textContent =
+            "Tentoraz nie. Správna odpoveď je: " +
+            q.correct + ".";
+
+        brunoSpeech.textContent =
+            "Nevadí! Čakajú nás ďalšie otázky.";
+
+        playEffect(false);
+    }
+
+    updateStats();
+
+    nextButton.textContent =
+        current === TOTAL - 1
+        ? "🏆 Zobraziť výsledok"
+        : "Ďalšia otázka ➜";
+
+    nextButton.hidden = false;
+
+    nextButton.focus({
+        preventScroll: true
+    });
+}
+
+/* Ďalšia otázka */
+
+nextButton.addEventListener(
+    "click",
+    function () {
+
+        if (!playing || !answered) {
+            return;
+        }
+
+        current++;
+
+        if (current >= TOTAL) {
+            finishGame();
+        } else {
+            showQuestion();
+        }
+    }
+);
+
+/* ===================================
+   ZÁVEREČNÉ HODNOTENIE
+   =================================== */
+
+function finishGame() {
+
+    if (!playing) {
+        return;
+    }
+
+    playing = false;
+
+    quiz.hidden = true;
+    intro.hidden = true;
+    result.hidden = false;
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+        score + " / " + TOTAL;
+
+    document.getElementById(
+        "finalStars"
+    ).textContent =
+        "⭐".repeat(score) +
+        "☆".repeat(TOTAL - score);
+
+    const title =
+        document.getElementById("finalTitle");
+
+    const rating =
+        document.getElementById("rating");
+
+    const text =
+        document.getElementById("finalText");
+
+    const trophy =
+        document.getElementById("trophy");
+
+    if (score === 7) {
+
+        trophy.textContent = "🏆";
+
+        title.textContent =
+            "🎄 Vianoce sú zachránené! 🎄";
+
+        rating.textContent =
+            "Majster vianočnej mágie!";
+
+        text.textContent =
+            "Gratulujeme! 🏆 Dokázal/a si správne " +
+            "odpovedať na vianočné otázky. " +
+            "Získal/a si všetky hviezdičky " +
+            "a obnovil/a čarovnú knihu Ježiška!";
+
+        brunoSpeech.textContent =
+            "Hurá! Zachránili sme Vianoce!";
+
+        playEffect(true);
+
+    } else if (score >= 5) {
+
+        trophy.textContent = "🎁";
+
+        title.textContent =
+            "Takmer všetka mágia je späť!";
+
+        rating.textContent =
+            "Vianočný expert";
+
+        text.textContent =
+            "Skvelá práca! Brunovi si veľmi " +
+            "pomohol/a. Skús ešte jedno kolo " +
+            "a získaj všetkých sedem hviezdičiek.";
+
+        brunoSpeech.textContent =
+            "Už nám chýba len trocha mágie!";
+
+    } else if (score >= 3) {
+
+        trophy.textContent = "🧝";
+
+        title.textContent =
+            "Čarovná kniha sa prebúdza!";
+
+        rating.textContent =
+            "Brunov šikovný pomocník";
+
+        text.textContent =
+            "Dobrá práca! Objavil/a si mnoho " +
+            "vianočných vedomostí. Pokračuj " +
+            "a pomôž Brunovi získať ďalšie hviezdy.";
+
+        brunoSpeech.textContent =
+            "Spolu to určite zvládneme!";
+
+    } else {
+
+        trophy.textContent = "📖";
+
+        title.textContent =
+            "Dobrodružstvo ešte nekončí!";
+
+        rating.textContent =
+            "Objaviteľ vianočných tajomstiev";
+
+        text.textContent =
+            "Každý pokus prináša nové vedomosti. " +
+            "Bruno sa teší na ďalšiu spoločnú misiu. " +
+            "Skús to znova!";
+
+        brunoSpeech.textContent =
+            "Čaká nás ďalšie dobrodružstvo!";
+    }
+
+    title.focus({
+        preventScroll: true
+    });
+}
+
+document.getElementById(
+    "startButton"
+).addEventListener(
+    "click",
+    startGame
+);
+
+document.getElementById(
+    "restartButton"
+).addEventListener(
+    "click",
+    startGame
+);
+
+/* ===================================
+   TAJNÉ PREKVAPENIE
+   =================================== */
+
+secretStar.addEventListener(
+    "click",
+    function () {
+
+        if (surpriseShown) {
+            return;
+        }
+
+        secretClicks++;
+
+        if (secretClicks === 5) {
+
+            surpriseShown = true;
+
+            previousFocus =
+                document.activeElement;
+
+            surprise.hidden = false;
+
+            document.getElementById(
+                "closeSurprise"
+            ).focus();
+
+            playEffect(true);
+        }
+    }
+);
+
+function closeSurprise() {
+
+    surprise.hidden = true;
+
+    if (
+        previousFocus &&
+        typeof previousFocus.focus === "function"
+    ) {
+        previousFocus.focus();
+    }
+}
+
+document.getElementById(
+    "closeSurprise"
+).addEventListener(
+    "click",
+    closeSurprise
+);
+
+document.addEventListener(
+    "keydown",
+    function (event) {
+
+        if (surprise.hidden) {
+            return;
+        }
+
+        if (event.key === "Escape") {
+            closeSurprise();
+        }
+
+        if (event.key === "Tab") {
+
+            event.preventDefault();
+
+            document.getElementById(
+                "closeSurprise"
+            ).focus();
+        }
+    }
+);
+
+/* ===================================
+   PADAJÚCI SNEH
+   =================================== */
+
+const snow =
+    document.getElementById("snow");
+
+for (let i = 0; i < 38; i++) {
+
+    const flake =
+        document.createElement("span");
+
+    flake.className = "flake";
+
+    flake.textContent =
+        i % 3 === 0 ? "❄" : "•";
+
+    flake.style.left =
+        Math.random() * 100 + "%";
+
+    flake.style.fontSize =
+        (8 + Math.random() * 17) + "px";
+
+    flake.style.opacity =
+        0.3 + Math.random() * 0.7;
+
+    flake.style.animationDuration =
+        (6 + Math.random() * 10) + "s";
+
+    flake.style.animationDelay =
+        (-Math.random() * 15) + "s";
+
+    snow.appendChild(flake);
+}
+
+/* ===================================
+   VIANOČNÁ HUDBA OFFLINE
+
+   Tichá noc – melódia z roku 1818,
+   voľné dielo.
+
+   Zvuk vzniká priamo v prehliadači.
+   Nie sú potrebné zvukové súbory.
+   =================================== */
+
+let audioContext = null;
+let musicEnabled = false;
+let musicTimer = null;
+let noteIndex = 0;
+
+const activeTones = new Set();
+
+const musicButton =
+    document.getElementById("musicButton");
+
+const notes = {
+
+    G4: 392.00,
+    A4: 440.00,
+    B4: 493.88,
+    C5: 523.25,
+    D5: 587.33,
+    E5: 659.25,
+    F5: 698.46,
+    G5: 783.99,
+    C4: 261.63,
+    D4: 293.66,
+    E4: 329.63,
+    F4: 349.23
+};
+
+/* Melódia koledy Tichá noc */
+
+const melody = [
+
+    ["G4", 1.5], ["A4", 0.5],
+    ["G4", 1], ["E4", 3],
+
+    ["G4", 1.5], ["A4", 0.5],
+    ["G4", 1], ["E4", 3],
+
+    ["D5", 2], ["D5", 1],
+    ["B4", 3],
+
+    ["C5", 2], ["C5", 1],
+    ["G4", 3],
+
+    ["A4", 2], ["A4", 1],
+    ["C5", 1.5], ["B4", 0.5],
+    ["A4", 1],
+
+    ["G4", 1.5], ["A4", 0.5],
+    ["G4", 1], ["E4", 3],
+
+    ["A4", 2], ["A4", 1],
+    ["C5", 1.5], ["B4", 0.5],
+    ["A4", 1],
+
+    ["G4", 1.5], ["A4", 0.5],
+    ["G4", 1], ["E4", 3],
+
+    ["D5", 2], ["D5", 1],
+    ["F5", 1.5], ["D5", 0.5],
+    ["B4", 1],
+
+    ["C5", 3], ["E5", 3],
+
+    ["C5", 1], ["G4", 1],
+    ["E4", 1], ["G4", 1.5],
+    ["F4", 0.5], ["D4", 1],
+
+    ["C4", 4],
+
+    ["REST", 3]
+];
+
+/* Vytvorenie jemného tónu */
+
+function playTone(
+    frequency,
+    duration,
+    volume = 0.035,
+    delay = 0
+) {
+
+    if (
+        !audioContext ||
+        !musicEnabled ||
+        audioContext.state !== "running" ||
+        !frequency
+    ) {
+        return;
+    }
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    const start =
+        audioContext.currentTime + delay;
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        0.0001,
+        start
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        volume,
+        start + 0.04
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        start + duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    activeTones.add(oscillator);
+
+    oscillator.onended = function () {
+
+        activeTones.delete(oscillator);
+
+        oscillator.disconnect();
+        gain.disconnect();
+    };
+
+    oscillator.start(start);
+
+    oscillator.stop(
+        start + duration + 0.01
+    );
+}
+
+/* Postupné prehrávanie melódie */
+
+function playNextNote() {
+
+    if (!musicEnabled) {
+        return;
+    }
+
+    const note = melody[noteIndex];
+
+    const duration =
+        note[1] * 0.43;
+
+    if (note[0] !== "REST") {
+
+        playTone(
+            notes[note[0]],
+            duration * 0.9
+        );
+    }
+
+    noteIndex =
+        (noteIndex + 1) % melody.length;
+
+    musicTimer = setTimeout(
+        playNextNote,
+        duration * 1000
+    );
+}
+
+/* Zastavenie hudby */
+
+function stopMusic() {
+
+    musicEnabled = false;
+
+    clearTimeout(musicTimer);
+
+    musicTimer = null;
+    noteIndex = 0;
+
+    activeTones.forEach(
+        function (oscillator) {
+
+            try {
+                oscillator.stop();
+            } catch (error) {
+                // Tón sa už mohol skončiť.
+            }
+        }
+    );
+
+    activeTones.clear();
+
+    musicButton.textContent =
+        "🔇 Zapnúť vianočnú hudbu";
+
+    musicButton.setAttribute(
+        "aria-pressed",
+        "false"
+    );
+}
+
+/* Zapnutie hudby až po kliknutí */
+
+musicButton.addEventListener(
+    "click",
+    async function () {
+
+        if (musicEnabled) {
+
+            stopMusic();
+            return;
+        }
+
+        const AudioClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioClass) {
+
+            musicButton.textContent =
+                "Hudba nie je dostupná";
+
+            musicButton.disabled = true;
+
+            return;
+        }
+
+        musicButton.disabled = true;
+
+        try {
+
+            if (!audioContext) {
+
+                audioContext =
+                    new AudioClass();
+            }
+
+            await audioContext.resume();
+
+            musicEnabled = true;
+
+            musicButton.textContent =
+                "🔊 Vypnúť vianočnú hudbu";
+
+            musicButton.setAttribute(
+                "aria-pressed",
+                "true"
+            );
+
+            playNextNote();
+
+        } catch (error) {
+
+            musicEnabled = false;
+
+            musicButton.textContent =
+                "Hudbu sa nepodarilo spustiť";
+
+        } finally {
+
+            musicButton.disabled = false;
+        }
+    }
+);
+
+/* Jemné zvukové efekty */
+
+function playEffect(correct) {
+
+    if (!musicEnabled) {
+        return;
+    }
+
+    if (correct) {
+
+        playTone(523.25, 0.2, 0.045);
+        playTone(659.25, 0.2, 0.045, 0.16);
+        playTone(783.99, 0.35, 0.045, 0.32);
+
+    } else {
+
+        playTone(392.00, 0.25, 0.025);
+        playTone(329.63, 0.3, 0.025, 0.18);
+    }
+}
+
+/* Hudba sa zastaví pri opustení stránky. */
+
+window.addEventListener(
+    "pagehide",
+    stopMusic
+);
+
+</script>
+
+</body>
+</html>

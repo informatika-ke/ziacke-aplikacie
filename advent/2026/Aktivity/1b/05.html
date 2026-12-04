@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hádanie vianočných otázok</title>
+    <style>
+        :root {
+            --bg-color: #0b1329;
+            --panel-bg: rgba(20, 30, 60, 0.85);
+            --accent-silver: #c0d2ee;
+            --accent-blue: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --correct-color: #10b981;
+            --wrong-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                linear-gradient(to bottom, #070b19, #132247);
+            background-size: 550px 550px, 350px 350px, 100% 100%;
+            background-position: 0 0, 40px 60px, 0 0;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-silver);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            backdrop-filter: blur(10px);
+            margin-bottom: 90px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--accent-silver);
+            margin-bottom: 6px;
+            text-shadow: 0 0 10px rgba(192, 210, 238, 0.5);
+        }
+
+        .story-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-silver);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px var(--accent-silver);
+        }
+
+        .question-box {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            line-height: 1.4;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--accent-silver);
+            color: var(--text-color);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-btn:hover:not(:disabled), .answer-btn:focus:not(:disabled) {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--accent-blue);
+            outline: none;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        .answer-btn.correct {
+            background: rgba(16, 185, 129, 0.25) !important;
+            border-color: var(--correct-color) !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .answer-btn.wrong {
+            background: rgba(239, 68, 68, 0.25) !important;
+            border-color: var(--wrong-color) !important;
+        }
+
+        .feedback-box {
+            text-align: center;
+            font-weight: 600;
+            min-height: 28px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .next-btn {
+            background: var(--accent-silver);
+            color: var(--bg-color);
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            min-height: 48px;
+            display: none;
+            box-shadow: 0 4px 12px rgba(192, 210, 238, 0.3);
+        }
+
+        .next-btn:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* Mascot fixed in bottom left corner */
+        .mascot-area {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(11, 19, 41, 0.85);
+            padding: 6px 12px;
+            border-radius: 30px;
+            border: 1px solid var(--accent-silver);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .mascot-avatar {
+            font-size: 2rem;
+            animation: floatMascot 3s ease-in-out infinite;
+        }
+
+        .mascot-speech {
+            font-size: 0.85rem;
+            color: var(--accent-silver);
+            max-width: 160px;
+            line-height: 1.2;
+        }
+
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Results screen */
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .results-screen h2 {
+            color: var(--accent-silver);
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+        }
+
+        .score-display {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .final-msg {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            color: var(--accent-silver);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px dashed var(--accent-silver);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+                margin-bottom: 80px;
+            }
+            h1 {
+                font-size: 1.3rem;
+            }
+            .question-box {
+                font-size: 1.05rem;
+            }
+            .mascot-area {
+                padding: 4px 8px;
+            }
+            .mascot-avatar {
+                font-size: 1.6rem;
+            }
+            .mascot-speech {
+                font-size: 0.75rem;
+                max-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="gameContainer">
+        <!-- Main Quiz View -->
+        <div id="quizView">
+            <div class="header">
+                <h1>Hádanie vianočných otázok</h1>
+                <div class="story-text">Ježiš stratil tri darčeky, pomôž mu ich nájsť!</div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-box" id="questionBox">
+                Načítavam otázku...
+            </div>
+
+            <div class="answers-grid" id="answersGrid">
+                <!-- Answers injected via JS -->
+            </div>
+
+            <div class="feedback-box" id="feedbackBox"></div>
+
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Ďalšia otázka</button>
+        </div>
+
+        <!-- Results View -->
+        <div class="results-screen" id="resultsView">
+            <h2>Koniec hry!</h2>
+            <div class="score-display" id="scoreDisplay">Tvoje skóre: 0/7</div>
+            <div class="final-msg" id="finalMsg">Pomohol si Ježišovi nájsť darčeky, ktoré ti on donesie.</div>
+            <button class="next-btn" style="display: block;" onclick="restartGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <!-- Mascot in bottom left corner -->
+    <div class="mascot-area">
+        <div class="mascot-avatar">🥺</div>
+        <div class="mascot-speech" id="mascotSpeech">Stratil som svoje darčeky... Pomôžeš mi?</div>
+    </div>
+
+    <script>
+        // Data containing exact questions provided and supplementary ones in the same spirit
+        const questions = [
+            {
+                q: "V ktorý deň nám Mikuláš nosí sladkosti?",
+                correct: "6. december",
+                options: ["6. december", "7. december", "5. december"]
+            },
+            {
+                q: "Koľko mal Ježiš rokov, keď umrel?",
+                correct: "33",
+                options: ["32", "33", "35"]
+            },
+            {
+                q: "Pred koľkými rokmi umrel Ježiš Kristus?",
+                correct: "1933",
+                options: ["1933", "1932", "1931"]
+            },
+            {
+                q: "Ktorá rastlina je tradičným symbolom Vianoc a často sa zavesuje nad dvere?",
+                correct: "Imelo",
+                options: ["Borievka", "Imelo", "Bokovka"]
+            },
+            {
+                q: "Koľko druhov jedál by malo byť tradične na štedrovečernom stole podľa slovenských zvykov?",
+                correct: "Veľa, ideálne 9 alebo 12",
+                options: ["Presne 3", "Veľa, ideálne 9 alebo 12", "Len 1 hlavné jedlo"]
+            },
+            {
+                q: "Aký plyn sa najčastejšie nachádza v tradičných sklenených vianočných guliach?",
+                correct: "obyčajný vzduch",
+                options: ["hélium", "obyčajný vzduch", "dusík"]
+            },
+            {
+                q: "Aká zimná zábava je najstaršia na území Slovenska?",
+                correct: "korčuľovanie na zamrznutých potokoch",
+                options: ["korčuľovanie na zamrznutých potokoch", "snowboarding", "freestyle lyžovanie"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionBox = document.getElementById("questionBox");
+        const answersGrid = document.getElementById("answersGrid");
+        const feedbackBox = document.getElementById("feedbackBox");
+        const nextBtn = document.getElementById("nextBtn");
+        const progressFill = document.getElementById("progressFill");
+        const quizView = document.getElementById("quizView");
+        const resultsView = document.getElementById("resultsView");
+        const scoreDisplay = document.getElementById("scoreDisplay");
+        const finalMsg = document.getElementById("finalMsg");
+        const mascotSpeech = document.getElementById("mascotSpeech");
+
+        const mascotPhrases = [
+            "Stratil som svoje darčeky... Pomôžeš mi?",
+            "Už som našiel jeden darček, poďme ďalej!",
+            "Skvelá práca, druhý darček je už môj!",
+            "Ešte kúsok a nájdeme všetky darčeky!",
+            "Ďakujem, s tebou to zvládnem!",
+            "Už takmer máme všetky tri darčeky!",
+            "Jupí! Našli sme ich vďaka tebe!"
+        ];
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Pre-shuffle options for all questions once to keep them stable during gameplay
+        const preparedQuestions = questions.map(item => {
+            return {
+                q: item.q,
+                correct: item.correct,
+                options: shuffleArray([...item.options])
+            };
+        });
+
+        function loadQuestion() {
+            answered = false;
+            feedbackBox.textContent = "";
+            nextBtn.style.display = "none";
+
+            const current = preparedQuestions[currentQuestionIndex];
+            questionBox.textContent = current.q;
+            
+            // Update progress
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+
+            // Update mascot speech based on progress
+            if (currentQuestionIndex < mascotPhrases.length) {
+                mascotSpeech.textContent = mascotPhrases[currentQuestionIndex];
+            }
+
+            answersGrid.innerHTML = "";
+            current.options.forEach(option => {
+                const btn = document.createElement("button");
+                btn.className = "answer-btn";
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(option, btn);
+                answersGrid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedOption, selectedButton) {
+            if (answered) return;
+            answered = true;
+
+            const current = preparedQuestions[currentQuestionIndex];
+            const allButtons = answersGrid.querySelectorAll(".answer-btn");
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === current.correct) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selectedOption === current.correct) {
+                score++;
+                selectedButton.classList.add("correct");
+                feedbackBox.style.color = "var(--correct-color)";
+                feedbackBox.textContent = "Správne! Našiel si darček!";
+            } else {
+                selectedButton.classList.add("wrong");
+                feedbackBox.style.color = "var(--wrong-color)";
+                feedbackBox.textContent = `Nesprávne. Správna odpoveď je: ${current.correct}`;
+            }
+
+            progressFill.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.textContent = "Ďalšia otázka";
+            } else {
+                nextBtn.textContent = "Zistiť výsledok";
+            }
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizView.style.display = "none";
+            resultsView.style.display = "block";
+            progressFill.style.width = "100%";
+            scoreDisplay.textContent = `Tvoje skóre: ${score} / ${questions.length}`;
+            finalMsg.textContent = "Pomohol si Ježišovi nájsť darčeky, ktoré ti on donesie.";
+            
+            // Final mascot reaction
+            document.querySelector(".mascot-avatar").textContent = "✨🎁✨";
+            mascotSpeech.textContent = "Ďakujem ti za všetky darčeky!";
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizView.style.display = "block";
+            resultsView.style.display = "none";
+            document.querySelector(".mascot-avatar").textContent = "🥺";
+            loadQuestion();
+        }
+
+        // Initialize first question on load
+        loadQuestion();
+    </script>
+</body>
+</html>

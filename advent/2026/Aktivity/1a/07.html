@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maestro v skladaní</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,sans-serif;color:#fff4d0;background:radial-gradient(ellipse at top,#4a3508 0%,#241a05 55%,#130d02 100%);background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow span{position:absolute;top:-30px;color:#ffe9a8;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),110vh,0) rotate(360deg)}}
+.corner{position:fixed;z-index:3;min-width:44px;min-height:44px;width:clamp(48px,11vw,72px);height:clamp(48px,11vw,72px);font-size:clamp(30px,8vw,50px);line-height:1;background:rgba(255,215,100,.12);border:2px solid #f5c542;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .25s ease,background .25s ease;box-shadow:0 0 14px rgba(245,197,66,.35)}
+.corner:hover{transform:scale(1.1);background:rgba(255,215,100,.25)}
+.corner.wig{animation:wig .5s ease}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.15)}75%{transform:rotate(14deg) scale(1.15)}}
+#cTL{top:10px;left:10px}#cTR{top:10px;right:10px}#cBL{bottom:10px;left:10px}#cBR{bottom:10px;right:10px}
+main{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:84px 14px 96px}
+h1{margin:0 0 4px;text-align:center;font-size:clamp(26px,6vw,38px);color:#f5c542;text-shadow:0 2px 12px rgba(245,197,66,.45)}
+.sub{text-align:center;margin:0 0 14px;color:#ffe9a8}
+.card{background:rgba(40,28,6,.88);border:2px solid #f5c542;border-radius:18px;padding:18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.top{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:#ffe08a;margin-bottom:6px;flex-wrap:wrap}
+.bar{height:8px;background:#5a430f;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c542,#ffe9a8);transition:width .6s ease}
+.clue{text-align:center;font-size:1.05rem;margin:0 0 14px;min-height:2.6em}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}
+.slot,.tile{min-width:46px;height:50px;border-radius:10px;font-size:1.5rem;font-weight:800;font-family:inherit;padding:0 4px}
+.slot{background:#150f03;border:2px dashed #b8902c;color:#ffe9a8;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.slot.f{border-style:solid;border-color:#f5c542}
+.slot.pop{animation:pop .3s ease}
+.slot.lk{background:#4a3a10;color:#fff;cursor:default}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tile{background:linear-gradient(#ffe08a,#e0a82a);border:2px solid #fff1b8;color:#2b1d00;cursor:pointer;box-shadow:0 3px 0 #8a6510;transition:transform .2s ease,opacity .3s ease,box-shadow .2s}
+.tile:hover:not(:disabled){transform:translateY(-3px)}
+.tile:disabled{opacity:.18;cursor:default;box-shadow:none;transform:scale(.88)}
+.ok .slot{background:#1f5a2b;border-color:#8be3a0;color:#fff;border-style:solid}
+.bad{animation:shake .45s ease}
+.bad .slot{border-color:#ff9a8a;background:#4a1a14}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.msg{min-height:1.6em;text-align:center;font-weight:700;margin:8px 0;font-size:1.05rem}
+.msg.g{color:#9af0b0}.msg.r{color:#ffb4a6}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.btn{min-height:46px;min-width:46px;padding:0 20px;border-radius:24px;border:2px solid #f5c542;background:#f5c542;color:#2b1d00;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover:not(:disabled){transform:scale(1.05)}
+.btn.s{background:transparent;color:#ffe08a}
+.btn:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+#res{text-align:center}
+#res .big{font-size:3rem;margin:0}
+#res h2{color:#f5c542;margin:6px 0;font-size:clamp(22px,5vw,30px)}
+.score{font-size:1.5rem;font-weight:800;color:#ffe08a;margin:10px 0}
+.stars{font-size:2rem;letter-spacing:4px}
+#egg{position:fixed;inset:0;z-index:10;background:rgba(10,6,0,.82);display:flex;align-items:center;justify-content:center;padding:18px;animation:in .4s ease both}
+#egg div{max-width:440px;background:#2a1f0a;border:3px solid #f5c542;border-radius:20px;padding:24px;text-align:center;box-shadow:0 0 40px rgba(245,197,66,.5)}
+#egg h2{color:#f5c542;margin:0 0 10px}
+#egg p{font-size:1.15rem;line-height:1.5;margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<button class="corner" id="cTL" aria-label="Soby Rudolf" title="Rudolf">🦌</button>
+<button class="corner" id="cTR" aria-label="Mikuláš" title="Mikuláš">🎅</button>
+<button class="corner" id="cBL" aria-label="Snehuliak" title="Snehuliak">⛄</button>
+<button class="corner" id="cBR" aria-label="Jedlo" title="Jedlo">🥗</button>
+
+<main>
+<h1>🎄 Maestro v skladaní</h1>
+<p class="sub">Rudolf potrebuje tvoju pomoc – poskladaj vianočné slová!</p>
+
+<section class="card" id="game">
+  <div class="top"><span id="pn">Slovo 1 z 6</span><span id="sc">Skóre: 0</span></div>
+  <div class="bar"><i id="pb"></i></div>
+  <p class="clue" id="clue"></p>
+  <div class="row" id="slots" aria-label="Tvoja odpoveď"></div>
+  <div class="row" id="tiles" aria-label="Písmená"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  <div class="btns">
+    <button class="btn s" id="hint">💡 Nápoveda</button>
+    <button class="btn s" id="back">⌫ Späť</button>
+    <button class="btn s" id="clr">Vymazať</button>
+    <button class="btn hide" id="next">Ďalšie slovo ➜</button>
+  </div>
+</section>
+
+<section class="card hide" id="res">
+  <p class="big">🥗🦌</p>
+  <h2>Gratulujem, vyhral si zemiakový šalát!</h2>
+  <div class="stars" id="stars"></div>
+  <div class="score" id="fs"></div>
+  <p id="rt"></p>
+  <div class="btns"><button class="btn" id="again">🔄 Hrať znova</button></div>
+</section>
+</main>
+
+<div id="egg" class="hide" role="dialog" aria-label="Prekvapenie">
+  <div>
+    <h2>🎁 Tajné prekvapenie!</h2>
+    <p>Prajem ti pokojné a veselé Vianoce, plné zdravia, smiechu, dobrej nálady a voňavého perníka! 🎄✨</p>
+    <button class="btn" id="eggx">Zavrieť</button>
+  </div>
+</div>
+
+<script>
+(function(){
+var WORDS=[
+ {w:"PERNÍK",c:"Voňavé koreničné pečivo, ktoré sa na Vianoce zdobí polevou."},
+ {w:"STROMČEK",c:"Zdobíme ho ozdobami a svetielkami."},
+ {w:"ZEMIAKOVÝ",c:"Aký šalát sa jedáva na Štedrý večer?"},
+ {w:"KOLEDY",c:"Vianočné piesne, ktoré spievame."},
+ {w:"ŠALÁT",c:"Zemiakový ... patrí k štedrovečernej večeri."},
+ {w:"KAPOR",c:"Ryba, ktorú mnohí jedia na Štedrý deň."}
+];
+var $=function(id){return document.getElementById(id)};
+var idx,score,tiles,ans,lock,hints,wrongs,busy,done,lastPop;
+
+function norm(c){return c.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase()}
+function shuffle(w){
+  var a=w.split(""),t,i,j,n=0;
+  do{
+    for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}
+    n++;
+  }while(a.join("")===w&&n<20);
+  return a;
+}
+function msg(t,cls){var m=$("msg");m.textContent=t;m.className="msg "+(cls||"")}
+
+function startWord(){
+  var o=WORDS[idx];
+  tiles=shuffle(o.w);ans=[];lock=0;hints=0;wrongs=0;busy=false;done=false;lastPop=-1;
+  $("pn").textContent="Slovo "+(idx+1)+" z "+WORDS.length;
+  $("pb").style.width=(idx/WORDS.length*100)+"%";
+  $("clue").textContent="Indícia: "+o.c;
+  $("next").classList.add("hide");
+  $("next").textContent=idx===WORDS.length-1?"Zobraziť výsledok 🏆":"Ďalšie slovo ➜";
+  $("slots").className="row";
+  msg("Klikaj na písmená alebo ich píš na klávesnici.");
+  render();
+}
+
+function render(){
+  var o=WORDS[idx].w,s=$("slots"),t=$("tiles"),i,b;
+  s.innerHTML="";t.innerHTML="";
+  for(i=0;i<o.length;i++){
+    b=document.createElement("button");
+    b.type="button";b.className="slot";
+    if(i<ans.length){
+      b.textContent=tiles[ans[i]];b.className+=" f";
+      if(i<lock)b.className+=" lk";
+      if(i===lastPop)b.className+=" pop";
+    }else{b.textContent="";b.setAttribute("aria-label","prázdne políčko")}
+    b.dataset.i=i;
+    b.onclick=slotClick;
+    s.appendChild(b);
+  }
+  for(i=0;i<tiles.length;i++){
+    b=document.createElement("button");
+    b.type="button";b.className="tile";b.textContent=tiles[i];
+    b.disabled=ans.indexOf(i)!==-1||busy||done;
+    b.dataset.i=i;
+    b.onclick=tileClick;
+    t.appendChild(b);
+  }
+  $("hint").disabled=busy||done||lock>=o.length-1;
+  $("back").disabled=busy||done;
+  $("clr").disabled=busy||done;
+}
+
+function add(i){
+  if(busy||done||ans.length>=tiles.length)return;
+  ans.push(i);lastPop=ans.length-1;render();
+  if(ans.length===tiles.length)check();
+}
+function tileClick(e){add(+e.currentTarget.dataset.i)}
+function slotClick(e){
+  if(busy||done)return;
+  var i=+e.currentTarget.dataset.i;
+  if(i<lock||i>=ans.length)return;
+  ans.splice(i,1);lastPop=-1;render();
+}
+function addChar(ch){
+  var n=norm(ch),i;
+  for(i=0;i<tiles.length;i++){
+    if(ans.indexOf(i)===-1&&norm(tiles[i])===n){add(i);return}
+  }
+  msg("Písmeno „"+ch.toUpperCase()+"“ už nemáš k dispozícii.","r");
+}
+function backspace(){
+  if(busy||done||ans.length<=lock)return;
+  ans.pop();lastPop=-1;render();
+}
+function check(){
+  var w=WORDS[idx].w,got=ans.map(function(i){return tiles[i]}).join("");
+  busy=true;
+  if(got===w){
+    done=true;busy=false;
+    var pts=Math.max(1,10-hints*2-wrongs);score+=pts;
+    $("sc").textContent="Skóre: "+score;
+    $("pb").style.width=((idx+1)/WORDS.length*100)+"%";
+    $("slots").className="row ok";
+    msg("✅ Správne! Slovo "+w+" je poskladané. +"+pts+" b.","g");
+    $("next").classList.remove("hide");
+    render();
+  }else{
+    wrongs++;
+    $("slots").className="row bad";
+    msg("❌ Toto nie je správne slovo. Skús to znova!","r");
+    render();
+    setTimeout(function(){
+      ans=ans.slice(0,lock);busy=false;lastPop=-1;
+      $("slots").className="row";
+      render();
+    },900);
+  }
+}
+function hint(){
+  if(busy||done)return;
+  var w=WORDS[idx].w;
+  if(lock>=w.length-1)return;
+  ans=ans.slice(0,lock);
+  var ch=w.charAt(lock),i;
+  for(i=0;i<tiles.length;i++){
+    if(ans.indexOf(i)===-1&&tiles[i]===ch){ans.push(i);break}
+  }
+  lastPop=lock;lock++;hints++;
+  msg("💡 Odkryté písmeno: "+ch+" (−2 body)","");
+  render();
+}
+function clearAll(){
+  if(busy||done)return;
+  ans=ans.slice(0,lock);lastPop=-1;render();
+}
+function next(){
+  if(idx<WORDS.length-1){idx++;startWord()}
+  else showResult();
+}
+function showResult(){
+  $("game").classList.add("hide");
+  $("res").classList.remove("hide");
+  var max=WORDS.length*10,st=score>=max*0.8?3:(score>=max*0.5?2:1),s="",i;
+  for(i=0;i<3;i++)s+=i<st?"⭐":"☆";
+  $("stars").textContent=s;
+  $("fs").textContent="Tvoje skóre: "+score+" z "+max;
+  $("rt").textContent=st===3?"Si pravý maestro skladania! 🎼":(st===2?"Pekný výkon, takmer maestro!":"Dobrá práca, skús to ešte raz s menším počtom nápovied!");
+}
+function reset(){
+  idx=0;score=0;
+  $("sc").textContent="Skóre: 0";
+  $("res").classList.add("hide");
+  $("game").classList.remove("hide");
+  startWord();
+}
+
+$("hint").onclick=hint;$("back").onclick=backspace;$("clr").onclick=clearAll;
+$("next").onclick=next;$("again").onclick=reset;
+
+document.addEventListener("keydown",function(e){
+  if(!$("egg").classList.contains("hide")){if(e.key==="Escape")$("egg").classList.add("hide");return}
+  if($("game").classList.contains("hide")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="Backspace"){e.preventDefault();backspace();return}
+  if(e.key==="Enter"&&done){next();return}
+  if(e.key.length===1&&/\S/.test(e.key)&&!busy&&!done){e.preventDefault();addChar(e.key)}
+});
+
+/* Tajné prekvapenie: 2x Rudolf + 3x jedlo */
+var eR=0,eF=0;
+function wig(el){el.classList.remove("wig");void el.offsetWidth;el.classList.add("wig")}
+function eggCheck(){
+  if(eR===2&&eF===3){eR=0;eF=0;$("egg").classList.remove("hide")}
+  else if(eR>2||eF>3){eR=0;eF=0}
+}
+$("cTL").onclick=function(e){wig(e.currentTarget);eR++;eggCheck()};
+$("cBR").onclick=function(e){wig(e.currentTarget);eF++;eggCheck()};
+$("cTR").onclick=function(e){wig(e.currentTarget)};
+$("cBL").onclick=function(e){wig(e.currentTarget)};
+$("eggx").onclick=function(){$("egg").classList.add("hide")};
+
+/* Sneženie */
+(function(){
+  var sn=$("snow"),i,s;
+  for(i=0;i<26;i++){
+    s=document.createElement("span");
+    s.textContent="❄";
+    s.style.left=(Math.random()*100)+"%";
+    s.style.fontSize=(10+Math.random()*16)+"px";
+    s.style.animationDuration=(9+Math.random()*10)+"s";
+    s.style.animationDelay=(-Math.random()*15)+"s";
+    s.style.setProperty("--dx",(Math.random()*80-40)+"px");
+    sn.appendChild(s);
+  }
+})();
+
+reset();
+})();
+</script>
+</body>
+</html>

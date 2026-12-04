@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nájdi mikuláša</title>
+  <style>
+    :root {
+      --bg-dark: #091526;
+      --bg-mid: #13294b;
+      --bg-light: #1e3f73;
+      --silver: #e2e8f0;
+      --silver-muted: #94a3b8;
+      --silver-bright: #f8fafc;
+      --accent-blue: #38bdf8;
+      --accent-gold: #fbbf24;
+      --danger-red: #f87171;
+      --success-green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-light) 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      color: var(--silver-bright);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Jemné padajúce snehové vločky na pozadí */
+    .snow-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -20px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh);
+      }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(15, 31, 56, 0.85);
+      border: 2px solid rgba(226, 232, 240, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), inset 0 0 25px rgba(148, 163, 184, 0.15);
+      padding: 18px;
+      z-index: 1;
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.2);
+      padding-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      color: var(--silver-bright);
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--silver);
+      margin-top: 4px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hud-box {
+      background: linear-gradient(145deg, rgba(30, 58, 102, 0.7), rgba(15, 31, 56, 0.9));
+      border: 1px solid rgba(226, 232, 240, 0.3);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hud-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--silver-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: 700;
+      color: var(--silver-bright);
+    }
+
+    .hud-value.time-low {
+      color: var(--danger-red);
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* Hracia plocha */
+    .playfield-wrapper {
+      position: relative;
+      width: 100%;
+      height: 56vh;
+      min-height: 360px;
+      max-height: 520px;
+      background: linear-gradient(180deg, #0c1d36 0%, #173561 75%, #244b82 100%);
+      border: 2px solid rgba(226, 232, 240, 0.45);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.6);
+      touch-action: manipulation;
+    }
+
+    /* Zimná krajinka na dne hracej plochy */
+    .snow-hills {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    /* Klikateľná postava / predmet */
+    .target-btn {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 72%);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: transform 0.08s ease;
+      touch-action: manipulation;
+      z-index: 5;
+      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .target-btn:hover {
+      transform: scale(1.07);
+    }
+
+    .target-btn:active {
+      transform: scale(0.92);
+    }
+
+    .target-btn svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Plávajúce body pri kliknutí */
+    .float-score {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1.4rem;
+      pointer-events: none;
+      z-index: 15;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      animation: floatUp 0.85s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+    }
+
+    /* Prekryvné obrazovky (Úvod, Koniec, Tajné prekvapenie - stromček) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 21, 38, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 20;
+      backdrop-filter: blur(4px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .overlay h2 {
+      font-size: clamp(1.4rem, 3.5vw, 1.95rem);
+      color: var(--silver-bright);
+      margin-bottom: 10px;
+    }
+
+    .overlay p {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--silver);
+      max-width: 560px;
+      margin-bottom: 14px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 620px;
+      margin-bottom: 18px;
+    }
+
+    .legend-item {
+      background: rgba(30, 58, 102, 0.65);
+      border: 1px solid rgba(226, 232, 240, 0.25);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .legend-item svg {
+      width: 46px;
+      height: 46px;
+      margin-bottom: 4px;
+    }
+
+    .legend-pts {
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .pts-plus { color: var(--success-green); }
+    .pts-gold { color: var(--accent-gold); }
+    .pts-minus { color: var(--danger-red); }
+
+    .btn-primary {
+      min-height: 48px;
+      min-width: 180px;
+      padding: 12px 28px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #091526;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* Animácia vianočného stromčeka (Tajné prekvapenie pri kliknutí na anjela) */
+    .tree-surprise {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 21, 38, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 18;
+      pointer-events: none;
+      animation: fadeTree 1.7s ease-in-out forwards;
+    }
+
+    @keyframes fadeTree {
+      0% { opacity: 0; transform: scale(0.7); }
+      18% { opacity: 1; transform: scale(1.05); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    .tree-surprise svg {
+      width: 180px;
+      height: 210px;
+      filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.65));
+    }
+
+    .tree-lights {
+      animation: blinkLights 0.45s infinite alternate;
+    }
+
+    @keyframes blinkLights {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    .tree-caption {
+      margin-top: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Záverečná karta s vyhodnotením */
+    .medal-character {
+      width: 115px;
+      height: 115px;
+      margin: 6px auto 10px;
+      animation: popIn 0.4s ease-out;
+    }
+
+    .place-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid var(--accent-blue);
+      color: var(--silver-bright);
+    }
+
+    .final-score-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--silver-muted);
+    }
+
+    @media (max-width: 520px) {
+      .app-container {
+        padding: 12px;
+        gap: 10px;
+      }
+      .target-btn {
+        width: 74px;
+        height: 74px;
+      }
+      .legend-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-bg" id="snowBg" aria-hidden="true"></div>
+
+  <main class="app-container">
+    <header>
+      <h1>❄️ Nájdi mikuláša 🎅</h1>
+      <p>Pokojná zimná postrehová výzva z adventného kalendára</p>
+    </header>
+
+    <section class="hud" aria-label="Stav hry">
+      <div class="hud-box">
+        <span class="hud-label">Zostávajúci čas</span>
+        <span class="hud-value" id="timeDisplay">02:00</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">Tvoje skóre</span>
+        <span class="hud-value" id="scoreDisplay">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">Cieľ výhry</span>
+        <span class="hud-value" id="goalDisplay">20 bodov</span>
+      </div>
+    </section>
+
+    <section class="playfield-wrapper" id="playfield" aria-label="Hracia plocha">
+      <!-- Zimné kopčeky na pozadí -->
+      <svg class="snow-hills" viewBox="0 0 800 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,45 Q200,10 420,45 T800,35 L800,80 L0,80 Z" fill="#cbd5e1"/>
+        <path d="M0,60 Q280,30 560,60 T800,50 L800,80 L0,80 Z" fill="#f8fafc"/>
+      </svg>
+
+      <!-- Klikateľný cieľ -->
+      <button type="button" class="target-btn hidden" id="targetBtn" aria-label="Klikni na postavu"></button>
+
+      <!-- Tajné prekvapenie: Animácia vianočného stromčeka -->
+      <div class="tree-surprise hidden" id="treeSurprise" aria-hidden="true">
+        <svg viewBox="0 0 200 230">
+          <!-- Kmeň -->
+          <rect x="85" y="185" width="30" height="32" rx="4" fill="#78350f"/>
+          <!-- Ihličie -->
+          <polygon points="100,25 45,95 155,95" fill="#15803d"/>
+          <polygon points="100,65 32,145 168,145" fill="#166534"/>
+          <polygon points="100,105 20,190 180,190" fill="#14532d"/>
+          <!-- Hviezda na vrchole -->
+          <polygon points="100,5 106,20 122,20 109,29 114,44 100,35 86,44 91,29 78,20 94,20" fill="#fbbf24"/>
+          <!-- Svetielka a ozdoby -->
+          <g class="tree-lights">
+            <circle cx="85" cy="75" r="6" fill="#f87171"/>
+            <circle cx="118" cy="82" r="6" fill="#38bdf8"/>
+            <circle cx="70" cy="125" r="7" fill="#fbbf24"/>
+            <circle cx="105" cy="118" r="6" fill="#f472b6"/>
+            <circle cx="135" cy="132" r="7" fill="#38bdf8"/>
+            <circle cx="55" cy="170" r="8" fill="#f87171"/>
+            <circle cx="95" cy="162" r="7" fill="#fbbf24"/>
+            <circle cx="142" cy="172" r="8" fill="#a78bfa"/>
+          </g>
+        </svg>
+        <div class="tree-caption">✨ Anjelské prekvapenie! +5 bodov ✨</div>
+      </div>
+
+      <!-- Úvodná obrazovka -->
+      <div class="overlay" id="startOverlay">
+        <h2>Vitaj v hre Nájdi mikuláša!</h2>
+        <p>
+          Máš <strong>2 minúty</strong> na to, aby si chytil čo najviac Mikulášov a nazbieral aspoň <strong>20 bodov</strong>.
+          Pozor na čerta, ten ti body uberá! Ak nájdeš anjela, čaká ťa vianočné prekvapenie.
+        </p>
+
+        <div class="legend-grid" id="legendGrid"></div>
+
+        <button type="button" class="btn-primary" id="startBtn">Začať hru</button>
+      </div>
+
+      <!-- Záverečná obrazovka -->
+      <div class="overlay hidden" id="endOverlay">
+        <h2 id="endTitle">Koniec hry</h2>
+        <div class="medal-character" id="endCharacter"></div>
+        <div class="place-badge hidden" id="placeBadge">1. miesto</div>
+        <div class="final-score-big" id="finalScoreText">0 bodov</div>
+        <p id="endMessage"></p>
+        <button type="button" class="btn-primary" id="restartBtn">Hrať znova</button>
+      </div>
+    </section>
+
+    <footer>
+      Tip: Klikaj alebo ťukaj priamo na postavy na ploche. Každá postava zostáva vždy celá v hracom poli.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Nastavenia hry (2 minúty = 120 sekúnd, cieľ = 20 bodov)
+      const GAME_DURATION_SEC = 120;
+      const WIN_GOAL_POINTS = 20;
+
+      // Stavové premenné v pamäti (žiadne úložiská)
+      let score = 0;
+      let timeLeft = GAME_DURATION_SEC;
+      let isPlaying = false;
+      let currentItem = null;
+      let timerInterval = null;
+      let moveTimeout = null;
+      let surpriseTimeout = null;
+
+      // Odkazy na DOM prvky
+      const playfield = document.getElementById("playfield");
+      const targetBtn = document.getElementById("targetBtn");
+      const timeDisplay = document.getElementById("timeDisplay");
+      const scoreDisplay = document.getElementById("scoreDisplay");
+      const startOverlay = document.getElementById("startOverlay");
+      const endOverlay = document.getElementById("endOverlay");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const legendGrid = document.getElementById("legendGrid");
+      const treeSurprise = document.getElementById("treeSurprise");
+      const endTitle = document.getElementById("endTitle");
+      const endCharacter = document.getElementById("endCharacter");
+      const placeBadge = document.getElementById("placeBadge");
+      const finalScoreText = document.getElementById("finalScoreText");
+      const endMessage = document.getElementById("endMessage");
+      const snowBg = document.getElementById("snowBg");
+
+      // Vlastná SVG grafika presne podľa zadania
+      const SVG_GRAPHICS = {
+        mikulas: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Veľké brucho v červenom kabáte -->
+            <ellipse cx="50" cy="76" rx="31" ry="21" fill="#dc2626"/>
+            <rect x="21" y="72" width="58" height="7" rx="3" fill="#1e293b"/>
+            <rect x="43" y="70" width="14" height="11" rx="2" fill="none" stroke="#fbbf24" stroke-width="3"/>
+            <!-- Hlava -->
+            <circle cx="50" cy="40" r="19" fill="#fed7aa"/>
+            <!-- Oči a líčka -->
+            <circle cx="43" cy="36" r="2.3" fill="#1e293b"/>
+            <circle cx="57" cy="36" r="2.3" fill="#1e293b"/>
+            <circle cx="38" cy="41" r="3" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="62" cy="41" r="3" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="50" cy="41" r="3.2" fill="#f87171"/>
+            <!-- Veľká biela brada a fúzy -->
+            <path d="M30,42 Q28,69 50,73 Q72,69 70,42 Q59,49 50,46 Q41,49 30,42 Z" fill="#ffffff"/>
+            <path d="M36,44 Q43,41 50,45 Q57,41 64,44 Q57,50 50,47 Q43,50 36,44 Z" fill="#f1f5f9"/>
+            <!-- Vianočná čiapka -->
+            <path d="M31,29 Q50,2 73,25 L66,31 Q50,22 33,31 Z" fill="#dc2626"/>
+            <rect x="29" y="25" width="42" height="8" rx="4" fill="#ffffff"/>
+            <circle cx="75" cy="25" r="5.5" fill="#ffffff"/>
+          </svg>
+        `,
+        cert: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Rohy -->
+            <path d="M33,28 Q22,12 31,7 Q39,14 42,25 Z" fill="#fef08a"/>
+            <path d="M67,28 Q78,12 69,7 Q61,14 58,25 Z" fill="#fef08a"/>
+            <!-- Červená tvár -->
+            <circle cx="50" cy="52" r="28" fill="#dc2626"/>
+            <!-- Zamračené obočie -->
+            <line x1="34" y1="40" x2="45" y2="45" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="66" y1="40" x2="55" y2="45" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Oči -->
+            <circle cx="40" cy="48" r="3.2" fill="#fef08a"/>
+            <circle cx="40" cy="48" r="1.5" fill="#0f172a"/>
+            <circle cx="60" cy="48" r="3.2" fill="#fef08a"/>
+            <circle cx="60" cy="48" r="1.5" fill="#0f172a"/>
+            <!-- Ústa a vyplazený jazyk -->
+            <path d="M36,61 Q50,67 64,61" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M44,63 L44,76 Q50,83 56,76 L56,63 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.5"/>
+            <line x1="50" y1="64" x2="50" y2="75" stroke="#be123c" stroke-width="1.5"/>
+          </svg>
+        `,
+        anjel: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Krídla -->
+            <ellipse cx="26" cy="64" rx="16" ry="10" transform="rotate(-22 26 64)" fill="#f8fafc" opacity="0.9"/>
+            <ellipse cx="74" cy="64" rx="16" ry="10" transform="rotate(22 74 64)" fill="#f8fafc" opacity="0.9"/>
+            <!-- Šaty -->
+            <path d="M36,64 L64,64 L72,92 L28,92 Z" fill="#e0f2fe"/>
+            <!-- Blondavé vlasy vzadu -->
+            <circle cx="50" cy="45" r="24" fill="#facc15"/>
+            <!-- Žltá ožiara (svätožiara) nad hlavou -->
+            <ellipse cx="50" cy="13" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="4"/>
+            <ellipse cx="50" cy="13" rx="18" ry="5" fill="none" stroke="#fef9c3" stroke-width="1.5"/>
+            <!-- Tvár -->
+            <circle cx="50" cy="46" r="18" fill="#ffedd5"/>
+            <!-- Blond ofina -->
+            <path d="M32,42 Q42,27 50,35 Q58,27 68,42 Q60,33 50,37 Q40,33 32,42 Z" fill="#eab308"/>
+            <!-- Oči a úsmev -->
+            <circle cx="43" cy="45" r="2.3" fill="#1e293b"/>
+            <circle cx="57" cy="45" r="2.3" fill="#1e293b"/>
+            <path d="M43,52 Q50,59 57,52" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `,
+        hviezda: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,8 62,36 93,38 69,58 77,88 50,72 23,88 31,58 7,38 38,36"
+                     fill="#fbbf24" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="43" cy="47" r="2.5" fill="#78350f"/>
+            <circle cx="57" cy="47" r="2.5" fill="#78350f"/>
+            <path d="M45,54 Q50,59 55,54" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `,
+        pernik: `
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <!-- Perníkový panáčik -->
+            <circle cx="50" cy="26" r="15" fill="#b45309"/>
+            <rect x="36" y="40" width="28" height="32" rx="10" fill="#b45309"/>
+            <rect x="18" y="42" width="64" height="12" rx="6" fill="#b45309"/>
+            <rect x="36" y="66" width="11" height="24" rx="5.5" fill="#b45309"/>
+            <rect x="53" y="66" width="11" height="24" rx="5.5" fill="#b45309"/>
+            <!-- Cukrová poleva -->
+            <circle cx="45" cy="23" r="2.2" fill="#ffffff"/>
+            <circle cx="55" cy="23" r="2.2" fill="#ffffff"/>
+            <path d="M44,30 Q50,35 56,30" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="50" cy="49" r="3" fill="#ef4444"/>
+            <circle cx="50" cy="60" r="3" fill="#22c55e"/>
+          </svg>
+        `
+      };
+
+      // Definícia herných prvkov podľa príbehu
+      const ITEMS = [
+        {
+          id: "mikulas",
+          name: "Mikuláš",
+          points: 1,
+          label: "+1 bod",
+          badgeClass: "pts-plus",
+          weight: 46,
+          stayMs: 2100
+        },
+        {
+          id: "hviezda",
+          name: "Hviezda",
+          points: 2,
+          label: "+2 body",
+          badgeClass: "pts-plus",
+          weight: 16,
+          stayMs: 1850
+        },
+        {
+          id: "pernik",
+          name: "Perník",
+          points: 1,
+          label: "+1 bod",
+          badgeClass: "pts-plus",
+          weight: 16,
+          stayMs: 1950
+        },
+        {
+          id: "cert",
+          name: "Čert",
+          points: -1,
+          label: "-1 bod",
+          badgeClass: "pts-minus",
+          weight: 14,
+          stayMs: 1800
+        },
+        {
+          id: "anjel",
+          name: "Anjel",
+          points: 5,
+          label: "+5 bodov + 🎄",
+          badgeClass: "pts-gold",
+          weight: 8,
+          stayMs: 1650
+        }
+      ];
+
+      // Vytvorenie jemných vločiek na pozadí
+      function initSnow() {
+        const count = 24;
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement("div");
+          flake.className = "flake";
+          const size = 3 + Math.random() * 5;
+          flake.style.width = size + "px";
+          flake.style.height = size + "px";
+          flake.style.left = Math.random() * 100 + "%";
+          flake.style.animationDuration = (7 + Math.random() * 10) + "s";
+          flake.style.animationDelay = (-Math.random() * 10) + "s";
+          snowBg.appendChild(flake);
+        }
+      }
+
+      // Vykreslenie legendy na úvodnú obrazovku
+      function renderLegend() {
+        legendGrid.innerHTML = ITEMS.map(item => `
+          <div class="legend-item">
+            ${SVG_GRAPHICS[item.id]}
+            <span>${item.name}</span>
+            <span class="legend-pts ${item.badgeClass}">${item.label}</span>
+          </div>
+        `).join("");
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      function updateHUD() {
+        scoreDisplay.textContent = String(score);
+        timeDisplay.textContent = formatTime(timeLeft);
+        if (timeLeft <= 15 && isPlaying) {
+          timeDisplay.classList.add("time-low");
+        } else {
+          timeDisplay.classList.remove("time-low");
+        }
+      }
+
+      // Vážený náhodný výber postavy
+      function pickRandomItem() {
+        const totalWeight = ITEMS.reduce((sum, it) => sum + it.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const item of ITEMS) {
+          if (roll < item.weight) {
+            return item;
+          }
+          roll -= item.weight;
+        }
+        return ITEMS[0];
+      }
+
+      // Zobrazenie plávajúceho textu s bodmi
+      function showFloatingPoints(x, y, points) {
+        const el = document.createElement("div");
+        el.className = "float-score";
+        if (points > 0) {
+          el.textContent = "+" + points;
+          el.style.color = points >= 5 ? "#fbbf24" : "#4ade80";
+        } else {
+          el.textContent = String(points);
+          el.style.color = "#f87171";
+        }
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        playfield.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 850);
+      }
+
+      // Tajné prekvapenie: animácia vianočného stromčeka pri kliknutí na anjela
+      function triggerAngelTreeSurprise() {
+        if (surpriseTimeout) {
+          clearTimeout(surpriseTimeout);
+        }
+        treeSurprise.classList.remove("hidden");
+        // Reštart CSS animácie
+        treeSurprise.style.animation = "none";
+        void treeSurprise.offsetWidth;
+        treeSurprise.style.animation = "";
+
+        surpriseTimeout = setTimeout(() => {
+          treeSurprise.classList.add("hidden");
+        }, 1650);
+      }
+
+      // Umiestnenie postavy na náhodné miesto tak, aby zostala CELÁ v hracej ploche
+      function spawnTarget() {
+        if (!isPlaying) return;
+
+        if (moveTimeout) {
+          clearTimeout(moveTimeout);
+        }
+
+        currentItem = pickRandomItem();
+        targetBtn.innerHTML = SVG_GRAPHICS[currentItem.id];
+        targetBtn.setAttribute("aria-label", currentItem.name + " (" + currentItem.label + ")");
+        targetBtn.classList.remove("hidden");
+
+        // Reštart pop-in animácie
+        targetBtn.style.animation = "none";
+        void targetBtn.offsetWidth;
+        targetBtn.style.animation = "";
+
+        const fieldWidth = playfield.clientWidth;
+        const fieldHeight = playfield.clientHeight;
+        const btnWidth = targetBtn.offsetWidth || 84;
+        const btnHeight = targetBtn.offsetHeight || 84;
+        const margin = 8;
+
+        const maxLeft = Math.max(margin, fieldWidth - btnWidth - margin);
+        const maxTop = Math.max(margin, fieldHeight - btnHeight - margin);
+
+        const nextLeft = Math.floor(margin + Math.random() * (maxLeft - margin + 1));
+        const nextTop = Math.floor(margin + Math.random() * (maxTop - margin + 1));
+
+        targetBtn.style.left = nextLeft + "px";
+        targetBtn.style.top = nextTop + "px";
+
+        // Ak hráč nestihne kliknúť včas, predmet sa presunie na nové miesto
+        moveTimeout = setTimeout(() => {
+          if (isPlaying) {
+            spawnTarget();
+          }
+        }, currentItem.stayMs);
+      }
+
+      function handleTargetHit(event) {
+        event.preventDefault();
+        if (!isPlaying || !currentItem) return;
+
+        const pts = currentItem.points;
+        score += pts;
+        updateHUD();
+
+        const btnLeft = parseFloat(targetBtn.style.left) || 20;
+        const btnTop = parseFloat(targetBtn.style.top) || 20;
+        showFloatingPoints(btnLeft + 24, btnTop, pts);
+
+        if (currentItem.id === "anjel") {
+          triggerAngelTreeSurprise();
+        }
+
+        spawnTarget();
+      }
+
+      function finishGame() {
+        isPlaying = false;
+        clearInterval(timerInterval);
+        clearTimeout(moveTimeout);
+        clearTimeout(surpriseTimeout);
+
+        targetBtn.classList.add("hidden");
+        treeSurprise.classList.add("hidden");
+        timeDisplay.classList.remove("time-low");
+
+        finalScoreText.textContent = score + " " + getPointsWord(score);
+
+        // Vyhodnotenie výhry (cieľ >= 20 bodov) a 1., 2., 3. miesta podľa bodov
+        if (score >= WIN_GOAL_POINTS) {
+          endTitle.textContent = "🎉 Výhra! Skvelý postreh!";
+          placeBadge.classList.remove("hidden");
+
+          if (score >= 65) {
+            // 1. miesto -> Mikuláš
+            placeBadge.textContent = "🥇 1. miesto";
+            endCharacter.innerHTML = SVG_GRAPHICS.mikulas;
+            endMessage.textContent = "Fantastický výkon! Získal si 1. miesto a odmenu ti odovzdáva samotný Mikuláš.";
+          } else if (score >= 40) {
+            // 2. miesto -> Anjel
+            placeBadge.textContent = "🥈 2. miesto";
+            endCharacter.innerHTML = SVG_GRAPHICS.anjel;
+            endMessage.textContent = "Výborná práca! Umiestnil si sa na 2. mieste a sprevádza ťa vianočný anjel.";
+          } else {
+            // 3. miesto -> Čert
+            placeBadge.textContent = "🥉 3. miesto";
+            endCharacter.innerHTML = SVG_GRAPHICS.cert;
+            endMessage.textContent = "Splnil si cieľ a získal si 3. miesto! Pozor, v pätách ti je ešte čertík, skús to znova pre vyššie skóre.";
+          }
+        } else {
+          endTitle.textContent = "❄️ Prehra – skús to znova!";
+          placeBadge.classList.add("hidden");
+          endCharacter.innerHTML = SVG_GRAPHICS.cert;
+          endMessage.textContent =
+            "Na výhru bolo potrebných aspoň " + WIN_GOAL_POINTS + " bodov. " +
+            "Chytaj najmä Mikuláša, hviezdy a anjela a vyhni sa čertovi!";
+        }
+
+        endOverlay.classList.remove("hidden");
+      }
+
+      function getPointsWord(val) {
+        const absVal = Math.abs(val);
+        if (absVal === 1) return "bod";
+        if (absVal >= 2 && absVal <= 4) return "body";
+        return "bodov";
+      }
+
+      function startGame() {
+        // Obnovenie pôvodného stavu hry
+        score = 0;
+        timeLeft = GAME_DURATION_SEC;
+        isPlaying = true;
+        currentItem = null;
+
+        clearInterval(timerInterval);
+        clearTimeout(moveTimeout);
+        clearTimeout(surpriseTimeout);
+
+        startOverlay.classList.add("hidden");
+        endOverlay.classList.add("hidden");
+        treeSurprise.classList.add("hidden");
+
+        updateHUD();
+        spawnTarget();
+
+        timerInterval = setInterval(() => {
+          if (!isPlaying) return;
+          timeLeft -= 1;
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHUD();
+            finishGame();
+          } else {
+            updateHUD();
+          }
+        }, 1000);
+      }
+
+      // Ošetrenie zmeny veľkosti okna počas hry, aby predmet nikdy nepretiekol mimo plochy
+      window.addEventListener("resize", () => {
+        if (!isPlaying || targetBtn.classList.contains("hidden")) return;
+        const maxLeft = Math.max(8, playfield.clientWidth - targetBtn.offsetWidth - 8);
+        const maxTop = Math.max(8, playfield.clientHeight - targetBtn.offsetHeight - 8);
+        const curLeft = parseFloat(targetBtn.style.left) || 8;
+        const curTop = parseFloat(targetBtn.style.top) || 8;
+        targetBtn.style.left = Math.min(curLeft, maxLeft) + "px";
+        targetBtn.style.top = Math.min(curTop, maxTop) + "px";
+      });
+
+      targetBtn.addEventListener("pointerdown", handleTargetHit);
+      startBtn.addEventListener("click", startGame);
+      restartBtn.addEventListener("click", startGame);
+
+      initSnow();
+      renderLegend();
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>

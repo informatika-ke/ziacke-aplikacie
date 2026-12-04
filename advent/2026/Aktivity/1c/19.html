@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esmeraldino vianočné pexeso</title>
+<style>
+:root {
+  --forest: #123d2b;
+  --green: #246b46;
+  --light: #e8f3e9;
+  --white: #fff;
+  --gold: #e9d69a;
+  --shadow: 0 8px 24px #09271930;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--forest);
+  background:
+    radial-gradient(ellipse at 10% 10%, #ffffffb0, transparent 35%),
+    linear-gradient(145deg, #dcecdf, #f5f8ef 50%, #d1e5d5);
+  text-align: center;
+  padding: 20px 14px 35px;
+}
+main {
+  width: min(100%, 650px);
+  margin: auto;
+}
+header { padding: 10px 0 18px; }
+.mascot {
+  font-size: 68px;
+  line-height: 1.3;
+  filter: drop-shadow(0 5px 5px #123d2b30);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+h1 {
+  color: var(--forest);
+  font-size: clamp(25px, 6vw, 38px);
+  margin: 5px 0;
+}
+.subtitle {
+  color: #42664f;
+  font-size: 15px;
+}
+.panel {
+  background: #ffffffd9;
+  border: 1px solid #c8ddca;
+  border-radius: 20px;
+  padding: 15px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stat {
+  flex: 1;
+  min-width: 115px;
+  background: #e9f3e9;
+  border-radius: 13px;
+  padding: 10px;
+}
+.stat small {
+  display: block;
+  font-size: 12px;
+  color: #55735b;
+}
+.stat strong {
+  font-size: 23px;
+  color: var(--forest);
+}
+.message {
+  min-height: 32px;
+  font-weight: 600;
+  color: #286342;
+  margin: 12px 0 5px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px auto;
+}
+.card {
+  aspect-ratio: 1 / 1;
+  border: 2px solid #a9c9ad;
+  border-radius: 16px;
+  background: var(--green);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(27px, 8vw, 43px);
+  min-width: 0;
+  min-height: 65px;
+  box-shadow: 0 4px 0 #16452f;
+  transition: transform .18s, background .18s, box-shadow .18s;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: #327b50;
+}
+.card:focus-visible, .restart:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
+.card.open {
+  background: #fff;
+  border-color: #82ad8b;
+  color: var(--forest);
+  box-shadow: 0 3px 0 #b4d0b7;
+  transform: rotateY(180deg);
+}
+.card.matched {
+  background: #d9efdc;
+  border: 2px solid #62a875;
+  color: #164b2d;
+  box-shadow: none;
+  cursor: default;
+}
+.card:disabled { cursor: default; }
+.card .symbol { transform: rotateY(180deg); }
+.restart {
+  border: 0;
+  border-radius: 30px;
+  padding: 13px 27px;
+  min-height: 48px;
+  background: var(--forest);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #092719;
+  transition: .2s;
+}
+.restart:hover {
+  background: #286a45;
+  transform: translateY(-2px);
+}
+.instructions {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #42664f;
+}
+.instructions strong { color: var(--forest); }
+#result {
+  display: none;
+  margin-top: 18px;
+  padding: 22px 12px;
+  background: #e7f4e8;
+  border: 2px solid #8cba92;
+  border-radius: 18px;
+  animation: appear .4s ease;
+}
+#result h2 {
+  margin: 5px;
+  color: #195735;
+}
+#result .big { font-size: 45px; }
+@keyframes appear {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+footer {
+  font-size: 12px;
+  color: #55735b;
+  margin-top: 22px;
+}
+@media (max-width: 380px) {
+  .board { gap: 7px; }
+  .card { border-radius: 11px; }
+  .panel { padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mascot" aria-label="Duch Esmeralda">👻</div>
+    <h1>Esmeraldino pexeso</h1>
+    <div class="subtitle">🎄 Zimné dobrodružstvo v čarovnom lese 🎄</div>
+  </header>
+
+  <section class="panel">
+    <div class="instructions">
+      Duch Esmeralda stratil svoje vianočné symboly!
+      Pomôž mu nájsť všetky rovnaké dvojice.
+      <br><strong>Otoč vždy dve kartičky a zapamätaj si ich polohu.</strong>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat">
+        <small>🔄 Počet pokusov</small>
+        <strong id="attempts">0</strong>
+      </div>
+      <div class="stat">
+        <small>🎁 Nájdené dvojice</small>
+        <strong id="pairs">0 / 8</strong>
+      </div>
+      <div class="stat">
+        <small>❄️ Zostáva</small>
+        <strong id="remaining">8</strong>
+      </div>
+    </div>
+
+    <div class="message" id="message" aria-live="polite">
+      Esmeralda čaká na tvoju pomoc! 👻
+    </div>
+
+    <div class="board" id="board" aria-label="Hracia plocha pexesa"></div>
+
+    <div id="result" role="status" aria-live="polite">
+      <div class="big">🎄👻🎁</div>
+      <h2>Fantastická práca!</h2>
+      <p>Esmeralda našla všetky svoje vianočné poklady!</p>
+      <p id="finalScore"></p>
+      <p>Les je opäť plný vianočnej mágie. ✨</p>
+    </div>
+
+    <button class="restart" id="restart" type="button">
+      ↻ Hrať znova
+    </button>
+  </section>
+
+  <footer>
+    🌲 Vyrobené s vianočnou mágiou pre adventný kalendár 🌲
+  </footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const symbols = [
+    "👻", "👻",
+    "🎄", "🎄",
+    "🧥", "🧥", "🧥", "🧥",
+    "⛓️", "⛓️", "⛓️", "⛓️",
+    "🍺", "🍺", "🍺", "🍺"
+  ];
+
+  const board = document.getElementById("board");
+  const attemptsEl = document.getElementById("attempts");
+  const pairsEl = document.getElementById("pairs");
+  const remainingEl = document.getElementById("remaining");
+  const message = document.getElementById("message");
+  const result = document.getElementById("result");
+  const finalScore = document.getElementById("finalScore");
+  const restart = document.getElementById("restart");
+
+  let cards = [];
+  let first = null;
+  let second = null;
+  let attempts = 0;
+  let pairs = 0;
+  let locked = false;
+  let finished = false;
+  let timeout = null;
+
+  function shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function updateStats() {
+    attemptsEl.textContent = attempts;
+    pairsEl.textContent = pairs + " / 8";
+    remainingEl.textContent = 8 - pairs;
+  }
+
+  function createBoard() {
+    board.innerHTML = "";
+    cards = shuffle(symbols).map((symbol, index) => ({
+      id: index,
+      symbol,
+      open: false,
+      matched: false
+    }));
+
+    cards.forEach(card => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "card";
+      button.setAttribute("aria-label", "Zakrytá kartička");
+      button.setAttribute("aria-pressed", "false");
+      button.dataset.id = card.id;
+      button.textContent = "❄️";
+      button.addEventListener("click", () => flipCard(card.id));
+      board.appendChild(button);
+    });
+  }
+
+  function renderCard(card) {
+    const button = board.querySelector(
+      '[data-id="' + card.id + '"]'
+    );
+    if (!button) return;
+
+    button.classList.toggle("open", card.open);
+    button.classList.toggle("matched", card.matched);
+    button.disabled = card.matched || locked || finished;
+    button.setAttribute("aria-pressed", String(card.open || card.matched));
+
+    if (card.open || card.matched) {
+      button.textContent = card.symbol;
+      button.setAttribute("aria-label", card.symbol);
+    } else {
+      button.textContent = "❄️";
+      button.setAttribute("aria-label", "Zakrytá kartička");
+    }
+  }
+
+  function flipCard(id) {
+    if (locked || finished) return;
+
+    const card = cards.find(item => item.id === id);
+    if (!card || card.open || card.matched) return;
+
+    card.open = true;
+    renderCard(card);
+
+    if (!first) {
+      first = card;
+      message.textContent = "Prvá kartička je odkrytá. Nájdi jej dvojicu!";
+      return;
+    }
+
+    second = card;
+    attempts++;
+    updateStats();
+
+    if (first.symbol === second.symbol) {
+      first.matched = true;
+      second.matched = true;
+
+      renderCard(first);
+      renderCard(second);
+
+      pairs++;
+      updateStats();
+      first = null;
+      second = null;
+
+      if (pairs === 8) {
+        winGame();
+      } else {
+        message.textContent = "Výborne! Našiel/našla si dvojicu! ✨";
+      }
+    } else {
+      locked = true;
+      message.textContent = "Tieto symboly sa nezhodujú. Skús si ich zapamätať!";
+
+      // Počas zakrývania sa nedá otočiť ďalšia kartička.
+      board.querySelectorAll(".card").forEach(button => {
+        button.disabled = true;
+      });
+
+      timeout = setTimeout(() => {
+        first.open = false;
+        second.open = false;
+
+        renderCard(first);
+        renderCard(second);
+
+        first = null;
+        second = null;
+        locked = false;
+
+        board.querySelectorAll(".card").forEach((button, index) => {
+          if (!cards[index].matched) button.disabled = false;
+        });
+
+        message.textContent = "Skús to znova! Esmeralda ti drží palce. 🌲";
+        timeout = null;
+      }, 900);
+    }
+  }
+
+  function winGame() {
+    finished = true;
+    message.textContent = "Všetky dvojice sú nájdené! 🎉";
+    finalScore.textContent =
+      "Tvoj výsledok: " + attempts + " pokusov na 8 dvojíc.";
+    result.style.display = "block";
+
+    board.querySelectorAll(".card").forEach(button => {
+      button.disabled = true;
+    });
+  }
+
+  function newGame() {
+    if (timeout !== null) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+
+    attempts = 0;
+    pairs = 0;
+    first = null;
+    second = null;
+    locked = false;
+    finished = false;
+
+    result.style.display = "none";
+    message.textContent = "Esmeralda čaká na tvoju pomoc! 👻";
+
+    updateStats();
+    createBoard();
+  }
+
+  restart.addEventListener("click", newGame);
+
+  // Spustenie novej hry pri otvorení aplikácie.
+  newGame();
+})();
+</script>
+</body>
+</html>

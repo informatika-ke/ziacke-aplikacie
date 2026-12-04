@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blinky Blinky – Vianočná hra</title>
+  <style>
+    :root {
+      --bg-top: #0f1c2e;
+      --bg-mid: #1e3a5f;
+      --snow-ground: #f1f5f9;
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --gold: #f59e0b;
+      --gold-light: #fef08a;
+      --cream: #fffbeb;
+      --card-bg: rgba(15, 23, 42, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 74%, #cbd5e1 74%, var(--snow-ground) 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    header {
+      width: 100%;
+      max-width: 980px;
+      padding: 12px 16px 6px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      color: var(--gold-light);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+    }
+
+    .stat-pill.warning {
+      background: #991b1b;
+      border-color: #fca5a5;
+      animation: pulse-warn 0.75s infinite alternate;
+    }
+
+    @keyframes pulse-warn {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .elf-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .elf-avatar {
+      font-size: 2.5rem;
+      line-height: 1;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+      animation: elf-bob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes elf-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .elf-text {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      color: var(--cream);
+    }
+
+    .elf-text strong {
+      color: var(--gold-light);
+    }
+
+    main {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 6px 16px 24px;
+      z-index: 5;
+    }
+
+    .scene-container {
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+      min-height: 510px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    /* Stratené ozdoby v prostredí */
+    .secret-spot {
+      position: absolute;
+      min-width: 48px;
+      min-height: 48px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .secret-spot:hover, .secret-spot:focus {
+      transform: scale(1.1);
+      filter: brightness(1.1);
+      outline: none;
+    }
+
+    .secret-spot.found {
+      display: none;
+    }
+
+    /* 1. Hviezda na oblohe */
+    #spot-sky-star {
+      top: 18px;
+      left: 14%;
+      width: 66px;
+      height: 66px;
+      animation: sky-twinkle 2.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes sky-twinkle {
+      0% { transform: scale(0.95) rotate(-4deg); filter: drop-shadow(0 0 6px #fef08a); }
+      100% { transform: scale(1.08) rotate(4deg); filter: drop-shadow(0 0 14px #f59e0b); }
+    }
+
+    /* 2. Kopa snehu vľavo dole (skrýva guľu) */
+    #spot-snow-pile {
+      bottom: 12px;
+      left: 4%;
+      width: 125px;
+      height: 68px;
+    }
+
+    /* 3. Vianočný darček pri pni stromčeka (skrýva svetielko) */
+    #spot-gift-box {
+      bottom: 14px;
+      left: 25%;
+      width: 64px;
+      height: 64px;
+      z-index: 10;
+    }
+
+    /* Snehuliak na kraji scény (obsahuje 4. stratenú ozdobu - salónku) */
+    .snowman-side {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      z-index: 7;
+      width: 140px;
+      height: 185px;
+    }
+
+    #spot-snowman-salonka {
+      position: absolute;
+      top: 86px;
+      left: 28px;
+      width: 48px;
+      height: 48px;
+      z-index: 10;
+    }
+
+    /* Stromček SVG */
+    .tree-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      z-index: 5;
+    }
+
+    svg#christmas-tree {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.5));
+    }
+
+    .ornament-item {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .ornament-item:hover {
+      transform: scale(1.14);
+    }
+
+    .ornament-item.lit {
+      cursor: default;
+      animation: pop-light 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .ornament-item.lit:hover {
+      transform: scale(1);
+    }
+
+    /* Hviezda zostáva klikateľná aj po rozsvietení (kvôli 2x kliku na prekvapenie) */
+    #star-ornament {
+      cursor: pointer !important;
+    }
+
+    @keyframes pop-light {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .unlit-body {
+      fill: #334155;
+      stroke: #64748b;
+      stroke-width: 2;
+      transition: fill 0.3s ease, stroke 0.3s ease;
+    }
+
+    .unlit-stripe {
+      fill: #475569;
+      transition: fill 0.3s ease;
+    }
+
+    .unlit-glow {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .lit .unlit-glow {
+      opacity: 1;
+      animation: twinkle 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.65; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Rozsvietené štýly */
+    .lit.type-bauble .unlit-body {
+      fill: #dc2626;
+      stroke: #fef08a;
+    }
+    .lit.type-bauble .unlit-stripe {
+      fill: #ffffff;
+    }
+
+    .lit.type-salonka .unlit-body {
+      fill: #b91c1c;
+      stroke: #fbbf24;
+    }
+    .lit.type-salonka .unlit-stripe {
+      fill: #f59e0b;
+    }
+
+    .lit.type-light .unlit-body {
+      fill: #fef08a;
+      stroke: #f59e0b;
+    }
+
+    .lit.type-star .unlit-body {
+      fill: #facc15;
+      stroke: #fffbeb;
+    }
+
+    /* Tancujúci snehuliaci (20 sekúnd po 2x kliknutí na hviezdu) */
+    .dancing-snowmen-layer {
+      position: fixed;
+      bottom: 10px;
+      left: 0;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .dancing-snowmen-layer.active {
+      display: flex;
+      animation: fade-in 0.3s ease;
+    }
+
+    .dance-badge {
+      background: rgba(127, 29, 29, 0.92);
+      border: 2px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .dancers-row {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .dancer {
+      font-size: 3.4rem;
+      animation: snowman-dance 0.6s infinite alternate ease-in-out;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+    }
+
+    .dancer:nth-child(2) { animation-delay: 0.15s; }
+    .dancer:nth-child(3) { animation-delay: 0.3s; }
+    .dancer:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes snowman-dance {
+      0% { transform: translateY(0) rotate(-15deg) scale(1); }
+      50% { transform: translateY(-24px) rotate(0deg) scale(1.1); }
+      100% { transform: translateY(0) rotate(15deg) scale(1); }
+    }
+
+    /* Modálne okná (Výhra / Kopa snehu) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 32, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .overlay.visible {
+      display: flex;
+      animation: fade-in 0.35s ease;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 100%);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      color: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-card.snow-pile-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      border-color: #38bdf8;
+      color: #0f172a;
+    }
+
+    .modal-emoji {
+      font-size: 3.4rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .modal-title {
+      font-size: 1.65rem;
+      margin: 0 0 12px;
+      color: var(--gold-light);
+    }
+
+    .snow-pile-card .modal-title {
+      color: #0369a1;
+    }
+
+    .wish-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-sub {
+      font-size: 1.02rem;
+      margin: 10px 0 20px;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      min-width: 190px;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #450a0a;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-primary:hover, .btn-primary:focus {
+      transform: scale(1.04);
+      filter: brightness(1.06);
+      outline: none;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    .snow-mound-graphic {
+      width: 100%;
+      height: 68px;
+      background: #ffffff;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      margin-bottom: -28px;
+      margin-top: 16px;
+      box-shadow: inset 0 8px 12px #e2e8f0;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--red-dark);
+      color: var(--gold-light);
+      border: 2px solid var(--gold);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      z-index: 45;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+      text-align: center;
+      max-width: 92%;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      .scene-container {
+        min-height: 460px;
+      }
+      .snowman-side {
+        right: -6px;
+        transform: scale(0.82);
+        transform-origin: bottom right;
+      }
+      #spot-snow-pile {
+        left: 0;
+        transform: scale(0.85);
+      }
+      #spot-gift-box {
+        left: 22%;
+        transform: scale(0.88);
+      }
+      #spot-sky-star {
+        left: 6%;
+        top: 10px;
+      }
+      .stat-pill {
+        font-size: 0.84rem;
+        padding: 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="title-bar">
+      <h1>✨ Blinky Blinky</h1>
+      <div class="stats-bar">
+        <div class="stat-pill" title="Rozsvietené ozdoby a svetielka">
+          💡 Svieti: <span id="lit-count">0</span> / 20
+        </div>
+        <div class="stat-pill" title="Nájdené stratené ozdoby">
+          🔍 Nájdené: <span id="found-count">0</span> / 4
+        </div>
+        <div class="stat-pill" id="timer-pill" title="Zostávajúci čas">
+          ⏳ Čas: <span id="timer-display">01:30</span>
+        </div>
+        <button type="button" class="btn-secondary" id="reset-top-btn" aria-label="Hrať znova">🔄 Hrať znova</button>
+      </div>
+    </div>
+
+    <div class="elf-box">
+      <div class="elf-avatar" aria-hidden="true">🧝‍♀️</div>
+      <p class="elf-text" id="elf-speech">
+        Ahoj! Som tvoj vianočný škriatok. <strong>Stratil som 4 ozdoby</strong> — jedna zapadla pod <strong>kopu snehu</strong>, ďalšia sa zachytila <strong>na snehuliakovi</strong>, <strong>hviezda</strong> uletela na <strong>oblohu</strong> a posledná sa schovala pri <strong>darčeku</strong>! Nájdi ich do 1 minúty a 30 sekúnd a rozsvieť všetkých <strong>20 svetielok a ozdôb</strong>!
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="scene-container" id="scene-area">
+
+      <!-- 1. STRATENÁ OZDOBA: Veľká zlatá hviezda na oblohe -->
+      <button type="button" class="secret-spot" id="spot-sky-star" data-secret="0" aria-label="Veľká zlatá hviezda na oblohe">
+        <svg width="62" height="62" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="30" fill="rgba(254, 240, 138, 0.25)"/>
+          <polygon points="35,4 43,24 64,26 48,40 53,61 35,50 17,61 22,40 6,26 27,24" fill="#facc15" stroke="#fffbeb" stroke-width="2"/>
+        </svg>
+      </button>
+
+      <!-- 2. STRATENÁ OZDOBA: Červeno-biela guľa pod kopou snehu -->
+      <button type="button" class="secret-spot" id="spot-snow-pile" data-secret="1" aria-label="Kopa snehu, pod ktorou vykúka ozdoba">
+        <svg width="125" height="68" viewBox="0 0 130 70">
+          <!-- Kúsok červeno-bielej gule vykúkajúci zo snehu -->
+          <circle cx="48" cy="34" r="15" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+          <path d="M34,34 Q48,26 62,34 Q48,42 34,34 Z" fill="#ffffff"/>
+          <!-- Kopa snehu cez ňu -->
+          <path d="M5,66 Q25,24 65,36 Q98,22 125,66 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M35,66 Q65,42 105,66 Z" fill="#e2e8f0"/>
+        </svg>
+      </button>
+
+      <!-- 3. STRATENÁ OZDOBA: Svetielko schované za darčekom pod stromčekom -->
+      <button type="button" class="secret-spot" id="spot-gift-box" data-secret="2" aria-label="Vianočný darček ukrývajúci svetielko">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <!-- Vykúkajúce svetielko -->
+          <path d="M44,18 C44,18 41,27 49,36 C57,27 54,18 54,18 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Krabička darčeka -->
+          <rect x="10" y="24" width="38" height="34" rx="4" fill="#b91c1c" stroke="#fef08a" stroke-width="1.5"/>
+          <rect x="8" y="19" width="42" height="8" rx="2" fill="#dc2626" stroke="#fef08a" stroke-width="1.5"/>
+          <rect x="26" y="19" width="6" height="39" fill="#f59e0b"/>
+          <path d="M29,19 C22,10 14,14 22,19 M29,19 C36,10 44,14 36,19" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        </svg>
+      </button>
+
+      <!-- Snehuliak na kraji scény + 4. STRATENÁ OZDOBA: Salónka na snehuliakovi -->
+      <div class="snowman-side" aria-label="Snehuliak na kraji">
+        <svg width="140" height="185" viewBox="0 0 140 185">
+          <!-- Spodná guľa -->
+          <circle cx="75" cy="140" r="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Stredná guľa -->
+          <circle cx="75" cy="88" r="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Hlava -->
+          <circle cx="75" cy="48" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <!-- Červeno-zlatý šál -->
+          <path d="M57,62 Q75,70 93,62 L95,70 Q75,78 55,70 Z" fill="#b91c1c"/>
+          <rect x="82" y="66" width="9" height="24" rx="3" fill="#b91c1c"/>
+          <line x1="82" y1="84" x2="91" y2="84" stroke="#f59e0b" stroke-width="2.5"/>
+          <!-- Oči a gombíky -->
+          <circle cx="69" cy="43" r="2.4" fill="#0f172a"/>
+          <circle cx="81" cy="43" r="2.4" fill="#0f172a"/>
+          <circle cx="75" cy="84" r="2.6" fill="#0f172a"/>
+          <circle cx="75" cy="96" r="2.6" fill="#0f172a"/>
+          <!-- Mrkva -->
+          <polygon points="75,48 75,52 93,50" fill="#f97316"/>
+          <!-- Čiapka -->
+          <rect x="57" y="27" width="36" height="6" rx="2" fill="#7f1d1d"/>
+          <rect x="63" y="11" width="24" height="17" rx="2" fill="#b91c1c"/>
+          <rect x="63" y="22" width="24" height="4" fill="#f59e0b"/>
+          <!-- Ruky (konáriky) -->
+          <line x1="50" y1="86" x2="24" y2="72" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="100" y1="86" x2="124" y2="72" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 4. STRATENÁ OZDOBA: Salónka zavesená na ruke snehuliaka -->
+        <button type="button" class="secret-spot" id="spot-snowman-salonka" data-secret="3" style="top: 64px; left: 8px;" aria-label="Stratená salónka na snehuliakovi">
+          <svg width="44" height="44" viewBox="0 0 44 44">
+            <polygon points="4,14 13,22 4,30" fill="#f59e0b"/>
+            <polygon points="40,14 31,22 40,30" fill="#f59e0b"/>
+            <rect x="12" y="15" width="20" height="14" rx="4" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/>
+            <line x1="17" y1="15" x2="17" y2="29" stroke="#fef08a" stroke-width="2"/>
+            <line x1="27" y1="15" x2="27" y2="29" stroke="#fef08a" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Vianočný stromček s 20 ozdobami a svetielkami -->
+      <div class="tree-wrapper">
+        <svg id="christmas-tree" viewBox="0 0 400 500" role="img" aria-label="Vianočný stromček s 20 svetielkami a ozdobami">
+          <defs>
+            <radialGradient id="gold-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="red-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.95"/>
+              <stop offset="60%" stop-color="#ef4444" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Kmeň a stojan -->
+          <rect x="178" y="430" width="44" height="48" rx="4" fill="#5c2d16"/>
+          <ellipse cx="200" cy="478" rx="70" ry="12" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
+
+          <!-- Koruna stromčeka (3 poschodia) -->
+          <polygon points="200,155 50,435 350,435" fill="#14532d" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="200,98 82,318 318,318" fill="#166534" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="200,48 118,200 282,200" fill="#15803d" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- Zlaté reťaze -->
+          <path d="M132,180 Q200,210 268,180" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,5" opacity="0.65"/>
+          <path d="M98,292 Q200,332 302,292" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,5" opacity="0.65"/>
+          <path d="M68,405 Q200,450 332,405" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,5" opacity="0.65"/>
+
+          <!-- 1. VEĽKÁ ZLATÁ HVIEZDA (stratená ozdoba #0 - na oblohe) -->
+          <g class="ornament-item type-star hidden-on-tree" id="tree-hidden-0" data-id="0" tabindex="0" role="button" aria-label="Veľká zlatá hviezda" style="display: none;">
+            <circle class="unlit-glow" cx="200" cy="44" r="46" fill="url(#gold-glow)"/>
+            <polygon class="unlit-body" points="200,8 210,30 234,32 216,48 221,71 200,58 179,71 184,48 166,32 190,30"/>
+          </g>
+
+          <!-- 2. ČERVENO-BIELA GUĽA -->
+          <g class="ornament-item type-bauble" data-id="1" tabindex="0" role="button" aria-label="Červeno-biela guľa">
+            <circle class="unlit-glow" cx="174" cy="128" r="24" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="174" cy="128" r="13"/>
+            <path class="unlit-stripe" d="M162,128 Q174,121 186,128 Q174,135 162,128 Z"/>
+          </g>
+
+          <!-- 3. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="2" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="226" cy="125" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="226" cy="125" r="8.5"/>
+          </g>
+
+          <!-- 4. SALÓNKA -->
+          <g class="ornament-item type-salonka" data-id="3" tabindex="0" role="button" aria-label="Vianočná salónka">
+            <circle class="unlit-glow" cx="200" cy="162" r="23" fill="url(#gold-glow)"/>
+            <polygon class="unlit-stripe" points="181,155 189,162 181,169"/>
+            <polygon class="unlit-stripe" points="219,155 211,162 219,169"/>
+            <rect class="unlit-body" x="189" y="155" width="22" height="14" rx="4"/>
+          </g>
+
+          <!-- 5. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="4" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="148" cy="182" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="148" cy="182" r="8.5"/>
+          </g>
+
+          <!-- 6. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="5" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="252" cy="184" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="252" cy="184" r="8.5"/>
+          </g>
+
+          <!-- 7. ČERVENO-BIELA GUĽA -->
+          <g class="ornament-item type-bauble" data-id="6" tabindex="0" role="button" aria-label="Červeno-biela guľa">
+            <circle class="unlit-glow" cx="182" cy="218" r="25" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="182" cy="218" r="14"/>
+            <circle class="unlit-stripe" cx="182" cy="218" r="5"/>
+          </g>
+
+          <!-- 8. SALÓNKA -->
+          <g class="ornament-item type-salonka" data-id="7" tabindex="0" role="button" aria-label="Vianočná salónka">
+            <circle class="unlit-glow" cx="234" cy="232" r="23" fill="url(#gold-glow)"/>
+            <polygon class="unlit-stripe" points="215,225 223,232 215,239"/>
+            <polygon class="unlit-stripe" points="253,225 245,232 253,239"/>
+            <rect class="unlit-body" x="223" y="225" width="22" height="14" rx="4"/>
+          </g>
+
+          <!-- 9. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="8" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="132" cy="252" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="132" cy="252" r="8.5"/>
+          </g>
+
+          <!-- 10. ČERVENO-BIELA GUĽA (stratená ozdoba #1 - pod kopou snehu) -->
+          <g class="ornament-item type-bauble hidden-on-tree" id="tree-hidden-1" data-id="9" tabindex="0" role="button" aria-label="Červeno-biela guľa" style="display: none;">
+            <circle class="unlit-glow" cx="272" cy="268" r="26" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="272" cy="268" r="15"/>
+            <path class="unlit-stripe" d="M258,268 Q272,260 286,268 Q272,276 258,268 Z"/>
+          </g>
+
+          <!-- 11. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="10" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="195" cy="276" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="195" cy="276" r="8.5"/>
+          </g>
+
+          <!-- 12. SALÓNKA (stratená ozdoba #3 - na snehuliakovi) -->
+          <g class="ornament-item type-salonka hidden-on-tree" id="tree-hidden-3" data-id="11" tabindex="0" role="button" aria-label="Vianočná salónka" style="display: none;">
+            <circle class="unlit-glow" cx="116" cy="296" r="24" fill="url(#gold-glow)"/>
+            <polygon class="unlit-stripe" points="96,289 104,296 96,303"/>
+            <polygon class="unlit-stripe" points="136,289 128,296 136,303"/>
+            <rect class="unlit-body" x="104" y="289" width="24" height="14" rx="4"/>
+          </g>
+
+          <!-- 13. ČERVENO-BIELA GUĽA -->
+          <g class="ornament-item type-bauble" data-id="12" tabindex="0" role="button" aria-label="Červeno-biela guľa">
+            <circle class="unlit-glow" cx="242" cy="316" r="25" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="242" cy="316" r="14"/>
+            <path class="unlit-stripe" d="M229,316 Q242,308 255,316 Q242,324 229,316 Z"/>
+          </g>
+
+          <!-- 14. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="13" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="156" cy="336" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="156" cy="336" r="8.5"/>
+          </g>
+
+          <!-- 15. ČERVENO-BIELA GUĽA -->
+          <g class="ornament-item type-bauble" data-id="14" tabindex="0" role="button" aria-label="Červeno-biela guľa">
+            <circle class="unlit-glow" cx="102" cy="366" r="26" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="102" cy="366" r="15"/>
+            <circle class="unlit-stripe" cx="96" cy="362" r="2.8"/>
+            <circle class="unlit-stripe" cx="108" cy="362" r="2.8"/>
+            <circle class="unlit-stripe" cx="102" cy="371" r="2.8"/>
+          </g>
+
+          <!-- 16. SALÓNKA -->
+          <g class="ornament-item type-salonka" data-id="15" tabindex="0" role="button" aria-label="Vianočná salónka">
+            <circle class="unlit-glow" cx="202" cy="368" r="24" fill="url(#gold-glow)"/>
+            <polygon class="unlit-stripe" points="182,361 190,368 182,375"/>
+            <polygon class="unlit-stripe" points="222,361 214,368 222,375"/>
+            <rect class="unlit-body" x="190" y="361" width="24" height="14" rx="4"/>
+          </g>
+
+          <!-- 17. SVETIELKO (stratená ozdoba #2 - pri darčeku) -->
+          <g class="ornament-item type-light hidden-on-tree" id="tree-hidden-2" data-id="16" tabindex="0" role="button" aria-label="Vianočné svetielko" style="display: none;">
+            <circle class="unlit-glow" cx="295" cy="366" r="22" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="295" cy="366" r="9.5"/>
+          </g>
+
+          <!-- 18. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="17" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="144" cy="406" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="144" cy="406" r="8.5"/>
+          </g>
+
+          <!-- 19. ČERVENO-BIELA GUĽA -->
+          <g class="ornament-item type-bauble" data-id="18" tabindex="0" role="button" aria-label="Červeno-biela guľa">
+            <circle class="unlit-glow" cx="246" cy="408" r="26" fill="url(#red-glow)"/>
+            <circle class="unlit-body" cx="246" cy="408" r="15"/>
+            <path class="unlit-stripe" d="M232,408 Q246,400 260,408 Q246,416 232,408 Z"/>
+          </g>
+
+          <!-- 20. SVETIELKO -->
+          <g class="ornament-item type-light" data-id="19" tabindex="0" role="button" aria-label="Vianočné svetielko">
+            <circle class="unlit-glow" cx="84" cy="416" r="20" fill="url(#gold-glow)"/>
+            <circle class="unlit-body" cx="84" cy="416" r="8.5"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tajné prekvapenie: Tancujúci snehuliaci na 20 sekúnd po 2x kliknutí na hviezdu -->
+  <div class="dancing-snowmen-layer" id="dancing-snowmen" aria-hidden="true">
+    <div class="dance-badge" id="dance-timer-badge">⛄ Tancujúci snehuliaci: 20s</div>
+    <div class="dancers-row">
+      <div class="dancer">⛄</div>
+      <div class="dancer">☃️</div>
+      <div class="dancer">⛄</div>
+      <div class="dancer">☃️</div>
+    </div>
+  </div>
+
+  <!-- Toast správa -->
+  <div class="toast-msg" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modálne okno: VÝHRA -->
+  <div class="overlay" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card">
+      <span class="modal-emoji" aria-hidden="true">🎄✨🧝‍♀️</span>
+      <h2 class="modal-title" id="win-title">Zachránil si čaro Vianoc.</h2>
+      <div class="wish-box">
+        So stromčekom si už aj TY blinky blinky.🤩
+      </div>
+      <p class="modal-sub" id="win-stats-text">
+        Nájdené všetky 4 stratené ozdoby a rozsvietených všetkých 20 svetielok a ozdôb!
+      </p>
+      <button type="button" class="btn-primary" id="win-replay-btn">Hrať znova</button>
+    </div>
+  </div>
+
+  <!-- Modálne okno: PREHRA (Kopa snehu po 1 minúte a 30 sekundách) -->
+  <div class="overlay" id="lose-overlay" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+    <div class="modal-card snow-pile-card">
+      <span class="modal-emoji" aria-hidden="true">🏔️❄️⛄</span>
+      <h2 class="modal-title" id="lose-title">Bum! Zvalila sa na teba kopa snehu!</h2>
+      <p class="modal-sub">
+        Čas 1 minúta a 30 sekúnd vypršal skôr, než sa podarilo nájsť všetky stratené ozdoby a rozsvietiť celý stromček. Otraste sneh a skúste to znova!
+      </p>
+      <button type="button" class="btn-primary" id="lose-replay-btn">Hrať znova</button>
+      <div class="snow-mound-graphic" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TOTAL_ITEMS = 20;
+      const TOTAL_SECRETS = 4;
+      const GAME_DURATION = 90; // 1 minúta a 30 sekúnd
+      const DANCE_DURATION = 20; // 20 sekúnd pre tancujúcich snehuliakov
+
+      const SECRET_NAMES = [
+        "Veľkú zlatú hviezdu na oblohe",
+        "Červeno-bielu guľu spod kopy snehu",
+        "Vianočné svetielko spoza darčeka",
+        "Vianočnú salónku na snehuliakovi"
+      ];
+
+      // Stav hry držaný výhradne v premenných JavaScriptu
+      let litSet = new Set();
+      let foundSecrets = new Set();
+      let timeLeft = GAME_DURATION;
+      let timerInterval = null;
+      let gameActive = true;
+
+      let starClickCount = 0;
+      let danceTimeLeft = 0;
+      let danceInterval = null;
+
+      // DOM odkazy
+      const litCountEl = document.getElementById("lit-count");
+      const foundCountEl = document.getElementById("found-count");
+      const timerDisplayEl = document.getElementById("timer-display");
+      const timerPillEl = document.getElementById("timer-pill");
+      const elfSpeechEl = document.getElementById("elf-speech");
+      const toastEl = document.getElementById("toast");
+
+      const winOverlay = document.getElementById("win-overlay");
+      const winStatsText = document.getElementById("win-stats-text");
+      const loseOverlay = document.getElementById("lose-overlay");
+
+      const dancingLayer = document.getElementById("dancing-snowmen");
+      const danceBadgeEl = document.getElementById("dance-timer-badge");
+
+      const ornaments = document.querySelectorAll(".ornament-item");
+      const secretSpots = document.querySelectorAll(".secret-spot");
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function updateHUD() {
+        litCountEl.textContent = litSet.size;
+        foundCountEl.textContent = foundSecrets.size;
+        timerDisplayEl.textContent = formatTime(timeLeft);
+
+        if (timeLeft <= 20 && gameActive) {
+          timerPillEl.classList.add("warning");
+        } else {
+          timerPillEl.classList.remove("warning");
+        }
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (!gameActive) return;
+          timeLeft--;
+          updateHUD();
+
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateHUD();
+            triggerSnowPileLoss();
+          }
+        }, 1000);
+      }
+
+      function triggerSnowPileLoss() {
+        gameActive = false;
+        clearInterval(timerInterval);
+        elfSpeechEl.innerHTML = "Ó nie! <strong>Zvalila sa na nás kopa snehu!</strong> Klikni na „Hrať znova“ a skúsime to ešte raz!";
+        loseOverlay.classList.add("visible");
+      }
+
+      function triggerWin() {
+        gameActive = false;
+        clearInterval(timerInterval);
+        const elapsed = GAME_DURATION - timeLeft;
+        winStatsText.textContent = `Našiel si všetky 4 stratené ozdoby a rozsvietil všetkých 20 svetielok za ${elapsed} sekúnd!`;
+        elfSpeechEl.innerHTML = "<strong>Zachránil si čaro Vianoc.</strong> So stromčekom si už aj TY blinky blinky.🤩";
+        setTimeout(() => {
+          winOverlay.classList.add("visible");
+        }, 420);
+      }
+
+      // Tajné prekvapenie: Tancujúci snehuliaci na 20 sekúnd
+      function startDancingSnowmen() {
+        clearInterval(danceInterval);
+        danceTimeLeft = DANCE_DURATION;
+        danceBadgeEl.textContent = `⛄ Tancujúci snehuliaci: ${danceTimeLeft}s`;
+        dancingLayer.classList.add("active");
+        showToast("⛄ Tajné prekvapenie! Snehuliaci tancujú 20 sekúnd!");
+        elfSpeechEl.innerHTML = "Wau! <strong>2x si klikol na hviezdu</strong> a objavili sa <strong>tancujúci snehuliaci na 20 sekúnd</strong>! ⛄✨";
+
+        danceInterval = setInterval(() => {
+          danceTimeLeft--;
+          if (danceTimeLeft > 0) {
+            danceBadgeEl.textContent = `⛄ Tancujúci snehuliaci: ${danceTimeLeft}s`;
+          } else {
+            stopDancingSnowmen();
+          }
+        }, 1000);
+      }
+
+      function stopDancingSnowmen() {
+        clearInterval(danceInterval);
+        dancingLayer.classList.remove("active");
+      }
+
+      // Hľadanie 4 stratených ozdôb v prostredí
+      secretSpots.forEach((spot) => {
+        spot.addEventListener("click", () => {
+          if (!gameActive) return;
+          const idx = Number(spot.getAttribute("data-secret"));
+          if (foundSecrets.has(idx)) return;
+
+          foundSecrets.add(idx);
+          spot.classList.add("found");
+
+          // Zobrazí sa na stromčeku (ešte zhasnutá, hráč ju musí kliknutím rozsvietiť)
+          const treePart = document.getElementById("tree-hidden-" + idx);
+          if (treePart) {
+            treePart.style.display = "inline";
+          }
+
+          updateHUD();
+
+          const left = TOTAL_SECRETS - foundSecrets.size;
+          const itemName = SECRET_NAMES[idx] || "ozdobu";
+          showToast(`Našiel si: ${itemName}!`);
+
+          if (left > 0) {
+            elfSpeechEl.innerHTML = `Skvelý postreh! Našiel si <strong>${itemName}</strong> a vrátil ju na stromček (nezabudni ju rozsvietiť). Zostáva nájsť: <strong>${left}</strong>.`;
+          } else {
+            elfSpeechEl.innerHTML = "Paráda! Všetky <strong>4 stratené ozdoby</strong> sú späť na stromčeku! Teraz kliknutím rozsvieť všetkých <strong>20 ozdôb a svetielok</strong>!";
+          }
+        });
+      });
+
+      // Klikanie na 20 ozdôb a svetielok na stromčeku
+      ornaments.forEach((item) => {
+        const handleActivate = () => {
+          const id = item.getAttribute("data-id");
+
+          // Tajné prekvapenie: 2x kliknutie na hviezdu (id === "0")
+          if (id === "0") {
+            starClickCount++;
+            if (starClickCount === 2) {
+              startDancingSnowmen();
+            }
+          }
+
+          if (!gameActive) return;
+
+          // Každá ozdoba sa dá rozsvietiť iba raz
+          if (litSet.has(id)) {
+            if (id !== "0") {
+              showToast("Toto svetielko už svieti!");
+            }
+            return;
+          }
+
+          litSet.add(id);
+          item.classList.add("lit");
+          updateHUD();
+
+          if (litSet.size === TOTAL_ITEMS) {
+            triggerWin();
+          } else if (litSet.size === 16 && foundSecrets.size < TOTAL_SECRETS) {
+            elfSpeechEl.innerHTML = "Všetky viditeľné ozdoby na stromčeku už svietia! Rýchlo nájdi zvyšné <strong>stratené ozdoby</strong> okolo stromčeka!";
+          }
+        };
+
+        item.addEventListener("click", handleActivate);
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleActivate();
+          }
+        });
+      });
+
+      // Obnovenie pôvodného stavu („Hrať znova“)
+      function resetGame() {
+        litSet.clear();
+        foundSecrets.clear();
+        timeLeft = GAME_DURATION;
+        gameActive = true;
+        starClickCount = 0;
+
+        stopDancingSnowmen();
+        winOverlay.classList.remove("visible");
+        loseOverlay.classList.remove("visible");
+
+        ornaments.forEach((item) => {
+          item.classList.remove("lit");
+          if (item.classList.contains("hidden-on-tree")) {
+            item.style.display = "none";
+          }
+        });
+
+        secretSpots.forEach((spot) => {
+          spot.classList.remove("found");
+        });
+
+        elfSpeechEl.innerHTML = "Ahoj! Som tvoj vianočný škriatok. <strong>Stratil som 4 ozdoby</strong> — jedna zapadla pod <strong>kopu snehu</strong>, ďalšia sa zachytila <strong>na snehuliakovi</strong>, <strong>hviezda</strong> uletela na <strong>oblohu</strong> a posledná sa schovala pri <strong>darčeku</strong>! Nájdi ich do 1 minúty a 30 sekúnd a rozsvieť všetkých <strong>20 svetielok a ozdôb</strong>!";
+
+        updateHUD();
+        startTimer();
+      }
+
+      document.getElementById("reset-top-btn").addEventListener("click", resetGame);
+      document.getElementById("win-replay-btn").addEventListener("click", resetGame);
+      document.getElementById("lose-replay-btn").addEventListener("click", resetGame);
+
+      // Sneženie na pozadí (Canvas)
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let flakes = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initSnow() {
+        resizeCanvas();
+        flakes = [];
+        const count = Math.min(80, Math.floor(window.innerWidth / 12));
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1.5,
+            speedY: Math.random() * 1.2 + 0.5,
+            speedX: (Math.random() - 0.5) * 0.6
+          });
+        }
+      }
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.beginPath();
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > canvas.height) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+        }
+        ctx.fill();
+        requestAnimationFrame(animateSnow);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Inicializácia pri načítaní
+      initSnow();
+      animateSnow();
+      updateHUD();
+      startTimer();
+    })();
+  </script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 //   ?trieda=1c               ZIP jednej triedy
 //   ?trieda=1c&den=7         jedna aktivita ako samostatný .html súbor
 import { uloziste } from '../lib/uloziste.js';
+import { nacitajZRepa, zoznamZRepa } from '../lib/repo-aktivity.js';
 import { zip } from '../lib/zip.js';
 import { jeUcitel, strana, platnyDen } from '../lib/pristup.js';
 
@@ -15,7 +16,7 @@ export async function GET(request) {
     const id = platnyDen(q.get('trieda'), q.get('den'));
     if (!id) return strana('Neplatná aktivita.', 400);
     let html;
-    try { html = await uloziste.nacitajVydane(id.trieda, id.den); } catch { return strana('Úložisko sa nepodarilo načítať.', 503); }
+    try { html = (await nacitajZRepa(id.trieda, id.den)) ?? (await uloziste.nacitajVydane(id.trieda, id.den)); } catch { return strana('Úložisko sa nepodarilo načítať.', 503); }
     if (!html) return strana('Táto aktivita nie je zverejnená.', 404);
     return new Response(html, {
       headers: {
@@ -33,6 +34,11 @@ export async function GET(request) {
   }
   let vsetko;
   try { vsetko = await uloziste.vsetkoVydane(trieda); } catch { return strana('Úložisko sa nepodarilo načítať.', 503); }
+  // repozitár má prednosť pred úložiskom
+  const zRepa = (await zoznamZRepa()).filter((z) => !trieda || z.trieda === trieda);
+  const obsadene = new Set(zRepa.map((z) => z.trieda + '-' + z.den));
+  vsetko = vsetko.filter((s) => !obsadene.has(s.trieda + '-' + s.den));
+  for (const z of zRepa) vsetko.push({ trieda: z.trieda, den: z.den, html: await nacitajZRepa(z.trieda, z.den) });
   const enc = new TextEncoder();
   const subory = vsetko
     .sort((a, b) => a.trieda.localeCompare(b.trieda) || a.den - b.den)

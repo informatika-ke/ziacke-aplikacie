@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hviezdne Pexeso</title>
+    <style>
+        :root {
+            --bg-color: #0b132b;
+            --panel-bg: #1c2541;
+            --accent-color: #48cae4;
+            --text-color: #edf2f4;
+            --highlight-color: #ffb703;
+            --success-color: #2a9d8f;
+            --card-back-bg: #3a506b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px;
+        }
+
+        h1 {
+            margin: 0 0 5px 0;
+            font-size: 1.6rem;
+            color: var(--highlight-color);
+            text-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
+        }
+
+        .container {
+            background-color: var(--panel-bg);
+            border-radius: 16px;
+            padding: 15px;
+            width: 92%;
+            max-width: 450px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .mascot-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mascot {
+            font-size: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .story-text {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background-color: var(--card-back-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            user-select: none;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            position: relative;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .card:active {
+            transform: scale(0.95);
+        }
+
+        .card.flipped, .card.matched {
+            background-color: #fff;
+            cursor: default;
+        }
+
+        .card-back-pattern {
+            font-size: 1.2rem;
+            letter-spacing: -2px;
+        }
+
+        .action-btn {
+            min-height: 44px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: var(--success-color);
+            color: #fff;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .message-box {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 24px;
+            font-size: 1.1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Hviezdne Pexeso</h1>
+    </header>
+
+    <div class="container">
+        <div class="mascot-area">
+            <span class="mascot">⭐</span>
+            <div class="story-text">Skombinuj všetky lahôdky tak, aby mali párny počet a Ježiško ti prinesie darčeky! (linecké, kapor, zemiakový šalát, kapustnica, oblátky)</div>
+        </div>
+
+        <div class="stats" id="stats">Pokusy: 0 | Párty: 0 / 8</div>
+
+        <div class="grid" id="game-grid"></div>
+
+        <div class="message-box" id="message-box"></div>
+
+        <button class="action-btn hidden" id="restart-btn" onclick="initGame()">Hrať znova</button>
+    </div>
+
+<script>
+    // Selected symbols pool provided in the prompt
+    const availableSymbols = ['🎄', '🎅', '🎁', '⛄', '❄️', '🦌', '🔔', '🕯️', '🌟', '🍪', '🥛', '🧦', '🍫', '🍾', '🥂'];
+    
+    let grid = document.getElementById('game-grid');
+    let statsEl = document.getElementById('stats');
+    let messageBox = document.getElementById('message-box');
+    let restartBtn = document.getElementById('restart-btn');
+
+    let cards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let attempts = 0;
+    let isLocked = false;
+    let topRighClickCount = 0;
+    let isRedTheme = false;
+
+    function initGame() {
+        grid.innerHTML = '';
+        flippedCards = [];
+        matchedPairs = 0;
+        attempts = 0;
+        isLocked = false;
+        messageBox.textContent = '';
+        restartBtn.classList.add('hidden');
+        topRighClickCount = 0;
+        updateStats();
+
+        // Pick 8 random unique symbols from the available list and duplicate them to form 8 pairs (16 cards)
+        let shuffledPool = [...availableSymbols].sort(() => Math.random() - 0.5);
+        let selectedSymbols = shuffledPool.slice(0, 8);
+        let gameSymbols = [...selectedSymbols, ...selectedSymbols];
+        
+        // Shuffle the 16 cards
+        let shuffledCards = gameSymbols.sort(() => Math.random() - 0.5);
+
+        shuffledCards.forEach((symbol, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.symbol = symbol;
+            card.dataset.index = index;
+            
+            // Back side pattern: Christmas tree + candle
+            const backSpan = document.createElement('span');
+            backSpan.className = 'card-back-pattern';
+            backSpan.textContent = '🎄🕯️';
+            card.appendChild(backSpan);
+
+            card.addEventListener('click', () => handleCardClick(card, index, symbol));
+            grid.appendChild(card);
+        });
+        cards = grid.querySelectorAll('.card');
+    }
+
+    function handleCardClick(card, index, symbol) {
+        // Secret feature check: Right-top card (index 3 in a 4x4 grid) clicked 10 times
+        if (index === 3) {
+            topRighClickCount++;
+            if (topRighClickCount >= 10) {
+                isRedTheme = !isRedTheme;
+                document.documentElement.style.setProperty('--bg-color', isRedTheme ? '#58111a' : '#0b132b');
+                document.documentElement.style.setProperty('--panel-bg', isRedTheme ? '#7b1e2c' : '#1c2541');
+                topRighClickCount = 0;
+            }
+        }
+
+        if (isLocked) return;
+        if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+        // Flip card
+        card.classList.add('flipped');
+        card.innerHTML = symbol;
+        flippedCards.push({ card, symbol });
+
+        if (flippedCards.length === 2) {
+            attempts++;
+            updateStats();
+            checkMatch();
+        }
+    }
+
+    function checkMatch() {
+        const [first, second] = flippedCards;
+
+        if (first.symbol === second.symbol) {
+            first.card.classList.add('matched');
+            second.card.classList.add('matched');
+            matchedPairs++;
+            flippedCards = [];
+            updateStats();
+
+            if (matchedPairs === 8) {
+                messageBox.textContent = "nice, tento rok máš darčeky zaručené";
+                messageBox.style.color = "var(--highlight-color)";
+                restartBtn.classList.remove('hidden');
+            }
+        } else {
+            isLocked = true;
+            setTimeout(() => {
+                first.card.classList.remove('flipped');
+                first.card.innerHTML = '<span class="card-back-pattern">🎄🕯️</span>';
+                second.card.classList.remove('flipped');
+                second.card.innerHTML = '<span class="card-back-pattern">🎄🕯️</span>';
+                flippedCards = [];
+                isLocked = false;
+            }, 1000);
+        }
+    }
+
+    function updateStats() {
+        statsEl.textContent = `Pokusy: ${attempts} | Párty: ${matchedPairs} / 8`;
+    }
+
+    // Initialize the game on load
+    initGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočná iskra</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px 14px;
+ display:flex;align-items:center;justify-content:center;
+ font-family:system-ui,sans-serif;color:#183b35;
+ background:linear-gradient(145deg,#d9eee7,#a9d1c4);
+}
+.card{
+ width:min(100%,620px);padding:clamp(20px,5vw,38px);
+ background:#fffaf0;border:3px solid white;border-radius:25px;
+ box-shadow:0 15px 45px #163c3430;text-align:center;
+}
+.decoration{font-size:34px;letter-spacing:8px}
+h1{font-size:clamp(30px,7vw,43px);color:#17634e;margin:12px 0 5px}
+h2{font-size:22px;margin:20px 0}
+p{line-height:1.65}
+.subtitle{color:#55716e;margin-top:0}
+button{
+ font:inherit;cursor:pointer;border:0;border-radius:13px;
+ min-height:50px;padding:12px 18px;transition:.15s;
+}
+button:focus-visible,textarea:focus-visible{outline:3px solid #e4b94e;outline-offset:3px}
+button:active{transform:scale(.98)}
+.primary{background:#17634e;color:white;font-weight:750;margin-top:18px;width:100%}
+.primary:hover{background:#104c3c}
+.option{
+ display:block;width:100%;margin:10px 0;text-align:left;
+ color:#183b35;background:#edf4ef;border:2px solid #d7e7dc;
+ font-weight:600;min-height:58px;
+}
+.option:hover:not(:disabled){background:#dcece1;border-color:#17634e}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{background:#d8f0df;border-color:#26824d;color:#15552f}
+.option.wrong{background:#f9e0dc;border-color:#c45148;color:#8b2929}
+.progress{height:9px;background:#e4e9df;border-radius:20px;overflow:hidden;margin:20px 0}
+.bar{height:100%;background:#17634e;width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:#55716e;font-size:14px;font-weight:650}
+.feedback{padding:14px;margin-top:15px;border-radius:13px;background:#f1f0df;line-height:1.5;text-align:left}
+.feedback.good{background:#dff0df;color:#15552f}
+.feedback.bad{background:#f9e5df;color:#812e27}
+.hidden{display:none!important}
+.score{font-size:58px;font-weight:850;color:#17634e;margin:10px}
+textarea{
+ display:block;width:100%;min-height:110px;resize:vertical;
+ padding:13px;margin:10px 0 18px;font:inherit;color:#183b35;
+ border:2px solid #d7e7dc;border-radius:12px;background:white;
+}
+.small{font-size:13px;color:#55716e}
+.snow{font-size:25px;margin-top:20px}
+@media(max-width:400px){
+ body{padding:12px 8px}
+ .card{padding:20px 15px}
+ .decoration{font-size:27px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="decoration" aria-hidden="true">🎄 ❄️ ⭐</div>
+
+ <section id="start">
+  <h1>Vianočná iskra</h1>
+  <p class="subtitle">Malá vianočná výzva plná zimnej nálady!</p>
+  <div style="font-size:76px;margin:20px">🎁</div>
+  <p>Čaká ťa 7 otázok o Vianociach a zime. Za každú správnu odpoveď získaš jeden bod. Na záver ťa čaká tvorivá úloha!</p>
+  <p>Priprav sa a rozžiar vianočnú iskru! ✨</p>
+  <button class="primary" onclick="startGame()">🎅 Začať hru</button>
+ </section>
+
+ <section id="quiz" class="hidden">
+  <div class="meta">
+   <span id="counter">Otázka 1 / 7</span>
+   <span id="points">⭐ 0 bodov</span>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="primary hidden" onclick="nextQuestion()">Ďalšia otázka →</button>
+ </section>
+
+ <section id="creative" class="hidden">
+  <h1>🎨 Tvorivá chvíľka</h1>
+  <p class="subtitle">Teraz ukáž svoju fantáziu!</p>
+  <h2>Napíš 3 veci ktoré máš na vianociach rada</h2>
+  <textarea id="creative1" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+  <button class="primary" onclick="showResult()">Dokončiť hru 🎄</button>
+ </section>
+
+ <section id="result" class="hidden">
+  <div style="font-size:65px" id="resultEmoji">🏆</div>
+  <h1>Výborne!</h1>
+  <p class="subtitle">Tvoja vianočná výzva je dokončená.</p>
+  <div class="score" id="finalScore">0 / 7</div>
+  <h2 id="rating"></h2>
+  <p id="message"></p>
+  <p>Ďakujeme za účasť na vianočnej hre! ❤️</p>
+  <button class="primary" onclick="restart()">🔄 Hrať znova</button>
+ </section>
+
+ <div class="snow" aria-hidden="true">❄️ ❄️ ❄️</div>
+</main>
+
+<script>
+const questions=[
+ {
+  q:"Kedy sa na Slovensku tradične oslavuje Štedrý deň?",
+  a:["24. decembra","25. decembra","31. decembra"],
+  correct:0,
+  info:"Štedrý deň pripadá na 24. december."
+ },
+ {
+  q:"Ktorá rastlina sa spája s Vianocami a červenými listami?",
+  a:["Slnečnica","Vianočná hviezda","Levanduľa"],
+  correct:1,
+  info:"Vianočná hviezda je obľúbenou vianočnou rastlinou."
+ },
+ {
+  q:"Ako sa nazýva obdobie štyroch nedieľ pred Vianocami?",
+  a:["Pôst","Fašiangy","Advent"],
+  correct:2,
+  info:"Advent je obdobím príprav a očakávania Vianoc."
+ },
+ {
+  q:"Pri akej teplote Celzia zamŕza čistá voda za bežného tlaku?",
+  a:["0 °C","-10 °C","5 °C"],
+  correct:0,
+  info:"Čistá voda zamŕza pri teplote 0 °C."
+ },
+ {
+  q:"Ktorý plyn rastliny prijímajú pri fotosyntéze?",
+  a:["Kyslík","Oxid uhličitý","Vodík"],
+  correct:1,
+  info:"Rastliny pri fotosyntéze prijímajú oxid uhličitý."
+ },
+ {
+  q:"Ako sa volá najkratší deň a najdlhšia noc na severnej pologuli?",
+  a:["Letný slnovrat","Jesenná rovnodennosť","Zimný slnovrat"],
+  correct:2,
+  info:"Zimný slnovrat nastáva približne 21. decembra."
+ },
+ {
+  q:"Ktoré zviera je známe tým, že počas zimy hibernuje?",
+  a:["Jež","Líška","Veverička"],
+  correct:0,
+  info:"Jež patrí medzi zvieratá, ktoré počas zimy upadajú do zimného spánku."
+ }
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+function show(id){
+ ["start","quiz","creative","result"].forEach(section=>{
+  document.getElementById(section).classList.toggle("hidden",section!==id);
+ });
+}
+
+function startGame(){
+ current=0;
+ score=0;
+ answered=false;
+ document.getElementById("creative1").value="";
+ show("quiz");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ answered=false;
+ const item=questions[current];
+ document.getElementById("counter").textContent=`Otázka ${current+1} / ${questions.length}`;
+ document.getElementById("points").textContent=`⭐ ${score} bodov`;
+ document.getElementById("bar").style.width=`${current/questions.length*100}%`;
+ document.getElementById("question").textContent=item.q;
+
+ const answers=document.getElementById("answers");
+ answers.replaceChildren();
+
+ item.a.forEach((answer,index)=>{
+  const button=document.createElement("button");
+  button.className="option";
+  button.textContent=`${String.fromCharCode(65+index)}. ${answer}`;
+  button.onclick=()=>chooseAnswer(index);
+  answers.appendChild(button);
+ });
+
+ document.getElementById("feedback").className="feedback hidden";
+ document.getElementById("next").classList.add("hidden");
+}
+
+function chooseAnswer(index){
+ if(answered || !Number.isInteger(index) || index<0 || index>2)return;
+ answered=true;
+
+ const item=questions[current];
+ const buttons=document.querySelectorAll(".option");
+ const correct=index===item.correct;
+
+ if(correct)score++;
+
+ buttons.forEach((button,i)=>{
+  button.disabled=true;
+  if(i===item.correct)button.classList.add("correct");
+  if(i===index && !correct)button.classList.add("wrong");
+ });
+
+ const feedback=document.getElementById("feedback");
+ feedback.className="feedback "+(correct?"good":"bad");
+ feedback.textContent=correct
+  ?"🎉 Správne! "+item.info
+  :"❄️ Tentoraz to nevyšlo. Správna odpoveď je: "+item.a[item.correct]+". "+item.info;
+
+ document.getElementById("points").textContent=`⭐ ${score} bodov`;
+
+ const next=document.getElementById("next");
+ next.textContent=current===questions.length-1
+  ?"Pokračovať na tvorivú časť →"
+  :"Ďalšia otázka →";
+ next.classList.remove("hidden");
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ current++;
+ if(current<questions.length){
+  renderQuestion();
+ }else{
+  document.getElementById("bar").style.width="100%";
+  show("creative");
+ }
+}
+
+function showResult(){
+ let rating,message,emoji;
+
+ if(score===7){
+  rating="Vianočný expert! 🌟";
+  message="Fantastický výkon! Vianoce a zimu poznáš na jednotku.";
+  emoji="🏆";
+ }else if(score>=5){
+  rating="Vianočná hviezda! ✨";
+  message="Výborne! Máš skvelé vedomosti o Vianociach a zime.";
+  emoji="🎄";
+ }else if(score>=3){
+  rating="Šikovný vianočný objaviteľ! 🎁";
+  message="Dobrá práca! Ešte pár zaujímavostí a budeš expert.";
+  emoji="⭐";
+ }else{
+  rating="Začínajúca vianočná vločka! ❄️";
+  message="Nevadí! Vianočná nálada je dôležitejšia než body. Skús to znova!";
+  emoji="☃️";
+ }
+
+ const answer=document.getElementById("creative1").value.trim();
+ if(answer){
+  message+=" A svoju tvorivosť si ukázal/a vo vianočnej úlohe!";
+ }else{
+  message+=" Nabudúce môžeš skúsiť vyplniť aj tvorivú úlohu.";
+ }
+
+ document.getElementById("resultEmoji").textContent=emoji;
+ document.getElementById("finalScore").textContent=`${score} / 7`;
+ document.getElementById("rating").textContent=rating;
+ document.getElementById("message").textContent=message;
+ show("result");
+}
+
+function restart(){
+ document.getElementById("creative1").value="";
+ startGame();
+}
+</script>
+</body>
+</html>

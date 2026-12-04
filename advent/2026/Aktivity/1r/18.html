@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kominový Záchranár</title>
+    <style>
+        :root {
+            --bg-color: #2b1108;
+            --brick-red: #8b3a2b;
+            --brick-dark: #5c2419;
+            --mortar: #3d170f;
+            --accent-orange: #ff7722;
+            --text-light: #fff5ee;
+            --panel-bg: rgba(43, 17, 8, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(335deg, var(--mortar) 0px, transparent 0px),
+                linear-gradient(155deg, var(--mortar) 0px, transparent 0px),
+                linear-gradient(90deg, var(--brick-dark), var(--brick-red));
+            background-size: 60px 60px;
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .fireplace-glow {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 80%, rgba(255, 119, 34, 0.25) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            background: var(--panel-bg);
+            border: 4px solid var(--accent-orange);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(255,119,34,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #ffaa55;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .story-text {
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            color: #ffd6be;
+            padding: 0 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 119, 34, 0.4);
+        }
+
+        .game-board {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: linear-gradient(180deg, #1a0a05 0%, #3a150b 100%);
+            border: 3px solid var(--brick-red);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.8);
+            cursor: crosshair;
+        }
+
+        .item {
+            position: absolute;
+            font-size: 2.5rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
+            touch-action: manipulation;
+        }
+
+        .item:active {
+            transform: scale(0.85);
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            background-color: var(--accent-orange);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            min-height: 44px;
+            min-width: 44px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: #ff8c42;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .result-msg {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            line-height: 1.5;
+            padding: 0 10px;
+            color: #ffeedd;
+        }
+
+        /* 3D Ember effects */
+        .ember {
+            position: absolute;
+            background: #ffaa33;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 3s infinite linear;
+            opacity: 0.7;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(320px) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-20px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="fireplace-glow"></div>
+
+    <div class="container">
+        <!-- Úvodná obrazovka -->
+        <div id="start-screen" class="screen">
+            <h1>🎅 Kominový Záchranár 🎁</h1>
+            <p class="story-text">
+                Mikuláš sa potkol na streche a darčeky mu spadli priamo do komína! Musíme ich rýchlo pochytať, kým zhoria v ohni. Pozor však na zlé predmety (uhlie a zemiaky)!
+            </p>
+            <p class="story-text" style="font-size: 0.85rem; color: #ffaa55;">
+                Cieľ: Získaj 20 bodov za 25 sekúnd.
+            </p>
+            <button class="btn" id="start-btn">Začať hru</button>
+        </div>
+
+        <!-- Herná obrazovka -->
+        <div id="game-screen" class="screen hidden">
+            <div class="stats-bar">
+                <span id="score-display">Skóre: 0</span>
+                <span id="timer-display">Čas: 25s</span>
+            </div>
+            <div id="game-board" class="game-board">
+                <!-- Dynamické čiastočky ohňa / uhlíkov -->
+                <div class="ember" style="left: 20%; width: 6px; height: 6px; animation-delay: 0s;"></div>
+                <div class="ember" style="left: 60%; width: 4px; height: 4px; animation-delay: 1.2s;"></div>
+                <div class="ember" style="left: 80%; width: 5px; height: 5px; animation-delay: 0.5s;"></div>
+            </div>
+        </div>
+
+        <!-- Koncová obrazovka -->
+        <div id="end-screen" class="screen hidden">
+            <h1 id="end-title">Koniec hry</h1>
+            <div class="result-msg" id="result-message"></div>
+            <button class="btn" id="restart-btn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const gameBoard = document.getElementById('game-board');
+        const scoreDisplay = document.getElementById('score-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const endTitle = document.getElementById('end-title');
+        const resultMessage = document.getElementById('result-message');
+
+        const goodItems = ['🎁', '🍭', '🎄', '🍪'];
+        const badItems = ['⬛', '🥔']; // Uhlie a zemiaky
+
+        let score = 0;
+        let timeLeft = 25;
+        let gameInterval = null;
+        let itemTimeout = null;
+        let missedCount = 0; // Sleduje koľko predmetov zmizlo bez kliknutia (na tajné prekvapenie)
+        let activeItemElement = null;
+
+        const targetScore = 20;
+        const itemLifetime = 1100; // Ako dlho predmet zotrvá na mieste (ms)
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', resetToStart);
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            score = 0;
+            timeLeft = 25;
+            missedCount = 0;
+            updateUI();
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                updateUI();
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+
+            spawnItem();
+        }
+
+        function updateUI() {
+            scoreDisplay.textContent = `Skóre: ${score}`;
+            timerDisplay.textContent = `Čas: ${timeLeft}s`;
+        }
+
+        function spawnItem() {
+            if (timeLeft <= 0) return;
+
+            // Vymaž starý predmet ak existuje (zrátaj ako nezachytený)
+            if (activeItemElement) {
+                activeItemElement.remove();
+                missedCount++;
+            }
+
+            const boardWidth = gameBoard.clientWidth - 50;
+            const boardHeight = gameBoard.clientHeight - 50;
+            const randomX = Math.max(0, Math.floor(Math.random() * boardWidth));
+            const randomY = Math.max(0, Math.floor(Math.random() * boardHeight));
+
+            const isBad = Math.random() < 0.25; // 25% šanca na zlý predmet
+            const itemArray = isBad ? badItems : goodItems;
+            const emoji = itemArray[Math.floor(Math.random() * itemArray.length)];
+
+            const itemEl = document.createElement('div');
+            itemEl.className = 'item';
+            itemEl.textContent = emoji;
+            itemEl.style.left = randomX + 'px';
+            itemEl.style.top = randomY + 'px';
+
+            itemEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                clearTimeout(itemTimeout);
+                itemEl.remove();
+                activeItemElement = null;
+
+                if (isBad) {
+                    score = Math.max(0, score - 2);
+                } else {
+                    score++;
+                }
+
+                updateUI();
+
+                if (score >= targetScore) {
+                    endGame(true);
+                } else {
+                    spawnItem();
+                }
+            });
+
+            gameBoard.appendChild(itemEl);
+            activeItemElement = itemEl;
+
+            itemTimeout = setTimeout(() => {
+                if (activeItemElement === itemEl) {
+                    itemEl.remove();
+                    activeItemElement = null;
+                    missedCount++;
+                    spawnItem();
+                }
+            }, itemLifetime);
+        }
+
+        function endGame(isWin) {
+            clearInterval(gameInterval);
+            clearTimeout(itemTimeout);
+            if (activeItemElement) {
+                activeItemElement.remove();
+                activeItemElement = null;
+            }
+
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+
+            if (isWin) {
+                endTitle.textContent = "Výhra! 🎉";
+                resultMessage.textContent = "Pochytal si všetky darčeky, super práca.";
+            } else {
+                // Kontrola tajného prekvapenia (ak nechal všetko/veľa spadnúť)
+                if (missedCount >= 12 && score < targetScore) {
+                    endTitle.textContent = "Tajné prekvapenie! 📜";
+                    resultMessage.textContent = "Keďže nechal všetko spadnúť, Mikuláš povedal, že na ďalších 10 rokov sme na liste neposlušných!";
+                } else if (score >= targetScore) {
+                    endTitle.textContent = "Výhra! 🎉";
+                    resultMessage.textContent = "Pochytal si všetky darčeky, super práca.";
+                } else {
+                    endTitle.textContent = "Koniec hry ⏰";
+                    resultMessage.textContent = "Čas vypršal! On videl, ako sme boli zlí celý rok...";
+                }
+            }
+        }
+
+        function resetToStart() {
+            endScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

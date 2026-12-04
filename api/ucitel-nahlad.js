@@ -1,5 +1,6 @@
 // Náhľad čakajúcej alebo zverejnenej aktivity v izolovanom okne (len s učiteľskou cookie, bez kontroly dátumu).
 import { uloziste } from '../lib/uloziste.js';
+import { nacitajZRepa } from '../lib/repo-aktivity.js';
 import { jeUcitel, platnyDen, strana, HLAVICKY_AKTIVITY } from '../lib/pristup.js';
 
 export async function GET(request) {
@@ -13,7 +14,7 @@ export async function GET(request) {
   try {
     html = cakajuca
       ? (await uloziste.nacitajCakajuce(id.trieda, kod))?.html ?? null
-      : await uloziste.nacitajVydane(id.trieda, id.den);
+      : (await nacitajZRepa(id.trieda, id.den)) ?? (await uloziste.nacitajVydane(id.trieda, id.den));
   } catch {
     return strana('Úložisko sa nepodarilo načítať.', 503);
   }

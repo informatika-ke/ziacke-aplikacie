@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brunovo pexeso</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;font-family:system-ui,sans-serif;color:#eef4ff;background:linear-gradient(180deg,#0a1836,#173a73 60%,#2c5a96);overflow-x:hidden}
+.app{position:relative;z-index:1;width:min(100%,520px);padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;text-align:center;font-size:clamp(1.6rem,7vw,2.2rem);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.story{margin:0;text-align:center;font-size:.95rem;line-height:1.45;color:#dbe7f8}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid #a9bcd8;border-radius:12px}
+.btn{min-height:48px;padding:0 22px;border:0;border-radius:24px;background:linear-gradient(#f6f9ff,#c5d4ea);color:#0d2250;font:700 1rem system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #7d93b7;touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7d93b7}
+.btn:focus-visible,.card:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,12px)}
+.card{position:relative;aspect-ratio:1;perspective:700px;cursor:pointer;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
+.card.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{color:#f2c14e;border:2px solid #f2c14e;background:radial-gradient(circle at 18% 20%,#f2c14e 0 2px,transparent 3px),radial-gradient(circle at 82% 80%,#f2c14e 0 2px,transparent 3px),radial-gradient(circle at 80% 20%,#f2c14e 0 1.5px,transparent 2.5px),radial-gradient(circle at 20% 82%,#f2c14e 0 1.5px,transparent 2.5px),linear-gradient(145deg,#12307a,#1f4ca3)}
+.back svg{width:58%;height:58%}
+.front{transform:rotateY(180deg);background:linear-gradient(#fff,#dce8f8);border:2px solid #c4d3ea;font-size:clamp(2rem,11vw,3.4rem);line-height:1}
+.card.done .front{background:linear-gradient(#f4fcff,#bfe4ff);border-color:#f2c14e;box-shadow:0 0 14px rgba(255,255,255,.75)}
+.scene{display:flex;align-items:flex-end;gap:10px;margin-top:2px}
+.bubble{flex:1;position:relative;min-height:52px;margin-bottom:36px;padding:10px 14px;background:#f4f8ff;color:#0d2250;border-radius:16px;font-size:.95rem;line-height:1.35}
+.bubble::after{content:"";position:absolute;right:-8px;bottom:14px;border:8px solid transparent;border-right:0;border-left-color:#f4f8ff}
+.bruno{width:clamp(78px,24vw,100px);flex:none}
+.snow{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.snow svg{position:absolute;top:-30px;left:var(--x);width:var(--s);height:var(--s);color:#fff;opacity:.75;animation:fall var(--d) linear var(--l) infinite}
+@keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(180deg)}}
+.ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,16,40,.8)}
+.ov[hidden]{display:none}
+.dlg{width:min(100%,380px);padding:22px 18px;text-align:center;color:#0d2250;background:linear-gradient(#f7faff,#d3e1f4);border:3px solid #f2c14e;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dlg h2{margin:0 0 10px;font-size:1.4rem}
+.big{font-size:2.8rem;font-weight:800;line-height:1.1}
+.stars{font-size:1.8rem;margin:4px 0}
+.end{margin:14px 0 16px;font-size:1.15rem;font-weight:700;line-height:1.35}
+@media(min-width:900px){.scene{position:fixed;right:20px;bottom:0;width:360px}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.in{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="-12 -12 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path id="ar" d="M0 0V-11M-3-8 0-5 3-8"/><use href="#ar" transform="rotate(60)"/><use href="#ar" transform="rotate(120)"/><use href="#ar" transform="rotate(180)"/><use href="#ar" transform="rotate(240)"/><use href="#ar" transform="rotate(300)"/></g></symbol></svg>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main class="app">
+  <h1>Brunovo pexeso</h1>
+  <p class="story">Mikuláš má 16 darčekov, z každého druhu po dva. Aby sa nepoplietol, musí ich rozdeliť do 8 skupín po 2 darčeky. Pomôž mu spojiť dvojice! Otoč dve kartičky – ak sú rovnaké, zostanú odkryté.</p>
+  <div class="bar">
+    <div class="stat">Pokusy:&nbsp;<span id="att">0</span></div>
+    <div class="stat">Dvojice:&nbsp;<span id="prs">0</span>/8</div>
+    <button class="btn" id="again" type="button">Hrať znova</button>
+  </div>
+  <div class="board" id="board" aria-label="Hracia plocha"></div>
+  <div class="scene">
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <svg class="bruno" viewBox="0 0 100 130" role="img" aria-label="Snehuliak Bruno s červeným šálom">
+      <ellipse cx="50" cy="125" rx="40" ry="5" fill="#dce8f8"/>
+      <path d="M30 62 12 48M70 62 88 48" stroke="#7a4b24" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="50" cy="98" r="27" fill="#fff" stroke="#b7c9e4" stroke-width="2"/>
+      <circle cx="50" cy="63" r="21" fill="#fff" stroke="#b7c9e4" stroke-width="2"/>
+      <circle cx="50" cy="30" r="17" fill="#fff" stroke="#b7c9e4" stroke-width="2"/>
+      <circle cx="44" cy="26" r="2.2" fill="#10224a"/><circle cx="56" cy="26" r="2.2" fill="#10224a"/>
+      <path d="M50 30l15 3-15 3z" fill="#f08a24"/>
+      <path d="M43 37q7 6 14 0" fill="none" stroke="#10224a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M32 44q18 10 36 0l2 9q-20 10-40 0z" fill="#d62839"/>
+      <rect x="58" y="50" width="10" height="26" rx="4" fill="#c01f30"/>
+      <circle cx="50" cy="63" r="2" fill="#10224a"/><circle cx="50" cy="74" r="2" fill="#10224a"/><circle cx="50" cy="96" r="2" fill="#10224a"/><circle cx="50" cy="108" r="2" fill="#10224a"/>
+    </svg>
+  </div>
+</main>
+<div class="ov" id="ov" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="t">
+    <h2 id="t">Všetky dvojice sú spojené!</h2>
+    <div>Počet pokusov</div>
+    <div class="big" id="fin">0</div>
+    <div class="stars" id="stars"></div>
+    <div id="verdict"></div>
+    <p class="end">Si najlepší pomocník Mikuláša! Ďakujem!</p>
+    <button class="btn" id="again2" type="button">Hrať znova</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var SYMS=["🎅","🧑‍🦼","🫎","🦉","🫈","⛄️","🕍","🗜️"];
+var TXT={
+  start:["Ahoj, ja som Bruno! Pomôž Mikulášovi spojiť darčeky. Ja by som pomohol, ale mám len vetvičky."],
+  ok:["Dvojica! Až sa mi mrkva odlepila od nosa.","Presne tak! Tá dvojica sedí ako šál na krku.","Hurá! Skoro som sa od radosti rozpustil.","Ďalšia dvojica! Mikuláš už balí."],
+  no:["Nevadí! Aj ja som si raz dal mrkvu na ucho.","Skoro! Zapamätaj si, kde čo leží. Ja si pamätám len studené veci.","Tieto dva sa nepoznajú. Skús ďalšie!","Pokojne, snehuliaci sa nehnevajú, len sa trochu roztopia."],
+  win:["Hurá! Od radosti by som sa rozpustil, ale je tu pekne chladno."]
+};
+var $=function(id){return document.getElementById(id);};
+var board=$("board"),bubble=$("bubble"),ov=$("ov");
+var cards=[],done=[],first=-1,locked=false,tries=0,pairs=0,timer=0,n=0;
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function say(k){var l=TXT[k];bubble.textContent=l[n++%l.length];}
+function stats(){$("att").textContent=tries;$("prs").textContent=pairs;}
+function label(i,s){board.children[i].setAttribute("aria-label","Kartička "+(i+1)+", "+s);}
+function flip(i,open){board.children[i].classList.toggle("open",open);label(i,open?"odkrytá":"zakrytá");}
+
+function newGame(){
+  clearTimeout(timer);
+  locked=false;first=-1;tries=0;pairs=0;n=0;done=[];
+  cards=shuffle(SYMS.concat(SYMS));
+  board.innerHTML=cards.map(function(s,i){
+    return '<div class="card" role="button" tabindex="0" data-i="'+i+'" aria-label="Kartička '+(i+1)+', zakrytá"><div class="in"><div class="face back"><svg viewBox="-12 -12 24 24"><use href="#fl"/></svg></div><div class="face front">'+s+'</div></div></div>';
+  }).join("");
+  ov.hidden=true;stats();say("start");
+}
+
+function win(){
+  var s=tries<=10?3:tries<=14?2:1;
+  $("fin").textContent=tries;
+  $("stars").textContent="⭐".repeat(s);
+  $("verdict").textContent=s===3?"Výborná pamäť!":s===2?"Pekný výkon!":"Dobrá práca! Skús to nabudúce na menej pokusov.";
+  bubble.textContent=TXT.win[0];
+  ov.hidden=false;$("again2").focus();
+}
+
+function pick(i){
+  if(locked||done[i]||i===first)return;   // ignoruj neplatné kliknutia
+  flip(i,true);
+  if(first<0){first=i;return;}
+  var a=first;first=-1;tries++;
+  if(cards[a]===cards[i]){
+    done[a]=done[i]=true;pairs++;
+    [a,i].forEach(function(x){board.children[x].classList.add("done");label(x,"nájdená dvojica");});
+    stats();
+    if(pairs===8){locked=true;timer=setTimeout(win,800);}else{say("ok");}
+  }else{
+    locked=true;stats();say("no");
+    timer=setTimeout(function(){flip(a,false);flip(i,false);locked=false;},900);
+  }
+}
+
+board.addEventListener("click",function(e){var c=e.target.closest(".card");if(c)pick(+c.dataset.i);});
+board.addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){var c=e.target.closest(".card");if(c){e.preventDefault();pick(+c.dataset.i);}}
+});
+$("again").addEventListener("click",newGame);
+$("again2").addEventListener("click",newGame);
+
+var sn="";
+for(var k=0;k<18;k++){
+  sn+='<svg viewBox="-12 -12 24 24" style="--x:'+Math.round(Math.random()*100)+'%;--s:'+(10+Math.round(Math.random()*14))+'px;--d:'+(9+Math.round(Math.random()*9))+'s;--l:-'+Math.round(Math.random()*12)+'s"><use href="#fl"/></svg>';
+}
+$("snow").innerHTML=sn;
+newGame();
+})();
+</script>
+</body>
+</html>

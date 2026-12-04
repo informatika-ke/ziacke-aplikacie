@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niko a stratené Vianoce</title>
+<style>
+:root {
+  --navy: #10243d;
+  --blue: #193d60;
+  --light: #eaf5ff;
+  --silver: #c9d9e8;
+  --gold: #ffd978;
+  --green: #9bd9c0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--light);
+  background:
+    radial-gradient(circle at 15% 15%, #527ba0 0, transparent 25%),
+    radial-gradient(circle at 85% 80%, #365c7b 0, transparent 30%),
+    linear-gradient(145deg, #09182b, #193957 55%, #101e36);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  overflow-x: hidden;
+}
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .65;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, white 99%, transparent),
+    radial-gradient(2px 2px at 100px 120px, white 99%, transparent),
+    radial-gradient(3px 3px at 180px 70px, white 99%, transparent),
+    radial-gradient(2px 2px at 240px 190px, white 99%, transparent);
+  background-size: 280px 240px;
+  animation: snowfall 12s linear infinite;
+}
+@keyframes snowfall {
+  from { background-position: 0 0; }
+  to { background-position: 0 240px; }
+}
+.game {
+  width: 100%;
+  max-width: 720px;
+  position: relative;
+  z-index: 1;
+  background: rgba(10, 29, 50, .94);
+  border: 1px solid #8baac5;
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 20px 65px #0008;
+  text-align: center;
+}
+h1 {
+  color: var(--gold);
+  font-size: clamp(27px, 6vw, 39px);
+  margin: 5px 0 8px;
+}
+h2 { color: #d8eaff; }
+p { line-height: 1.6; }
+.scene {
+  background: linear-gradient(#b9d7ec, #e8f4ff);
+  border-radius: 20px;
+  padding: 15px 10px 0;
+  margin: 18px 0;
+  color: #173451;
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+}
+.tree {
+  font-size: 83px;
+  line-height: 1.2;
+  filter: drop-shadow(0 4px 4px #718da0);
+}
+.elf { font-size: 65px; }
+.village {
+  font-size: 30px;
+  letter-spacing: 5px;
+  padding: 5px;
+}
+.intro {
+  color: #e3f0fc;
+  font-size: 17px;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid #b5d1e8;
+  border-radius: 14px;
+  padding: 13px 17px;
+  min-height: 50px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: .18s;
+}
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+.primary {
+  background: linear-gradient(135deg, #d9edff, #8dbce0);
+  color: #102b47;
+  border: none;
+  min-width: 190px;
+  margin-top: 12px;
+}
+.answers {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+.answer {
+  text-align: left;
+  color: #e9f5ff;
+  background: #203e5c;
+  border: 2px solid #6386a6;
+  width: 100%;
+  min-height: 58px;
+}
+.answer:disabled {
+  cursor: default;
+  opacity: .9;
+}
+.answer.correct {
+  background: #1d624e;
+  border-color: #83e0b8;
+}
+.answer.wrong {
+  background: #703e4a;
+  border-color: #f2a1a1;
+}
+.progress {
+  height: 10px;
+  background: #304b64;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px 0 20px;
+}
+.bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #8cc8ef, #ffe09a);
+  transition: width .3s;
+}
+.topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #c9dfef;
+  font-size: 14px;
+}
+.feedback {
+  border-radius: 14px;
+  padding: 14px;
+  margin: 16px 0;
+  background: #253f59;
+  border: 1px solid #789ab7;
+  line-height: 1.5;
+}
+.feedback.good { border-color: #83e0b8; }
+.feedback.bad { border-color: #f2a1a1; }
+.hidden { display: none !important; }
+.score {
+  font-size: 58px;
+  font-weight: 800;
+  color: var(--gold);
+  margin: 10px;
+}
+.footer {
+  color: #a9c5dc;
+  font-size: 12px;
+  margin-top: 22px;
+}
+@media(max-width: 480px) {
+  .game { padding: 19px 15px; }
+  .scene { min-height: 160px; }
+  .tree { font-size: 68px; }
+  .elf { font-size: 54px; }
+}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+
+<main class="game">
+  <section id="start">
+    <div style="font-size:34px">❄️ 🎄 ❄️</div>
+    <h1>Niko a stratené Vianoce</h1>
+    <div class="scene">
+      <div class="tree">🎄✨</div>
+      <div class="elf">🧝‍♂️🎁</div>
+      <div class="village">🏠 🏡 🏠</div>
+    </div>
+    <p class="intro">
+      Ahoj! Ja som elf Niko! Počas vianočných príprav
+      som stratil všetky darčeky. Pomôžeš mi ich nájsť?
+    </p>
+    <p>
+      Čaká ťa 7 vianočných otázok. Za každú správnu
+      odpoveď získaš jeden bod. Dokáž, že si pravý
+      vianočný odborník!
+    </p>
+    <button class="primary" id="startBtn">🎁 Začať dobrodružstvo</button>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="topline">
+      <span id="questionNumber">Otázka 1 / 7</span>
+      <span id="scoreLive">⭐ Body: 0</span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="scene" style="min-height:110px">
+      <div style="font-size:48px">🧝‍♂️ 🎄 ❄️</div>
+      <div style="font-size:13px;color:#294b68">Niko potrebuje tvoju pomoc!</div>
+    </div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+    <button class="primary hidden" id="nextBtn">Ďalšia otázka ➜</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div style="font-size:65px">🎄🎁✨</div>
+    <h1>Vianočná záchrana!</h1>
+    <p>Niko je nadšený! Všetky darčeky sú späť!</p>
+    <div class="score" id="finalScore">0 / 7</div>
+    <h2 id="evaluation"></h2>
+    <p id="message"></p>
+    <div class="scene">
+      <div class="tree">🎄✨🌟</div>
+      <div class="elf">🧝‍♂️🎁🎁</div>
+      <div class="village">🏠 🏡 🏠</div>
+    </div>
+    <h2 style="color:#ffdf91">Zachránil si vianoce!</h2>
+    <button class="primary" id="restartBtn">🔄 Hrať znova</button>
+  </section>
+
+  <div class="footer">❄️ Vianočná výprava s elfom Nikom ❄️</div>
+</main>
+
+<script>
+"use strict";
+
+const questions = [
+  {
+    q: "Ako sa volá Santov hlavný sob?",
+    a: ["Rudolf", "Blesk", "Paroháč"],
+    correct: 0
+  },
+  {
+    q: "Ktoré zviera sa spája so zimným spánkom?",
+    a: ["Líška", "Medveď", "Veverička"],
+    correct: 1
+  },
+  {
+    q: "Čo si ľudia tradične zdobia na Vianoce?",
+    a: ["Jabloň", "Vianočný stromček", "Palmu"],
+    correct: 1
+  },
+  {
+    q: "Čo padá z oblohy počas sneženia?",
+    a: ["Snehové vločky", "Kvety", "Lístie"],
+    correct: 0
+  },
+  {
+    q: "Ktorý mesiac je typicky spojený s Vianocami?",
+    a: ["Júl", "Apríl", "December"],
+    correct: 2
+  },
+  {
+    q: "Ako sa nazýva večer 24. decembra?",
+    a: ["Silvester", "Štedrý večer", "Mikulášsky večer"],
+    correct: 1
+  },
+  {
+    q: "Čím sa najčastejšie zdobia vianočné darčeky?",
+    a: ["Mašľou", "Listami", "Kamienkami"],
+    correct: 0
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+function show(section) {
+  ["start", "quiz", "result"].forEach(id =>
+    $(id).classList.toggle("hidden", id !== section)
+  );
+}
+
+function shuffleAnswers(question) {
+  return question.a.map((value, index) => ({
+    value,
+    correct: index === question.correct
+  })).sort(() => Math.random() - 0.5);
+}
+
+function startGame() {
+  current = 0;
+  score = 0;
+  answered = false;
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const item = questions[current];
+
+  $("questionNumber").textContent =
+    `Otázka ${current + 1} / ${questions.length}`;
+  $("scoreLive").textContent = `⭐ Body: ${score}`;
+  $("bar").style.width =
+    `${(current / questions.length) * 100}%`;
+  $("question").textContent = item.q;
+  $("feedback").className = "feedback hidden";
+  $("feedback").textContent = "";
+  $("nextBtn").classList.add("hidden");
+
+  const answers = $("answers");
+  answers.replaceChildren();
+
+  shuffleAnswers(item).forEach(option => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = option.value;
+    btn.type = "button";
+    btn.addEventListener("click", () => chooseAnswer(option, btn));
+    answers.appendChild(btn);
+  });
+}
+
+function chooseAnswer(option, selectedButton) {
+  if (answered) return;
+  answered = true;
+
+  const item = questions[current];
+  const correctAnswer = item.a[item.correct];
+  const buttons = $("answers").querySelectorAll("button");
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correctAnswer) {
+      btn.classList.add("correct");
+    }
+  });
+
+  const feedback = $("feedback");
+
+  if (option.correct) {
+    score++;
+    selectedButton.classList.add("correct");
+    feedback.className = "feedback good";
+    feedback.textContent =
+      "🎉 Výborne! Odpovedal si správne. Niko je o krok bližšie k záchrane Vianoc!";
+  } else {
+    selectedButton.classList.add("wrong");
+    feedback.className = "feedback bad";
+    feedback.textContent =
+      `❄️ Tentoraz to nevyšlo. Správna odpoveď je: ${correctAnswer}. Niko ti drží palce ďalej!`;
+  }
+
+  $("scoreLive").textContent = `⭐ Body: ${score}`;
+  $("nextBtn").textContent =
+    current === questions.length - 1 ? "Zobraziť výsledok 🏆" : "Ďalšia otázka ➜";
+  $("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  show("result");
+  $("bar").style.width = "100%";
+  $("finalScore").textContent = `${score} / ${questions.length}`;
+
+  let evaluation, message;
+
+  if (score === 7) {
+    evaluation = "🏆 Vianočný génius!";
+    message = "Fantasticky! Poznáš Vianoce na jednotku. Niko ti udeľuje titul hlavného vianočného záchrancu!";
+  } else if (score >= 5) {
+    evaluation = "⭐ Skvelý vianočný pomocník!";
+    message = "Výborne! Máš výborné vedomosti a pomohol si Nikovi zachrániť väčšinu darčekov.";
+  } else if (score >= 3) {
+    evaluation = "🎁 Šikovný elfov pomocník!";
+    message = "Dobrá práca! Ešte trochu potrénuj a nabudúce zvládneš všetky otázky.";
+  } else {
+    evaluation = "❄️ Začínajúci vianočný objaviteľ!";
+    message = "Nevadí! Vianočná nálada je najdôležitejšia. Skús to ešte raz a získaj viac bodov!";
+  }
+
+  $("evaluation").textContent = evaluation;
+  $("message").textContent = message;
+}
+
+$("startBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("restartBtn").addEventListener("click", startGame);
+</script>
+</body>
+</html>

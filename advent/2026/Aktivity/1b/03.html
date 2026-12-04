@@ -1,0 +1,936 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Škriatok – neplecha</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 18px;
+    min-height: 100vh;
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(145deg, #102e24, #32634c);
+    color: #173d2b;
+}
+
+.game {
+    max-width: 850px;
+    margin: auto;
+    background: #f5faf6;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 12px 40px #0004;
+}
+
+header {
+    text-align: center;
+}
+
+.advent {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #527362;
+}
+
+h1 {
+    margin: 10px 0;
+    font-size: clamp(26px, 5vw, 42px);
+    color: #174b33;
+}
+
+.story {
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 12px auto;
+}
+
+.rules {
+    background: #e2eee5;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 18px 0 10px;
+}
+
+.stat {
+    background: #174b33;
+    color: white;
+    padding: 12px 5px;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.stat span {
+    display: block;
+    font-size: 12px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 5px;
+    font-size: clamp(20px, 4vw, 28px);
+}
+
+.progress {
+    height: 10px;
+    background: #d3e2d7;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: #39965d;
+    transition: width 0.15s;
+}
+
+#board {
+    position: relative;
+    width: 100%;
+    height: clamp(320px, 55vh, 470px);
+    overflow: hidden;
+    border: 3px solid #47795a;
+    border-radius: 18px;
+    background: #dcece6;
+    isolation: isolate;
+    touch-action: manipulation;
+}
+
+.village {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+button {
+    font: inherit;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#target {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 3px solid white;
+    border-radius: 20px;
+    background: #fff4d9;
+    font-size: 39px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px #163c3566;
+    z-index: 3;
+    display: flex;
+    user-select: none;
+}
+
+#target.broom {
+    background: #e9eee5;
+    border-color: #9caa98;
+}
+
+#target[hidden] {
+    display: none;
+}
+
+button:focus-visible {
+    outline: 4px solid #e2af37;
+    outline-offset: 3px;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: #103c2bd9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    padding: 16px;
+}
+
+.overlay[hidden] {
+    display: none;
+}
+
+.message {
+    width: 100%;
+    max-width: 380px;
+    padding: 22px;
+    background: #f9fff9;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 6px 25px #0003;
+}
+
+.maskot {
+    font-size: 56px;
+}
+
+.message h2 {
+    margin: 8px 0;
+    font-size: 25px;
+}
+
+.message p {
+    line-height: 1.5;
+}
+
+.main-button {
+    background: #205c3c;
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-weight: bold;
+    min-height: 48px;
+}
+
+.main-button:hover {
+    background: #347b50;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+#feedback {
+    text-align: center;
+    min-height: 26px;
+    margin: 10px 0 0;
+    font-weight: bold;
+}
+
+footer {
+    font-size: 12px;
+    text-align: center;
+    color: #527362;
+    margin-top: 14px;
+}
+
+.snow {
+    animation: snowfall 6s linear infinite;
+}
+
+@keyframes snowfall {
+    from {
+        transform: translateY(-30px);
+    }
+    to {
+        transform: translateY(60px);
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 8px;
+    }
+
+    .game {
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    #target {
+        width: 58px;
+        height: 58px;
+        font-size: 35px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snow {
+        animation: none;
+    }
+
+    #progressBar {
+        transition: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="game">
+
+<header>
+    <div class="advent">❄ ADVENTNÁ VÝZVA ❄</div>
+
+    <h1>🎄 Škriatok – neplecha 🎄</h1>
+
+    <p class="story">
+        Škriatkovy sa vyšmikli darčeky do vzduchu
+        a teraz ich musí pochytať.
+        Pomôž mu zachrániť Vianoce!
+    </p>
+</header>
+
+<div class="rules">
+    🎁 Darček +1 bod &nbsp; | &nbsp; 🧹 Metla −1 bod
+</div>
+
+<section class="stats" aria-label="Stav hry">
+
+    <div class="stat">
+        <span>⏳ ČAS</span>
+        <strong id="time">30 s</strong>
+    </div>
+
+    <div class="stat">
+        <span>🎁 SKÓRE</span>
+        <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+        <span>⭐ CIEĽ</span>
+        <strong>15</strong>
+    </div>
+
+</section>
+
+<div class="progress" role="progressbar"
+     aria-label="Postup hry"
+     aria-valuemin="0"
+     aria-valuemax="15"
+     aria-valuenow="0"
+     id="progress">
+
+    <div id="progressBar"></div>
+
+</div>
+
+<div id="board" aria-label="Hracia plocha">
+
+    <!-- Vlastná grafika Santovej dedinky -->
+
+    <svg class="village"
+         viewBox="0 0 800 450"
+         preserveAspectRatio="xMidYMid slice"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+        <defs>
+            <linearGradient id="sky"
+                            x1="0" y1="0"
+                            x2="0" y2="1">
+                <stop offset="0%" stop-color="#8ebcaf"/>
+                <stop offset="100%" stop-color="#e7f2eb"/>
+            </linearGradient>
+
+            <g id="tree">
+                <rect x="-7" y="-10"
+                      width="14" height="45"
+                      fill="#79563c"/>
+
+                <path d="M0 -140 L-45 -65 L45 -65 Z"
+                      fill="#23543c"/>
+
+                <path d="M0 -100 L-58 -20 L58 -20 Z"
+                      fill="#32684a"/>
+
+                <path d="M0 -55 L-69 25 L69 25 Z"
+                      fill="#194b35"/>
+
+                <path d="M0 -140 L-18 -109 L8 -115 L20 -106 Z"
+                      fill="#fff"/>
+
+                <path d="M-25 -65 L-50 -31 L-12 -40 L17 -33 L36 -44 Z"
+                      fill="#e9f4ed"/>
+            </g>
+        </defs>
+
+        <!-- Zimná obloha -->
+
+        <rect width="800" height="450" fill="url(#sky)"/>
+
+        <circle cx="665" cy="65" r="36" fill="#ffffec"/>
+
+        <!-- Hory -->
+
+        <path d="M0 235 L130 65 L280 235
+                 L425 85 L590 235 L720 90 L800 210
+                 V450 H0 Z"
+              fill="#a5c5b7"/>
+
+        <path d="M82 128 L130 65 L184 126
+                 L142 114 L125 135 L112 116 Z"
+              fill="#fff"/>
+
+        <path d="M376 143 L425 85 L480 148
+                 L440 130 L421 151 L404 132 Z"
+              fill="#fff"/>
+
+        <!-- Zasnežený les -->
+
+        <use href="#tree" transform="translate(45 270) scale(1.2)"/>
+        <use href="#tree" transform="translate(135 245) scale(.8)"/>
+        <use href="#tree" transform="translate(245 245) scale(.7)"/>
+        <use href="#tree" transform="translate(600 245) scale(.8)"/>
+        <use href="#tree" transform="translate(750 275) scale(1.3)"/>
+        <use href="#tree" transform="translate(680 240) scale(.6)"/>
+
+        <!-- Snehové záveje -->
+
+        <path d="M0 285 Q180 245 400 290
+                 T800 275 V450 H0 Z"
+              fill="#f3faf6"/>
+
+        <path d="M0 370 Q220 320 410 370
+                 T800 350 V450 H0 Z"
+              fill="#e0eee6"/>
+
+        <!-- Drevená dielňa -->
+
+        <g transform="translate(300 125)">
+
+            <rect x="0" y="65" width="220" height="140"
+                  rx="4" fill="#916448"/>
+
+            <g stroke="#6b4934" stroke-width="3">
+                <path d="M0 85 H220"/>
+                <path d="M0 105 H220"/>
+                <path d="M0 125 H220"/>
+                <path d="M0 145 H220"/>
+                <path d="M0 165 H220"/>
+                <path d="M0 185 H220"/>
+            </g>
+
+            <rect x="166" y="0" width="28" height="65"
+                  fill="#79523d"/>
+
+            <path d="M-25 72 L110 -10 L245 72 Z"
+                  fill="#234f38"/>
+
+            <path d="M-25 72 L110 -10 L245 72
+                     L224 65 L110 7 L-5 72 Z"
+                  fill="#fff"/>
+
+            <!-- Okná -->
+
+            <rect x="20" y="95" width="50" height="45"
+                  rx="3" fill="#ffe4a0"/>
+
+            <rect x="150" y="95" width="50" height="45"
+                  rx="3" fill="#ffe4a0"/>
+
+            <g stroke="#5b4232" stroke-width="4">
+                <path d="M45 95 V140 M20 118 H70"/>
+                <path d="M175 95 V140 M150 118 H200"/>
+            </g>
+
+            <!-- Dvere -->
+
+            <rect x="87" y="125" width="46" height="80"
+                  rx="5" fill="#31543c"/>
+
+            <circle cx="122" cy="166" r="4" fill="#e2bb63"/>
+
+            <!-- Tabuľa -->
+
+            <rect x="43" y="65" width="134" height="24"
+                  rx="5" fill="#174b33"/>
+
+            <text x="110" y="82"
+                  text-anchor="middle"
+                  font-size="12"
+                  font-weight="bold"
+                  fill="white">
+                SANTOVA DIELŇA
+            </text>
+
+            <g font-size="12">
+                <text x="18" y="61">🟡</text>
+                <text x="48" y="61">🔴</text>
+                <text x="78" y="61">🟡</text>
+                <text x="110" y="61">🔴</text>
+                <text x="142" y="61">🟡</text>
+                <text x="175" y="61">🔴</text>
+            </g>
+
+        </g>
+
+        <!-- Santove sane -->
+
+        <g transform="translate(65 310)">
+            <path d="M0 55 H150 Q180 55 180 30"
+                  fill="none"
+                  stroke="#b48b39"
+                  stroke-width="7"
+                  stroke-linecap="round"/>
+
+            <path d="M20 45 L10 0 H42 L57 18 H140
+                     L155 45 Z"
+                  fill="#a43c36"
+                  stroke="#79322d"
+                  stroke-width="3"/>
+
+            <path d="M30 45 V55 M135 45 V55"
+                  stroke="#b48b39"
+                  stroke-width="5"/>
+
+            <text x="55" y="20" font-size="40">🎁</text>
+            <text x="95" y="22" font-size="32">🎁</text>
+        </g>
+
+        <!-- Škriatkovia -->
+
+        <g font-size="45">
+            <text x="270" y="365">🧝</text>
+            <text x="530" y="355">🧝</text>
+            <text x="650" y="395">🧝</text>
+        </g>
+
+        <!-- Padajúci sneh -->
+
+        <g class="snow" fill="white" opacity=".85">
+            <circle cx="30" cy="35" r="4"/>
+            <circle cx="105" cy="70" r="3"/>
+            <circle cx="190" cy="20" r="5"/>
+            <circle cx="260" cy="105" r="3"/>
+            <circle cx="340" cy="35" r="4"/>
+            <circle cx="425" cy="60" r="3"/>
+            <circle cx="520" cy="15" r="4"/>
+            <circle cx="610" cy="120" r="4"/>
+            <circle cx="720" cy="40" r="3"/>
+            <circle cx="785" cy="145" r="5"/>
+            <circle cx="70" cy="190" r="4"/>
+            <circle cx="180" cy="290" r="4"/>
+            <circle cx="390" cy="350" r="3"/>
+            <circle cx="550" cy="270" r="4"/>
+            <circle cx="750" cy="340" r="4"/>
+            <circle cx="290" cy="200" r="3"/>
+            <circle cx="490" cy="165" r="4"/>
+        </g>
+
+    </svg>
+
+    <!-- Klikateľný predmet -->
+
+    <button id="target"
+            type="button"
+            aria-label="Chyť darček"
+            hidden>🎁</button>
+
+    <!-- Úvodná a záverečná obrazovka -->
+
+    <div class="overlay" id="overlay">
+
+        <div class="message">
+
+            <div class="maskot" id="mascot">🧝</div>
+
+            <h2 id="messageTitle">
+                Darčeky na úteku!
+            </h2>
+
+            <p id="messageText">
+                Chyť 15 darčekov za 30 sekúnd.
+                Dávaj si pozor na metlu!
+            </p>
+
+            <button type="button"
+                    class="main-button"
+                    id="startButton">
+                Spustiť hru
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<p id="feedback" aria-live="polite">
+    Pomôž škriatkovi pochytať darčeky!
+</p>
+
+<div class="controls">
+    <button type="button"
+            class="main-button"
+            id="restartButton">
+        🔄 Hrať znova
+    </button>
+</div>
+
+<footer>
+    ❄ Santova dedinka · Adventná postrehová výzva ❄
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+// Nastavenia hry
+
+const GOAL = 15;
+const DURATION = 30;
+
+const board = document.getElementById("board");
+const target = document.getElementById("target");
+const timeDisplay = document.getElementById("time");
+const scoreDisplay = document.getElementById("score");
+const progress = document.getElementById("progress");
+const progressBar = document.getElementById("progressBar");
+const overlay = document.getElementById("overlay");
+const mascot = document.getElementById("mascot");
+const messageTitle = document.getElementById("messageTitle");
+const messageText = document.getElementById("messageText");
+const startButton = document.getElementById("startButton");
+const restartButton = document.getElementById("restartButton");
+const feedback = document.getElementById("feedback");
+
+// Všetky údaje sú iba v premenných JavaScriptu.
+
+let score = 0;
+let remainingTime = DURATION;
+let playing = false;
+let timer = null;
+let broomTimer = null;
+let endTime = 0;
+let currentItem = "gift";
+let itemCount = 0;
+let lastX = -100;
+let lastY = -100;
+
+// Aktualizácia skóre, času a ukazovateľa postupu.
+
+function updateDisplay() {
+    scoreDisplay.textContent = score;
+    timeDisplay.textContent = remainingTime + " s";
+
+    const percentage = Math.min(100, score / GOAL * 100);
+
+    progressBar.style.width = percentage + "%";
+    progress.setAttribute("aria-valuenow", score);
+
+    timeDisplay.style.color =
+        remainingTime <= 5 ? "#ffcc88" : "white";
+}
+
+// Náhodná pozícia v rámci hracej plochy.
+// Predmet nikdy nepresahuje jej okraje.
+
+function moveTarget() {
+    const padding = 6;
+
+    const maxX = Math.max(
+        0,
+        board.clientWidth - target.offsetWidth - padding
+    );
+
+    const maxY = Math.max(
+        0,
+        board.clientHeight - target.offsetHeight - padding
+    );
+
+    const minX = Math.min(padding, maxX);
+    const minY = Math.min(padding, maxY);
+
+    let x;
+    let y;
+    let attempts = 0;
+
+    do {
+        x = Math.round(
+            minX + Math.random() * (maxX - minX)
+        );
+
+        y = Math.round(
+            minY + Math.random() * (maxY - minY)
+        );
+
+        attempts++;
+
+    } while (
+        Math.hypot(x - lastX, y - lastY) < 75
+        && attempts < 25
+    );
+
+    target.style.left = x + "px";
+    target.style.top = y + "px";
+
+    lastX = x;
+    lastY = y;
+}
+
+// Zobrazenie darčeka alebo metly.
+
+function showItem(forceGift = false) {
+    if (!playing) {
+        return;
+    }
+
+    clearTimeout(broomTimer);
+
+    itemCount++;
+
+    const isBroom =
+        !forceGift
+        && itemCount > 2
+        && Math.random() < 0.20;
+
+    currentItem = isBroom ? "broom" : "gift";
+
+    target.textContent = isBroom ? "🧹" : "🎁";
+
+    target.classList.toggle("broom", isBroom);
+
+    target.setAttribute(
+        "aria-label",
+        isBroom ? "Pozor, metla!" : "Chyť darček"
+    );
+
+    target.hidden = false;
+
+    moveTarget();
+
+    // Ak hráč metlu nechytí, po chvíli zmizne.
+    // Nahradí ju darček na novom mieste.
+
+    if (isBroom) {
+        broomTimer = setTimeout(function () {
+            if (playing && currentItem === "broom") {
+                showItem(true);
+            }
+        }, 700);
+    }
+}
+
+// Zastavenie všetkých časovačov.
+
+function stopTimers() {
+    clearInterval(timer);
+    clearTimeout(broomTimer);
+
+    timer = null;
+    broomTimer = null;
+}
+
+// Spustenie alebo opakovanie hry.
+
+function startGame() {
+    stopTimers();
+
+    score = 0;
+    remainingTime = DURATION;
+    itemCount = 0;
+
+    lastX = -100;
+    lastY = -100;
+
+    playing = true;
+
+    endTime = Date.now() + DURATION * 1000;
+
+    overlay.hidden = true;
+
+    feedback.textContent =
+        "Rýchlo! Darčeky lietajú po celej dedinke!";
+
+    feedback.style.color = "#205c3c";
+
+    updateDisplay();
+    showItem(true);
+
+    timer = setInterval(function () {
+
+        remainingTime = Math.max(
+            0,
+            Math.ceil((endTime - Date.now()) / 1000)
+        );
+
+        updateDisplay();
+
+        if (remainingTime === 0) {
+            finishGame(false);
+        }
+
+    }, 100);
+}
+
+// Kliknutie na predmet.
+
+target.addEventListener("click", function () {
+
+    if (!playing) {
+        return;
+    }
+
+    // Bod sa nepripočíta po vypršaní času.
+
+    if (Date.now() >= endTime) {
+        remainingTime = 0;
+        finishGame(false);
+        return;
+    }
+
+    clearTimeout(broomTimer);
+
+    if (currentItem === "gift") {
+
+        score++;
+
+        feedback.textContent =
+            "🎁 Výborne! Darček je zachránený! +1";
+
+        feedback.style.color = "#205c3c";
+
+    } else {
+
+        score = Math.max(0, score - 1);
+
+        feedback.textContent =
+            "🧹 Pozor, metla! −1 bod";
+
+        feedback.style.color = "#963d30";
+    }
+
+    updateDisplay();
+
+    if (score >= GOAL) {
+        finishGame(true);
+    } else {
+        showItem();
+    }
+});
+
+// Ukončenie hry a zobrazenie výsledku.
+
+function finishGame(won) {
+    if (!playing) {
+        return;
+    }
+
+    playing = false;
+
+    stopTimers();
+
+    target.hidden = true;
+
+    remainingTime = Math.max(
+        0,
+        Math.ceil((endTime - Date.now()) / 1000)
+    );
+
+    updateDisplay();
+
+    overlay.hidden = false;
+    startButton.textContent = "🔄 Hrať znova";
+
+    if (won) {
+
+        mascot.textContent = "🏆🎄";
+
+        messageTitle.textContent =
+            "Zachránil si vianoce!";
+
+        messageText.textContent =
+            "VÝHRA! Získal si " + score +
+            " bodov za " +
+            (DURATION - remainingTime) +
+            " sekúnd. Škriatok ti ďakuje!";
+
+        feedback.textContent =
+            "⭐ Vianočná misia splnená!";
+
+        feedback.style.color = "#205c3c";
+
+    } else {
+
+        mascot.textContent = "🧝🎁";
+
+        messageTitle.textContent =
+            "Čas vypršal!";
+
+        messageText.textContent =
+            "PREHRA – získal si " + score +
+            " z 15 bodov. Škriatok stále potrebuje " +
+            "tvoju pomoc. Skús to znova!";
+
+        feedback.textContent =
+            "❄ Každý ďalší pokus je nová šanca.";
+
+        feedback.style.color = "#527362";
+    }
+
+    startButton.focus();
+}
+
+// Ovládanie tlačidiel.
+
+startButton.addEventListener("click", startGame);
+restartButton.addEventListener("click", startGame);
+
+// Pri zmene veľkosti okna zostane predmet
+// celý v hracej ploche.
+
+window.addEventListener("resize", function () {
+
+    if (!playing || target.hidden) {
+        return;
+    }
+
+    const maxX = Math.max(
+        0,
+        board.clientWidth - target.offsetWidth
+    );
+
+    const maxY = Math.max(
+        0,
+        board.clientHeight - target.offsetHeight
+    );
+
+    const x = Math.max(
+        0,
+        Math.min(maxX, parseFloat(target.style.left) || 0)
+    );
+
+    const y = Math.max(
+        0,
+        Math.min(maxY, parseFloat(target.style.top) || 0)
+    );
+
+    target.style.left = x + "px";
+    target.style.top = y + "px";
+
+    lastX = x;
+    lastY = y;
+});
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>

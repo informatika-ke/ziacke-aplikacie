@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the number and be the Number ONE!</title>
+<style>
+:root {
+  --pink: #ff70a6;
+  --yellow: #ffe66d;
+  --blue: #79d8ff;
+  --purple: #8b6cff;
+  --dark: #29244f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--dark);
+  background: linear-gradient(#76d8ff 0%, #c6f1ff 60%, #fff1c9 100%);
+  overflow-x: hidden;
+}
+.sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  font-size: clamp(45px, 9vw, 90px);
+  animation: float 9s ease-in-out infinite alternate;
+}
+.cloud.one { top: 7%; left: 4%; }
+.cloud.two { top: 15%; right: 5%; animation-delay: -3s; }
+.cloud.three { top: 37%; left: 78%; font-size: 48px; }
+.sun {
+  position: absolute;
+  top: 3%;
+  left: 48%;
+  font-size: 65px;
+  animation: spin 25s linear infinite;
+}
+@keyframes float {
+  to { transform: translateX(30px); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.town {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  font-size: clamp(35px, 7vw, 75px);
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 -5px 0 #fff);
+}
+.house { animation: bounce 3s infinite ease-in-out; }
+.house:nth-child(even) { animation-delay: .7s; }
+@keyframes bounce {
+  50% { transform: translateY(-8px); }
+}
+main {
+  width: min(650px, 92%);
+  margin: 25px auto 110px;
+  text-align: center;
+}
+h1 {
+  font-size: clamp(27px, 6vw, 43px);
+  line-height: 1.15;
+  margin: 15px 0 8px;
+  color: #573bba;
+  text-shadow: 2px 3px white;
+}
+.subtitle {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 17px;
+}
+.panel {
+  background: rgba(255,255,255,.94);
+  border: 4px solid white;
+  border-radius: 28px;
+  padding: 23px;
+  box-shadow: 0 10px 0 rgba(74,72,140,.17);
+}
+.mascot {
+  font-size: 76px;
+  margin: 0 auto 5px;
+  animation: mascot 2s infinite ease-in-out;
+}
+@keyframes mascot {
+  50% { transform: rotate(7deg) scale(1.07); }
+}
+.speech {
+  display: inline-block;
+  background: #fff0a6;
+  border: 3px solid #ffca48;
+  border-radius: 18px;
+  padding: 12px 18px;
+  font-weight: 900;
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 10px 0 18px;
+}
+.stat {
+  background: #e9f6ff;
+  padding: 10px;
+  border-radius: 15px;
+  flex: 1;
+  font-weight: 800;
+}
+.stat span {
+  display: block;
+  font-size: 23px;
+  color: #6848cf;
+}
+.instructions {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 8px 0 15px;
+}
+input {
+  width: 100%;
+  height: 58px;
+  border: 3px solid #9b83ff;
+  border-radius: 15px;
+  font: inherit;
+  font-size: 25px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--dark);
+  outline: none;
+  background: #faf8ff;
+}
+input:focus {
+  border-color: #ff70a6;
+  box-shadow: 0 0 0 4px #ff70a633;
+}
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 13px;
+}
+button {
+  border: 0;
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+button:hover { transform: translateY(-3px); filter: brightness(1.05); }
+button:active { transform: scale(.96); }
+button:focus-visible { outline: 4px solid #29244f; }
+.guess {
+  background: #ff78a9;
+  color: #3b1640;
+  flex: 2;
+}
+.restart {
+  background: #ffe16b;
+  color: #443300;
+  flex: 1;
+}
+.feedback {
+  min-height: 66px;
+  margin: 18px 0 8px;
+  padding: 13px;
+  border-radius: 16px;
+  background: #f0eaff;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.history span {
+  background: #dff7e9;
+  border-radius: 50px;
+  padding: 7px 13px;
+  font-weight: 900;
+}
+.result {
+  display: none;
+  background: #fff0a6;
+  border: 3px dashed #f5b52e;
+  border-radius: 18px;
+  padding: 16px;
+  margin-top: 15px;
+  font-weight: 900;
+  font-size: 20px;
+}
+.result.show { display: block; }
+button:disabled, input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.footer {
+  font-weight: 800;
+  margin-top: 17px;
+  color: #51428b;
+  font-size: 13px;
+}
+@media(max-width:420px) {
+  .panel { padding: 17px 13px; }
+  .buttons { flex-direction: column; }
+  .buttons button { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="sun">☀️</div>
+  <div class="cloud one">☁️</div>
+  <div class="cloud two">☁️</div>
+  <div class="cloud three">☁️</div>
+</div>
+
+<div class="town" aria-hidden="true">
+  <span class="house">🏠</span>
+  <span class="house">🏡</span>
+  <span class="house">🏘️</span>
+  <span class="house">🏠</span>
+  <span class="house">🏡</span>
+</div>
+
+<main>
+  <h1>❄️ GUESS THE NUMBER ❄️</h1>
+  <div class="subtitle">AND BE THE NUMBER ONE! 🏆</div>
+
+  <section class="panel">
+    <div class="mascot" aria-label="Hovoriaca hlava">🗣️</div>
+    <div class="speech" id="speech">
+      HUSS HUSS! Vitaj v našom meste!
+    </div>
+
+    <div class="instructions">
+      In this town everybody guessing numbers! 🏘️<br>
+      Počítač si vybral číslo od <b>1 do 100</b>.<br>
+      Uhádneš ho? Máš iba <b>8 pokusov!</b>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        POKUSY
+        <span id="attempts">0 / 8</span>
+      </div>
+      <div class="stat">
+        ZOSTÁVA
+        <span id="remaining">8</span>
+      </div>
+    </div>
+
+    <label for="guessInput" style="display:block;font-weight:900;margin-bottom:8px">
+      🏠 Tvoj tip:
+    </label>
+
+    <input
+      id="guessInput"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Napíš číslo..."
+      maxlength="10"
+      aria-label="Zadaj číslo od 1 do 100"
+    >
+
+    <div class="buttons">
+      <button class="guess" id="guessBtn">🏠 HÁDAJ!</button>
+      <button class="restart" id="restartBtn">🏠 ZNOVA</button>
+    </div>
+
+    <div class="feedback" id="feedback" aria-live="polite">
+      Čakám na tvoj prvý tip! 👀
+    </div>
+
+    <div style="font-weight:900">Tvoje doterajšie tipy:</div>
+    <div class="history" id="history"></div>
+
+    <div class="result" id="result" aria-live="polite"></div>
+  </section>
+
+  <div class="footer">
+    ❄️ ZIMNÁ VÝZVA • THINK SMART • HUSS HUSS ❄️
+  </div>
+</main>
+
+<script>
+(() => {
+  const MAX_ATTEMPTS = 8;
+
+  let secretNumber;
+  let attempts;
+  let gameOver;
+  let guesses;
+
+  const input = document.getElementById("guessInput");
+  const guessBtn = document.getElementById("guessBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const feedback = document.getElementById("feedback");
+  const speech = document.getElementById("speech");
+  const attemptsDisplay = document.getElementById("attempts");
+  const remainingDisplay = document.getElementById("remaining");
+  const history = document.getElementById("history");
+  const result = document.getElementById("result");
+
+  function startGame() {
+    secretNumber = Math.floor(Math.random() * 100) + 1;
+    attempts = 0;
+    gameOver = false;
+    guesses = [];
+
+    input.value = "";
+    input.disabled = false;
+    guessBtn.disabled = false;
+
+    attemptsDisplay.textContent = "0 / 8";
+    remainingDisplay.textContent = "8";
+    feedback.textContent = "Čakám na tvoj prvý tip! 👀";
+    speech.textContent = "HUSS HUSS! Vitaj v našom meste!";
+    history.innerHTML = "";
+    result.classList.remove("show");
+    result.textContent = "";
+
+    input.focus();
+  }
+
+  function showResult(won) {
+    gameOver = true;
+    input.disabled = true;
+    guessBtn.disabled = true;
+    result.classList.add("show");
+
+    if (won) {
+      result.innerHTML =
+        "🏆 HUSS HUSS HUSS!<br>" +
+        "Number one HUSSER!<br>" +
+        "Uhádol/-a si číslo " + secretNumber +
+        "!<br>Počet pokusov: " + attempts + " / 8 🎉";
+
+      speech.textContent = "HUSS HUSS HUSS!!!";
+      feedback.textContent = "🎊 GRATULUJEME! Ty si NUMBER ONE!";
+    } else {
+      result.innerHTML =
+        "❄️ Tentoraz to nevyšlo!<br>" +
+        "Tajné číslo bolo: " + secretNumber +
+        "<br>Skús to znova a staň sa Number ONE!";
+
+      speech.textContent = "Nevadí! HUSS HUSS!";
+      feedback.textContent = "🏠 Mesto čaká na tvoj ďalší pokus!";
+    }
+  }
+
+  function makeGuess() {
+    if (gameOver) return;
+
+    const raw = input.value.trim();
+
+    if (raw === "") {
+      feedback.textContent = "⚠️ Najskôr zadaj svoje číslo!";
+      input.focus();
+      return;
+    }
+
+    if (!/^\d+$/.test(raw)) {
+      feedback.textContent = "⚠️ Zadaj celé číslo, nie text!";
+      input.focus();
+      return;
+    }
+
+    const number = Number(raw);
+
+    if (!Number.isSafeInteger(number) || number < 1 || number > 100) {
+      feedback.textContent = "⚠️ Číslo musí byť od 1 do 100!";
+      input.focus();
+      return;
+    }
+
+    if (guesses.includes(number)) {
+      feedback.textContent = "🤔 Toto číslo si už skúšal/-a! Skús iné.";
+      input.select();
+      return;
+    }
+
+    attempts++;
+    guesses.push(number);
+
+    attemptsDisplay.textContent = attempts + " / 8";
+    remainingDisplay.textContent = MAX_ATTEMPTS - attempts;
+
+    const chip = document.createElement("span");
+    chip.textContent = number;
+    history.appendChild(chip);
+
+    if (number === secretNumber) {
+      showResult(true);
+      return;
+    }
+
+    if (number > secretNumber) {
+      feedback.textContent =
+        "⬇️ While they are partying! Skús MENŠIE číslo!";
+      speech.textContent = "Too high! HUSS HUSS!";
+    } else {
+      feedback.textContent =
+        "⬆️ Ahh almost almost! Skús VÄČŠIE číslo!";
+      speech.textContent = "Getting closer! HUSS HUSS!";
+    }
+
+    if (attempts >= MAX_ATTEMPTS) {
+      showResult(false);
+    }
+
+    input.value = "";
+    if (!gameOver) input.focus();
+  }
+
+  guessBtn.addEventListener("click", makeGuess);
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      makeGuess();
+    }
+  });
+
+  restartBtn.addEventListener("click", startGame);
+
+  startGame();
+})();
+</script>
+</body>
+</html>

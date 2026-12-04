@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočná Anagramová Výzva</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #ef4444;
+            --accent-hover: #dc2626;
+            --secondary-color: #3b82f6;
+            --success-color: #22c55e;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #fca5a5;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+        }
+
+        .game-screen, .end-screen {
+            display: none;
+        }
+
+        .active-screen {
+            display: block;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .word-slots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            min-height: 50px;
+            align-items: center;
+        }
+
+        .slot {
+            width: 44px;
+            height: 44px;
+            border: 2px dashed var(--border-color);
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-color);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .slot.filled {
+            border-style: solid;
+            border-color: var(--secondary-color);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .letter-pool {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            min-height: 50px;
+        }
+
+        .letter-btn {
+            width: 44px;
+            height: 44px;
+            background-color: #334155;
+            border: none;
+            border-radius: 0.5rem;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .letter-btn:hover:not(:disabled) {
+            background-color: #475569;
+        }
+
+        .letter-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .letter-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #64748b;
+        }
+
+        .message {
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .message.success {
+            color: var(--success-color);
+        }
+
+        .message.error {
+            color: var(--accent-color);
+        }
+
+        .emoji-art {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .end-screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: #4ade80;
+        }
+
+        .end-screen p {
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Úvodná obrazovka -->
+        <div id="start-screen" class="game-screen active-screen">
+            <div class="emoji-art">🎁🎄❄️</div>
+            <header>
+                <h1>Vianočná Anagramová Výzva</h1>
+                <p>Poskladaj 6 vianočných slov so skrytými písmenami. Otestuj si bystrú myseľ!</p>
+            </header>
+            <button class="btn btn-primary" onclick="startGame()">Spustiť hru</button>
+        </div>
+
+        <!-- Hrová obrazovka -->
+        <div id="play-screen" class="game-screen">
+            <div class="stats">
+                <span id="word-counter">Slovo: 1 / 6</span>
+                <span id="score-display">Skóre: 0</span>
+            </div>
+            
+            <div class="emoji-art" id="game-emoji">🎄</div>
+            <p id="hint-category" style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 1rem;"></p>
+
+            <!-- Miesta pre vybrané písmená -->
+            <div class="word-slots" id="word-slots"></div>
+
+            <!-- Zásobník dostupných písmen -->
+            <div class="letter-pool" id="letter-pool"></div>
+
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="giveHint()">Nápoveda</button>
+                <button class="btn btn-primary" onclick="checkWord()">Skontrolovať</button>
+            </div>
+
+            <div class="message" id="game-message"></div>
+        </div>
+
+        <!-- Záverečná obrazovka -->
+        <div id="end-screen" class="game-screen">
+            <div class="emoji-art">🏆⭐🎉</div>
+            <h2>Skvelá práca!</h2>
+            <p id="final-score-text">Úspešne si prešiel vianočnou výzvou.</p>
+            <button class="btn btn-primary" onclick="startGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const wordsData = [
+            { word: "KAPRY", emoji: "🐟", hint: "Tradičné štedrovečerné jedlo" },
+            { word: "STROM", emoji: "🌲", hint: "Zdobíme ho salónkami a svetielkami" },
+            { word: "HVIEZDA", emoji: "⭐", hint: "Svieti na vrchole ozdobenej dreviny" },
+            { word: "DARCEK", emoji: "🎁", hint: "Naliezame si ich pod ihličnatým stromom" },
+            { word: "SANKA", emoji: "🛷", hint: "Zimný dopravný prostriedok na svah" },
+            { word: "SNEHULIAK", emoji: "⛄", hint: "Staviame ho vonku z bielej periny" }
+        ];
+
+        let currentWordIndex = 0;
+        let score = 0;
+        let currentTargetWord = "";
+        let shuffledLetters = [];
+        let selectedSlots = [];
+        let availablePool = [];
+
+        function startGame() {
+            currentWordIndex = 0;
+            score = 0;
+            document.getElementById('start-screen').classList.remove('active-screen');
+            document.getElementById('end-screen').classList.remove('active-screen');
+            document.getElementById('play-screen').classList.add('active-screen');
+            loadWord();
+        }
+
+        function loadWord() {
+            if (currentWordIndex >= wordsData.length) {
+                endGame();
+                return;
+            }
+
+            const currentObj = wordsData[currentWordIndex];
+            currentTargetWord = currentObj.word;
+            
+            document.getElementById('word-counter').innerText = `Slovo: ${currentWordIndex + 1} / ${wordsData.length}`;
+            document.getElementById('score-display').innerText = `Skóre: ${score}`;
+            document.getElementById('game-emoji').innerText = currentObj.emoji;
+            document.getElementById('hint-category').innerText = `Nápoveda: ${currentObj.hint}`;
+            document.getElementById('game-message').innerText = "";
+            document.getElementById('game-message').className = "message";
+
+            // Zamiešanie písmen
+            let letters = currentTargetWord.split('');
+            // Zabezpečiť, aby neboli náhodou hneď v správnom poriadku (ak je slovo dlhšie)
+            if (letters.length > 2) {
+                let attempts = 0;
+                while (letters.join('') === currentTargetWord && attempts < 10) {
+                    letters.sort(() => Math.random() - 0.5);
+                    attempts++;
+                }
+            } else {
+                letters.sort(() => Math.random() - 0.5);
+            }
+
+            shuffledLetters = letters.map((char, index) => ({ id: index, char: char, used: false }));
+            selectedSlots = new Array(currentTargetWord.length).fill(null);
+
+            renderBoard();
+        }
+
+        function renderBoard() {
+            // Vykreslenie slotov
+            const slotsContainer = document.getElementById('word-slots');
+            slotsContainer.innerHTML = '';
+            selectedSlots.forEach((item, index) => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = `slot ${item ? 'filled' : ''}`;
+                slotDiv.innerText = item ? item.char : '';
+                slotDiv.onclick = () => removeLetterFromSlot(index);
+                slotsContainer.appendChild(slotDiv);
+            });
+
+            // Vykreslenie zásobníka písmen
+            const poolContainer = document.getElementById('letter-pool');
+            poolContainer.innerHTML = '';
+            shuffledLetters.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.innerText = item.char;
+                btn.disabled = item.used;
+                btn.onclick = () => addLetterToSlot(item.id);
+                poolContainer.appendChild(btn);
+            });
+        }
+
+        function addLetterToSlot(poolId) {
+            const firstEmptyIndex = selectedSlots.indexOf(null);
+            if (firstEmptyIndex === -1) return;
+
+            const letterObj = shuffledLetters.find(l => l.id === poolId);
+            if (!letterObj || letterObj.used) return;
+
+            letterObj.used = true;
+            selectedSlots[firstEmptyIndex] = letterObj;
+            renderBoard();
+        }
+
+        function removeLetterFromSlot(slotIndex) {
+            const letterObj = selectedSlots[slotIndex];
+            if (!letterObj) return;
+
+            letterObj.used = false;
+            selectedSlots[slotIndex] = null;
+            renderBoard();
+        }
+
+        function giveHint() {
+            // Nájde prvé miesto, kde nie je správne písmeno alebo je prázdne, a doplní ho
+            const targetChars = currentTargetWord.split('');
+            
+            for (let i = 0; i < targetChars.length; i++) {
+                // Ak je slot prázdny alebo obsahuje nesprávne písmeno
+                if (!selectedSlots[i] || selectedSlots[i].char !== targetChars[i]) {
+                    // Ak je správne písmeno v nejakom inom slote, vráť ho do poolu
+                    for (let j = 0; j < selectedSlots.length; j++) {
+                        if (selectedSlots[j] && selectedSlots[j].char === targetChars[i]) {
+                            selectedSlots[j].used = false;
+                            selectedSlots[j] = null;
+                        }
+                    }
+
+                    // Nájď nepužité písmeno v poolu zodpovedajúce cieľovému znaku
+                    const availableLetter = shuffledLetters.find(l => l.char === targetChars[i] && !l.used);
+                    if (availableLetter) {
+                        availableLetter.used = true;
+                        selectedSlots[i] = availableLetter;
+                        renderBoard();
+                        
+                        const msg = document.getElementById('game-message');
+                        msg.innerText = "Nápoveda: Odhalené jedno písmeno.";
+                        msg.className = "message";
+                        return;
+                    }
+                }
+            }
+        }
+
+        function checkWord() {
+            const currentAttempt = selectedSlots.map(item => item ? item.char : '').join('');
+            const msg = document.getElementById('game-message');
+
+            if (currentAttempt.length < currentTargetWord.length) {
+                msg.innerText = "Doplň všetky písmená do slovenského slova!";
+                msg.className = "message error";
+                return;
+            }
+
+            if (currentAttempt === currentTargetWord) {
+                score += 10;
+                msg.innerText = "Správne! Výborne!";
+                msg.className = "message success";
+                
+                setTimeout(() => {
+                    currentWordIndex++;
+                    loadWord();
+                }, 1200);
+            } else {
+                msg.innerText = "Nesprávne, skús to zmeniť.";
+                msg.className = "message error";
+            }
+        }
+
+        function endGame() {
+            document.getElementById('play-screen').classList.remove('active-screen');
+            document.getElementById('end-screen').classList.add('active-screen');
+            document.getElementById('final-score-text').innerText = `Získal/a si ${score} z možných ${wordsData.length * 10} bodov. Prázdniny sa blížia!`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zdobenie stromčeku - Škriatok Félix</title>
+    <style>
+        :root {
+            --bg-sky: #0a1128;
+            --snow-color: #ffffff;
+            --gold: #ffd700;
+            --tree-green: #1b4332;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-sky);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            position: relative;
+            padding: 10px;
+        }
+
+        /* Padajúci sneh - pevný kontajner, ktorý nikdy nepredlžuje stránku */
+        .snow-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -12px;
+            will-change: transform, opacity;
+            background: var(--snow-color);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); opacity: 0.8; }
+            50% { transform: translateY(50vh) translateX(10px); opacity: 0.5; }
+            100% { transform: translateY(105vh) translateX(-10px); opacity: 0.2; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 5px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            margin-bottom: 3px;
+        }
+
+        .counter {
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hlavná herná plocha */
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            height: 440px;
+            background: linear-gradient(to bottom, #0a1128, #1b263b);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* Sneh na zemi */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 35px;
+            background: #f0f4f8;
+            border-radius: 0 0 18px 18px;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+
+        /* Škriatok Félix vľavo */
+        .elf {
+            position: absolute;
+            left: 10px;
+            bottom: 25px;
+            font-size: 3rem;
+            z-index: 3;
+            animation: elf-bounce 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes elf-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .elf-bubble {
+            position: absolute;
+            left: 5px;
+            bottom: 105px;
+            background: #fff;
+            color: #000;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            z-index: 4;
+            max-width: 110px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .elf-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 25px;
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: #fff transparent;
+            display: block;
+            width: 0;
+        }
+
+        /* Stromček */
+        .tree-wrapper {
+            position: relative;
+            width: 260px;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            bottom: 25px;
+            z-index: 2;
+        }
+
+        .top-star {
+            font-size: 2.6rem;
+            cursor: pointer;
+            z-index: 5;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 0 8px var(--gold));
+            line-height: 1;
+            margin-bottom: -10px;
+            user-select: none;
+        }
+        .top-star:active {
+            transform: scale(1.2);
+        }
+
+        .tree-body {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .tree-layer {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: solid transparent;
+            border-right: solid transparent;
+            border-bottom: solid var(--tree-green);
+        }
+
+        .layer-1 {
+            top: 0;
+            border-left-width: 65px;
+            border-right-width: 65px;
+            border-bottom-width: 95px;
+            z-index: 3;
+        }
+        .layer-2 {
+            top: 70px;
+            border-left-width: 95px;
+            border-right-width: 95px;
+            border-bottom-width: 115px;
+            z-index: 2;
+        }
+        .layer-3 {
+            top: 160px;
+            border-left-width: 125px;
+            border-right-width: 125px;
+            border-bottom-width: 135px;
+            z-index: 1;
+        }
+
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            width: 30px;
+            height: 35px;
+            background: #8b5a2b;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px;
+        }
+
+        /* Dopadové zóny na stromčeku (kam sa kliknutím umiestňujú ozdoby) */
+        .tree-slot {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 6;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .tree-slot:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .tree-slot.filled {
+            border: 2px solid #fff;
+            border-style: solid;
+            animation: pulse-light 3s infinite alternate;
+        }
+
+        @keyframes pulse-light {
+            0% { box-shadow: 0 0 6px #ffeb3b; background-color: #ffeb3b; }
+            50% { box-shadow: 0 0 12px #ff9800; background-color: #ff9800; }
+            100% { box-shadow: 0 0 6px #e0f7fa; background-color: #b2ebf2; }
+        }
+
+        /* Panel so zoznamom ozdôb dole na zemi */
+        .shelf-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            z-index: 10;
+            min-height: 60px;
+            align-items: center;
+        }
+
+        .shelf-title {
+            width: 100%;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+
+        /* Ozdoby na výber */
+        .inventory-item {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.2s, background 0.2s;
+            user-select: none;
+        }
+
+        .inventory-item:hover {
+            transform: scale(1.15);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .inventory-item.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+            transform: scale(1.15);
+        }
+
+        .inventory-item.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* Modálne okno výhry */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 17, 40, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal h2 {
+            color: var(--gold);
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .modal p {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            color: #e2e8f0;
+        }
+
+        .btn-restart {
+            background: var(--gold);
+            color: #0a1128;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            min-height: 44px;
+            min-width: 44px;
+            transition: transform 0.2s;
+        }
+
+        .btn-restart:active {
+            transform: scale(0.95);
+        }
+
+        /* Padajúci snehuliak z hviezdy */
+        .falling-snowman {
+            position: absolute;
+            font-size: 1.8rem;
+            z-index: 20;
+            pointer-events: none;
+            transition: transform 1s ease-in;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎄 Zdobenie stromčeku 🎄</h1>
+        <div class="counter" id="counterText">Rozsvietené: 0 / 15</div>
+    </header>
+
+    <div class="game-container" id="gameContainer">
+        <!-- Pozadie hviezdy -->
+        <div style="position: absolute; top: 15px; left: 25px; font-size: 1rem; color: #ffd700; opacity: 0.6;">✨</div>
+        <div style="position: absolute; top: 55px; right: 35px; font-size: 0.8rem; color: #ffd700; opacity: 0.8;">✨</div>
+        <div style="position: absolute; top: 120px; left: 50px; font-size: 1.2rem; color: #ffd700; opacity: 0.5;">✨</div>
+        <div style="position: absolute; top: 80px; right: 70px; font-size: 1.1rem; color: #ffd700; opacity: 0.7;">✨</div>
+
+        <!-- Škriatok Félix -->
+        <div class="elf-bubble" id="elfBubble">Klikni na ozdobu dole, potom na stromček! 🌟</div>
+        <div class="elf" id="elfChar" title="Škriatok Félix">🧝‍♂️</div>
+
+        <!-- Stromček -->
+        <div class="tree-wrapper">
+            <div class="top-star" id="topStar" title="Veľká zlatá hviezda">⭐</div>
+            <div class="tree-body">
+                <div class="tree-layer layer-1"></div>
+                <div class="tree-layer layer-2"></div>
+                <div class="tree-layer layer-3"></div>
+                <div class="trunk"></div>
+
+                <!-- 15 Miest (slotov) na stromčeku -->
+                <div class="tree-slot" data-slot="0" style="top: 30px; left: 113px;"></div>
+                
+                <div class="tree-slot" data-slot="1" style="top: 75px; left: 95px;"></div>
+                <div class="tree-slot" data-slot="2" style="top: 85px; left: 135px;"></div>
+                
+                <div class="tree-slot" data-slot="3" style="top: 110px; left: 75px;"></div>
+                <div class="tree-slot" data-slot="4" style="top: 115px; left: 113px;"></div>
+                <div class="tree-slot" data-slot="5" style="top: 120px; left: 155px;"></div>
+
+                <div class="tree-slot" data-slot="6" style="top: 160px; left: 41px;"></div>
+                <div class="tree-slot" data-slot="7" style="top: 160px; left: 77px;"></div>
+                <div class="tree-slot" data-slot="8" style="top: 160px; left: 113px;"></div>
+                <div class="tree-slot" data-slot="9" style="top: 160px; left: 149px;"></div>
+                <div class="tree-slot" data-slot="10" style="top: 160px; left: 185px;"></div>
+
+                <div class="tree-slot" data-slot="11" style="top: 235px; left: 45px;"></div>
+                <div class="tree-slot" data-slot="12" style="top: 235px; left: 90px;"></div>
+                <div class="tree-slot" data-slot="13" style="top: 235px; left: 135px;"></div>
+                <div class="tree-slot" data-slot="14" style="top: 235px; left: 180px;"></div>
+            </div>
+        </div>
+
+        <div class="ground"></div>
+
+        <!-- Výherné okno -->
+        <div class="modal" id="winModal">
+            <h2>✨ Úspešne dokončené! ✨</h2>
+            <p id="wishText">nech máte zemiakového šalátu dosť :)</p>
+            <p style="font-size: 0.95rem; color: var(--gold); margin-top: -10px; margin-bottom: 20px;">veselé vianoce od 1.D</p>
+            <button class="btn-restart" id="restartBtn">Hrať znova</button>
+        </div>
+    </div>
+
+    <!-- Inventár ozdôb na zemi (15 ks) -->
+    <div class="shelf-container" id="shelfContainer">
+        <div class="shelf-title">Ozdoby na zemi (klikni na ozdobu a umiestni ju na stromček):</div>
+        <!-- Vytvorí sa dynamicky cez JS -->
+    </div>
+
+    <script>
+        // Generovanie padajúceho snehu v pozadí
+        const snowContainer = document.createElement('div');
+        snowContainer.className = 'snow-container';
+        snowContainer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(snowContainer);
+        const numberOfSnowflakes = 30;
+
+        for (let i = 0; i < numberOfSnowflakes; i++) {
+            const sf = document.createElement('div');
+            sf.classList.add('snowflake');
+            sf.style.left = `${Math.random() * 100}vw`;
+            sf.style.width = `${Math.random() * 4 + 2}px`;
+            sf.style.height = sf.style.width;
+            sf.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            sf.style.animationDelay = `-${Math.random() * 5}s`; // záporné = sneh padá už od začiatku
+            snowContainer.appendChild(sf);
+        }
+
+        // Dáta ozdôb (všetky farby guličkových ozdôb + teplé svetielka)
+        const ornamentTypes = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠', '🌟', '❄️', '🏮', '💫', '🔴', '🔵', '🟢', '🟡', '🟣'];
+        
+        const shelfContainer = document.getElementById('shelfContainer');
+        const counterText = document.getElementById('counterText');
+        const winModal = document.getElementById('winModal');
+        const restartBtn = document.getElementById('restartBtn');
+        const topStar = document.getElementById('topStar');
+        const elfBubble = document.getElementById('elfBubble');
+        const elfChar = document.getElementById('elfChar');
+        const gameContainer = document.getElementById('gameContainer');
+        const treeSlots = document.querySelectorAll('.tree-slot');
+
+        let selectedOrnamentEmoji = null;
+        let selectedInventoryElement = null;
+        let litCount = 0;
+        let starClickCount = 0;
+        const totalOrnaments = treeSlots.length;
+
+        const messages = [
+            "Klikni na ozdobu dole, potom na stromček! 🌟",
+            "Super, pokračuj ďalej! 🎄",
+            "Félix sa teší, stromček krásne žiari! ✨",
+            "Už len kúsok a máme to hotové! 🎁",
+            "Skvelá práca! Už takmer všetko svieti! ❄️"
+        ];
+
+        // Inicializácia inventára ozdôb na zemi
+        function initInventory() {
+            const titleHTML = shelfContainer.querySelector('.shelf-title').outerHTML;
+            shelfContainer.innerHTML = titleHTML;
+
+            ornamentTypes.forEach((emoji, index) => {
+                const item = document.createElement('div');
+                item.classList.add('inventory-item');
+                item.textContent = emoji;
+                item.dataset.index = index;
+                
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.inventory-item').forEach(el => el.classList.remove('selected'));
+                    item.classList.add('selected');
+                    selectedOrnamentEmoji = emoji;
+                    selectedInventoryElement = item;
+                    elfBubble.textContent = "Teraz klikni na prázdne miesto na stromčeku! 🎄";
+                });
+
+                shelfContainer.appendChild(item);
+            });
+        }
+
+        initInventory();
+
+        // Kliknutie na sloty stromčeka
+        treeSlots.forEach(slot => {
+            slot.addEventListener('click', () => {
+                if (selectedOrnamentEmoji && !slot.classList.contains('filled')) {
+                    slot.classList.add('filled');
+                    slot.textContent = selectedOrnamentEmoji;
+                    
+                    selectedInventoryElement.classList.add('used');
+                    selectedInventoryElement.classList.remove('selected');
+                    
+                    selectedOrnamentEmoji = null;
+                    selectedInventoryElement = null;
+                    litCount++;
+
+                    counterText.textContent = `Rozsvietené: ${litCount} / ${totalOrnaments}`;
+
+                    let msgIndex = Math.floor((litCount / totalOrnaments) * (messages.length - 1));
+                    elfBubble.textContent = messages[msgIndex];
+
+                    if (litCount === totalOrnaments) {
+                        setTimeout(() => {
+                            winModal.classList.add('show');
+                            elfBubble.textContent = "Jupí! Stromček je nádherne ozdobený! 🎄🎉";
+                        }, 400);
+                    }
+                } else if (!selectedOrnamentEmoji && !slot.classList.contains('filled')) {
+                    elfBubble.textContent = "Najprv vyber ozdobu dole na zemi! 👇";
+                }
+            });
+        });
+
+        // Tajné prekvapenie: kliknutie 3x na hviezdu
+        topStar.addEventListener('click', () => {
+            starClickCount++;
+            if (starClickCount === 3) {
+                const snowman = document.createElement('div');
+                snowman.classList.add('falling-snowman');
+                snowman.innerHTML = '⛄';
+                snowman.style.left = '130px';
+                snowman.style.top = '55px';
+                gameContainer.appendChild(snowman);
+
+                setTimeout(() => {
+                    snowman.style.transform = 'translateY(350px) rotate(360deg)';
+                }, 50);
+
+                elfBubble.textContent = "Wau, z hviezdy vypadol snehuliak! ☃️";
+
+                setTimeout(() => {
+                    snowman.remove();
+                }, 1100);
+            } else if (starClickCount > 3) {
+                starClickCount = 1;
+            }
+        });
+
+        // Kliknutie na škriatka
+        elfChar.addEventListener('click', () => {
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            elfBubble.textContent = randomMsg;
+        });
+
+        // Reštart hry
+        restartBtn.addEventListener('click', () => {
+            treeSlots.forEach(slot => {
+                slot.classList.remove('filled');
+                slot.textContent = '';
+            });
+            litCount = 0;
+            starClickCount = 0;
+            selectedOrnamentEmoji = null;
+            selectedInventoryElement = null;
+            counterText.textContent = `Rozsvietené: 0 / ${totalOrnaments}`;
+            winModal.classList.remove('show');
+            initInventory();
+            elfBubble.textContent = "Ideme odznova! Vyber ozdobu dole. 🌟";
+        });
+    </script>
+</body>
+</html>

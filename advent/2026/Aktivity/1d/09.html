@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočné pexeso</title>
+    <style>
+        :root {
+            --bg-color: #0f251e;
+            --card-back: #1b4332;
+            --card-front: #f8f9fa;
+            --accent-color: #d4af37;
+            --text-color: #ffffff;
+            --red-color: #b71c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background-image: radial-gradient(circle, #1b4332 0%, #0f251e 100%);
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--accent-color);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background-color: var(--card-back);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            user-select: none;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            border: 2px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .card:active {
+            transform: scale(0.95);
+        }
+
+        .card.flipped, .card.matched {
+            background-color: var(--card-front);
+            border-color: var(--accent-color);
+            transform: rotateY(180deg);
+        }
+
+        .card .content {
+            display: none;
+        }
+
+        .card.flipped .content, .card.matched .content {
+            display: block;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #0f251e;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: opacity 0.2s, transform 0.1s;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Modal / Overlay pre výhru */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1b4332;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 350px;
+            width: 100%;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 450px) {
+            .grid {
+                gap: 8px;
+            }
+            .card {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎄 Vianočné pexeso 🦌</h1>
+        <p class="subtitle">Nájdi všetky dvojice vianočných symbolov!</p>
+
+        <div class="stats">
+            <div>Pokusy: <span id="attempts">0</span></div>
+            <div>Nájdené: <span id="matches">0</span> / 10</div>
+        </div>
+
+        <div class="grid" id="gameGrid"></div>
+
+        <button class="btn" id="restartBtn" style="display: none;">Hrať znova</button>
+    </div>
+
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2>🎉 Gratulácia! 🛷</h2>
+            <p>Úspešne si našiel/a všetky dvojice na <span id="finalAttempts">0</span> pokusov. Vianočná atmosféra je tu!</p>
+            <button class="btn" id="modalRestartBtn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        // Presne stanovené symboly: 🦌 🎄 🛷 🔔 (4 symboly, potrebných 10 dvojíc = 20 kariet)
+        // Keďže máme 4 špecifické symboly a chceme 10 dvojíc (20 kariet), zopakujeme ich tak, aby tvorili páry.
+        const baseSymbols = ['🦌', '🎄', '🛷', '🔔'];
+        let symbols = [];
+        
+        // Vytvorenie 10 dvojíc (20 kariet) z 4 základných symbolov
+        for (let i = 0; i < 10; i++) {
+            symbols.push(baseSymbols[i % baseSymbols.length]);
+            symbols.push(baseSymbols[i % baseSymbols.length]);
+        }
+
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let attempts = 0;
+        let isChecking = false;
+
+        const grid = document.getElementById('gameGrid');
+        const attemptsDisplay = document.getElementById('attempts');
+        const matchesDisplay = document.getElementById('matches');
+        const restartBtn = document.getElementById('restartBtn');
+        const winModal = document.getElementById('winModal');
+        const finalAttempts = document.getElementById('finalAttempts');
+        const modalRestartBtn = document.getElementById('modalRestartBtn');
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame() {
+            grid.innerHTML = '';
+            matchedPairs = 0;
+            attempts = 0;
+            flippedCards = [];
+            isChecking = false;
+            attemptsDisplay.textContent = attempts;
+            matchesDisplay.textContent = matchedPairs;
+            winModal.style.display = 'none';
+            restartBtn.style.display = 'block';
+
+            const shuffledSymbols = shuffle([...symbols]);
+
+            shuffledSymbols.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+
+                const content = document.createElement('span');
+                content.classList.add('content');
+                content.textContent = symbol;
+                card.appendChild(content);
+
+                card.addEventListener('click', () => handleCardClick(card));
+                grid.appendChild(card);
+            });
+        }
+
+        function handleCardClick(card) {
+            if (isChecking) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            if (flippedCards.length === 2) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                attempts++;
+                attemptsDisplay.textContent = attempts;
+                
+                const [card1, card2] = flippedCards;
+
+                if (card1.dataset.symbol === card2.dataset.symbol) {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    matchedPairs++;
+                    matchesDisplay.textContent = matchedPairs;
+                    flippedCards = [];
+
+                    if (matchedPairs === 10) {
+                        setTimeout(() => {
+                            finalAttempts.textContent = attempts;
+                            winModal.style.display = 'flex';
+                        }, 400);
+                    }
+                } else {
+                    isChecking = true;
+                    setTimeout(() => {
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                        flippedCards = [];
+                        isChecking = false;
+                    }, 1000); // 1 sekunda pauza podľa zadania
+                }
+            }
+        }
+
+        restartBtn.addEventListener('click', initGame);
+        modalRestartBtn.addEventListener('click', initGame);
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

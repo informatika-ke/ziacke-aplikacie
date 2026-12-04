@@ -1,6 +1,7 @@
 // Vydáva zverejnenú aktivitu adventného okienka. Kontrola času je TU, na serveri:
 // budúci deň nikdy nevydá (ani pri priamej adrese), bez ohľadu na hodiny v prehliadači.
 import { uloziste } from '../lib/uloziste.js';
+import { nacitajZRepa } from '../lib/repo-aktivity.js';
 import { platnyDen, odomknuteDni, strana, esc, HLAVICKY_AKTIVITY, PLACEHOLDER_TEXT } from '../lib/pristup.js';
 
 export async function GET(request) {
@@ -11,9 +12,10 @@ export async function GET(request) {
   const odomknute = await odomknuteDni(request);
   if (id.den > odomknute) return strana(`Toto okienko sa otvorí ${id.den}. decembra o polnoci. 🔒`, 404);
 
-  let html = null;
+  // 1. aktivita z repozitára, 2. až potom úložisko (Blob) pre dni, ktoré v repozitári chýbajú
+  let html = await nacitajZRepa(id.trieda, id.den);
   try {
-    html = await uloziste.nacitajVydane(id.trieda, id.den);
+    if (html === null) html = await uloziste.nacitajVydane(id.trieda, id.den);
   } catch (e) {
     return strana('Aktivitu sa teraz nepodarilo načítať. Skús to o chvíľu.', 503);
   }

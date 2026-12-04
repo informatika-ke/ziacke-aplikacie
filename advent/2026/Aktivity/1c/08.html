@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Čarovné pexeso so Sofiou</title>
+<style>
+:root {
+  --purple: #7138a5;
+  --deep: #40205f;
+  --pink: #ffb5dc;
+  --light: #fff0fa;
+  --green: #16864d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--deep);
+  background:
+    radial-gradient(circle at 10% 10%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 30%, #fff 0 2px, transparent 3px),
+    linear-gradient(145deg, #e7d4ff, #ffd9ed 55%, #e6dfff);
+  background-size: 90px 90px, 130px 130px, auto;
+  padding: 22px 14px 35px;
+}
+main {
+  width: min(620px, 100%);
+  margin: auto;
+  text-align: center;
+}
+h1 {
+  color: #7138a5;
+  font-size: clamp(25px, 6vw, 38px);
+  margin: 8px 0;
+}
+.subtitle { margin: 5px 0 15px; }
+.mascot {
+  font-size: 65px;
+  display: inline-block;
+  animation: float 2.5s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+.mascot-name {
+  font-weight: 800;
+  color: #8a43a7;
+  margin-top: -4px;
+}
+.panel {
+  background: rgba(255,255,255,.83);
+  border: 2px solid white;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 8px 25px #693a8720;
+  margin: 15px 0;
+}
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 750;
+  color: #63328d;
+}
+.stat {
+  background: #f8e9ff;
+  border-radius: 13px;
+  padding: 10px 15px;
+  min-width: 115px;
+}
+.stat span {
+  display: block;
+  font-size: 22px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 18px auto;
+}
+.card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 16px;
+  background: #ffb5dc;
+  color: #7138a5;
+  box-shadow: 0 4px 0 #d77fb7;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .2s, background .2s;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.card:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.card:focus-visible, button:focus-visible {
+  outline: 3px solid #7138a5;
+  outline-offset: 3px;
+}
+.card .back {
+  font-size: clamp(10px, 2.3vw, 14px);
+  font-weight: 850;
+  padding: 3px;
+}
+.card .front {
+  display: none;
+  font-size: clamp(31px, 9vw, 54px);
+}
+.card.revealed, .card.matched {
+  background: #fff;
+  box-shadow: 0 4px 0 #d8b5ee;
+  cursor: default;
+}
+.card.revealed .front, .card.matched .front {
+  display: block;
+}
+.card.revealed .back, .card.matched .back {
+  display: none;
+}
+.card.matched {
+  background: #e6ffed;
+  box-shadow: 0 4px 0 #8ed3a4;
+  animation: pop .35s ease;
+}
+@keyframes pop {
+  50% { transform: scale(1.1); }
+}
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+button.action {
+  min-height: 48px;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 30px;
+  background: #7138a5;
+  color: white;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #49246d;
+}
+button.action:hover { background: #8c50bd; }
+button.action:active { transform: translateY(2px); }
+.message {
+  min-height: 28px;
+  font-weight: 700;
+  color: #7138a5;
+  margin: 12px 0;
+}
+.win {
+  display: none;
+  background: #d8ffe3;
+  color: #126b3a;
+  border: 2px solid #79d69a;
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 16px;
+  animation: pop .5s ease;
+}
+.win h2 { margin: 0 0 8px; }
+.win .big { font-size: 36px; }
+.kiss {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  font-size: 36px;
+  animation: kissFly .9s ease-out forwards;
+}
+@keyframes kissFly {
+  0% { opacity: 0; transform: scale(.3) translateY(20px); }
+  35% { opacity: 1; transform: scale(1.3) translateY(-20px); }
+  100% { opacity: 0; transform: scale(.7) translateY(-100px) rotate(20deg); }
+}
+footer {
+  font-size: 13px;
+  opacity: .8;
+  margin-top: 18px;
+}
+@media(max-width: 380px) {
+  .board { gap: 7px; }
+  .card { border-radius: 11px; }
+  .panel { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="mascot" aria-label="Kapybara Sofia">🦫</div>
+  <div class="mascot-name">Kapybara Sofia</div>
+  <h1>✨ Čarovné pexeso ✨</h1>
+  <p class="subtitle">Vitaj vo vianočnom svete emoji! 💜<br>
+  Nájdi všetkých 8 dvojíc a získaj Sofiinu pusu!</p>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat">🎯 Pokusy<span id="attempts">0</span></div>
+      <div class="stat">💖 Dvojice<span id="pairs">0 / 8</span></div>
+    </div>
+
+    <div class="board" id="board" aria-label="Hracia plocha"></div>
+
+    <div class="message" id="message" aria-live="polite">
+      Vyber dve kartičky a nájdi rovnaké emoji!
+    </div>
+
+    <div class="buttons">
+      <button class="action" id="restart">🔄 Hrať znova</button>
+    </div>
+
+    <div class="win" id="win" aria-live="polite">
+      <div class="big">🎉 💖 🦫 💖 🎉</div>
+      <h2>ÚŽASNÉ! VŠETKY DVOJICE! 🌟</h2>
+      <p>Sofia je na teba veľmi pyšná!</p>
+      <p>Podarilo sa ti nájsť všetky dvojice na <strong id="finalAttempts">0</strong> pokusov.</p>
+      <p>Posiela ti obrovskú pusu! 💋</p>
+      <div class="big">💋 💋 💋</div>
+      <button class="action" id="again">Hrať znova 🎮</button>
+    </div>
+  </section>
+
+  <footer>❄️ Veľa šťastia a čarovnú zábavu praje Sofia! ❄️</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const symbols = [
+    "😍", "💖", "😸", "🐾",
+    "🙈", "🐣", "⭐", "🦫"
+  ];
+
+  const board = document.getElementById("board");
+  const attemptsEl = document.getElementById("attempts");
+  const pairsEl = document.getElementById("pairs");
+  const message = document.getElementById("message");
+  const win = document.getElementById("win");
+  const finalAttempts = document.getElementById("finalAttempts");
+
+  let first = null;
+  let second = null;
+  let attempts = 0;
+  let pairs = 0;
+  let locked = false;
+  let timer = null;
+  let cards = [];
+
+  function shuffle(array) {
+    const result = [...array];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function updateStats() {
+    attemptsEl.textContent = attempts;
+    pairsEl.textContent = pairs + " / 8";
+  }
+
+  function sendKiss(card) {
+    const rect = card.getBoundingClientRect();
+    const kiss = document.createElement("div");
+    kiss.className = "kiss";
+    kiss.textContent = "💋";
+    kiss.style.left = (rect.left + rect.width / 2 - 18) + "px";
+    kiss.style.top = (rect.top + rect.height / 2 - 18) + "px";
+    document.body.appendChild(kiss);
+    kiss.addEventListener("animationend", () => kiss.remove());
+  }
+
+  function flip(card) {
+    if (locked || card.classList.contains("revealed") ||
+        card.classList.contains("matched")) return;
+
+    card.classList.add("revealed");
+    card.setAttribute("aria-label", "Odkrytá kartička " + card.dataset.symbol);
+
+    if (!first) {
+      first = card;
+      message.textContent = "Teraz nájdi druhú rovnakú kartičku! 💜";
+      return;
+    }
+
+    second = card;
+    attempts++;
+    updateStats();
+
+    if (first.dataset.symbol === second.dataset.symbol) {
+      first.classList.add("matched");
+      second.classList.add("matched");
+      first.disabled = true;
+      second.disabled = true;
+
+      pairs++;
+      updateStats();
+      sendKiss(first);
+      sendKiss(second);
+
+      first = null;
+      second = null;
+
+      if (pairs === 8) {
+        message.textContent = "Našla si všetky dvojice! ✨";
+        win.style.display = "block";
+        finalAttempts.textContent = attempts;
+      } else {
+        message.textContent = "Výborne! Našla si dvojicu! 💋 Pokračuj!";
+      }
+    } else {
+      locked = true;
+      message.textContent = "Ups! Tieto emoji nie sú rovnaké. Skús znova!";
+
+      timer = setTimeout(() => {
+        first.classList.remove("revealed");
+        second.classList.remove("revealed");
+        first.setAttribute("aria-label", "Zakrytá kartička");
+        second.setAttribute("aria-label", "Zakrytá kartička");
+        first = null;
+        second = null;
+        locked = false;
+        timer = null;
+        message.textContent = "Skús nájsť ďalšiu dvojicu! ⭐";
+      }, 900);
+    }
+  }
+
+  function newGame() {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+
+    first = null;
+    second = null;
+    attempts = 0;
+    pairs = 0;
+    locked = false;
+
+    updateStats();
+    win.style.display = "none";
+    message.textContent = "Vyber dve kartičky a nájdi rovnaké emoji!";
+
+    const deck = shuffle([...symbols, ...symbols]);
+    board.innerHTML = "";
+
+    cards = deck.map((symbol, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.dataset.symbol = symbol;
+      card.setAttribute("aria-label", "Zakrytá kartička " + (index + 1));
+      card.innerHTML =
+        '<span class="back">Pexeso emogi</span>' +
+        '<span class="front" aria-hidden="true">' + symbol + '</span>';
+
+      card.addEventListener("click", () => flip(card));
+      board.appendChild(card);
+      return card;
+    });
+  }
+
+  document.getElementById("restart").addEventListener("click", newGame);
+  document.getElementById("again").addEventListener("click", newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>

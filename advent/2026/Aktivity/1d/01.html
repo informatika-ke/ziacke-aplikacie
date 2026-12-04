@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mikulášove stratené darčeky ❄️</title>
+<style>
+*{box-sizing:border-box}
+:root{--pink:#f6a6d8;--purple:#633b91;--dark:#321b53;--light:#fff4ff}
+body{
+ margin:0;min-height:100vh;font-family:system-ui,sans-serif;
+ color:var(--dark);text-align:center;
+ background:linear-gradient(145deg,#f9d9f1,#d9c6ff 55%,#b7a5ef);
+ overflow-x:hidden
+}
+header{padding:25px 12px 10px}
+h1{font-size:clamp(25px,5vw,42px);margin:5px;color:#633b91;text-shadow:2px 3px #fff}
+.subtitle{font-size:16px;margin:8px auto;max-width:650px}
+.story{
+ max-width:650px;margin:10px auto;padding:12px 18px;
+ background:#ffffffb8;border:2px solid white;border-radius:20px;
+ box-shadow:0 5px 18px #714b9630
+}
+.mascot{font-size:45px;margin:4px}
+.stats{
+ display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px
+}
+.stat{
+ background:#fff;border:2px solid #edb3e1;border-radius:16px;
+ padding:9px 20px;font-weight:700;min-width:115px
+}
+.board-wrap{
+ width:min(94vw,650px);margin:15px auto 20px;padding:12px;
+ background:linear-gradient(135deg,#a77bd4,#e6a9df,#bca0ee);
+ border:4px solid #fff;border-radius:38px;
+ box-shadow:0 12px 30px #67448c55;
+ position:relative
+}
+.board-wrap:before{
+ content:"❄️";position:absolute;top:-23px;left:-16px;font-size:35px;
+ filter:drop-shadow(0 2px 2px #fff)
+}
+.board-wrap:after{
+ content:"❄️";position:absolute;bottom:-20px;right:-14px;font-size:35px
+}
+.board{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:8px
+}
+.card{
+ border:2px solid #fff;border-radius:15px;
+ min-width:0;aspect-ratio:1/1;
+ background:linear-gradient(145deg,#f8a8d7,#df76ba);
+ color:white;font-size:clamp(23px,5.5vw,43px);
+ cursor:pointer;box-shadow:0 4px 7px #512b7640;
+ display:flex;align-items:center;justify-content:center;
+ transition:transform .25s,background .25s;
+ touch-action:manipulation
+}
+.card:active{transform:scale(.94)}
+.card .back{font-size:clamp(24px,5vw,38px)}
+.card.flipped,.card.matched{
+ background:linear-gradient(145deg,#fff,#f8e9ff);
+ border-color:#a77bd4;color:#633b91;cursor:default
+}
+.card.matched{background:#f2e6ff;border-color:#a27acb;opacity:.85}
+.card:disabled{cursor:default}
+.controls{padding:8px 12px 30px}
+button.action{
+ min-height:48px;padding:11px 25px;border:0;border-radius:30px;
+ background:#7548a4;color:white;font-size:16px;font-weight:700;
+ cursor:pointer;box-shadow:0 4px 10px #54327455;
+ margin:5px
+}
+button.action:hover{background:#59327f}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.message{
+ display:none;max-width:570px;margin:15px auto 25px;padding:22px;
+ background:#fff;border:3px solid #e7a4d9;border-radius:25px;
+ box-shadow:0 8px 25px #65438a44
+}
+.message.show{display:block;animation:pop .5s ease}
+.message h2{color:#7548a4}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.snow-layer{
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;
+ z-index:10;display:none
+}
+.snow-layer.active{display:block}
+.snowflake{
+ position:absolute;top:-30px;color:white;
+ text-shadow:0 0 8px #fff;font-size:17px;
+ animation:fall linear infinite
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
+}
+footer{padding:5px 12px 25px;color:#573879;font-weight:600}
+@media(max-width:400px){
+ .board{gap:5px}
+ .board-wrap{padding:8px;border-radius:25px}
+ .card{border-radius:11px}
+ .stat{padding:8px 12px;min-width:100px}
+}
+</style>
+</head>
+<body>
+
+<div class="snow-layer" id="snow" aria-hidden="true"></div>
+
+<header>
+ <div class="mascot">🎅🏻🎁✨</div>
+ <h1>❄️ Mikulášove stratené darčeky ❄️</h1>
+ <p class="subtitle">Čarovné vianočné pexeso pre šikovných detektívov!</p>
+</header>
+
+<section class="story">
+ <strong>📖 Vianočný príbeh</strong>
+ <p>Mikulas hlada darceky aby ich mohol ukradnut!</p>
+ <p>Mikulas Cecil je strateny a potrebuje tvoju pomoc.</p>
+ <p>Pomôž mu nájsť všetky darčeky a odhaliť ukryté dvojice!</p>
+</section>
+
+<div class="stats">
+ <div class="stat">🎯 Pokusy: <span id="moves">0</span></div>
+ <div class="stat">🎁 Dvojice: <span id="pairs">0</span> / 10</div>
+ <div class="stat">⏳ Zostáva: <span id="remaining">10</span></div>
+</div>
+
+<main>
+ <div class="board-wrap">
+  <div class="board" id="board" aria-label="Vianočné pexeso"></div>
+ </div>
+</main>
+
+<div class="message" id="win" role="status" aria-live="polite">
+ <div style="font-size:55px">🎅🏻🎁🎄</div>
+ <h2>Hurá! Všetky darčeky sú nájdené!</h2>
+ <p>Mikulas nasiel darceky a vsetky ich ukradol! 🎁</p>
+ <p id="result"></p>
+ <h2>Veselé vianoce praje 1.D ❤️</h2>
+ <p>Nech sú tvoje Vianoce plné kúziel, radosti a prekvapení!</p>
+ <button class="action" onclick="newGame()">🎄 Hrať znova</button>
+</div>
+
+<div class="controls">
+ <button class="action" onclick="newGame()">🔄 Nová hra</button>
+</div>
+
+<footer>✨ Vyčaruj si krásne Vianoce! ✨</footer>
+
+<script>
+const symbols=[
+ '🎁','🎁',
+ '❄️','❄️',
+ '⭐','⭐',
+ '🌙','🌙',
+ '🎄','🎄',
+ '🎅🏻','🎅🏻',
+ '🔴','🔴',
+ '⛄','⛄',
+ '🎁','🎁',
+ '❄️','❄️'
+];
+
+let deck=[];
+let first=null;
+let second=null;
+let locked=false;
+let moves=0;
+let pairs=0;
+let snowStarted=false;
+let lockTimer=null;
+
+const board=document.getElementById('board');
+const movesEl=document.getElementById('moves');
+const pairsEl=document.getElementById('pairs');
+const remainingEl=document.getElementById('remaining');
+const win=document.getElementById('win');
+
+function shuffle(array){
+ for(let i=array.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [array[i],array[j]]=[array[j],array[i]];
+ }
+ return array;
+}
+
+function startSnow(){
+ if(snowStarted)return;
+ snowStarted=true;
+ const snow=document.getElementById('snow');
+ snow.classList.add('active');
+ for(let i=0;i<45;i++){
+  const flake=document.createElement('span');
+  flake.className='snowflake';
+  flake.textContent='❄';
+  flake.style.left=Math.random()*100+'%';
+  flake.style.animationDuration=(4+Math.random()*7)+'s';
+  flake.style.animationDelay=(-Math.random()*10)+'s';
+  flake.style.fontSize=(10+Math.random()*18)+'px';
+  snow.appendChild(flake);
+ }
+}
+
+function updateStats(){
+ movesEl.textContent=moves;
+ pairsEl.textContent=pairs;
+ remainingEl.textContent=10-pairs;
+}
+
+function createCard(symbol,index){
+ const card=document.createElement('button');
+ card.className='card';
+ card.type='button';
+ card.setAttribute('aria-label','Zakrytá kartička');
+ card.innerHTML='<span class="back">⛄</span>';
+ card.addEventListener('click',()=>flipCard(card,symbol,index));
+ return card;
+}
+
+function flipCard(card,symbol,index){
+ if(locked||card.classList.contains('flipped')||
+    card.classList.contains('matched'))return;
+
+ startSnow();
+
+ card.classList.add('flipped');
+ card.textContent=symbol;
+ card.setAttribute('aria-label','Odkrytá kartička '+symbol);
+
+ if(!first){
+  first={card,symbol,index};
+  return;
+ }
+
+ second={card,symbol,index};
+ moves++;
+ updateStats();
+
+ if(first.symbol===second.symbol){
+  first.card.classList.add('matched');
+  second.card.classList.add('matched');
+  first.card.disabled=true;
+  second.card.disabled=true;
+  first=null;
+  second=null;
+  pairs++;
+  updateStats();
+
+  if(pairs===10){
+   setTimeout(showWin,450);
+  }
+ }else{
+  locked=true;
+  lockTimer=setTimeout(()=>{
+   if(first&&second){
+    [first,second].forEach(item=>{
+     item.card.classList.remove('flipped');
+     item.card.innerHTML='<span class="back">⛄</span>';
+     item.card.setAttribute('aria-label','Zakrytá kartička');
+    });
+   }
+   first=null;
+   second=null;
+   locked=false;
+   lockTimer=null;
+  },900);
+ }
+}
+
+function showWin(){
+ win.classList.add('show');
+ win.scrollIntoView({behavior:'smooth',block:'center'});
+ document.querySelector('.controls').style.display='none';
+}
+
+function newGame(){
+ if(lockTimer!==null){
+  clearTimeout(lockTimer);
+  lockTimer=null;
+ }
+ deck=shuffle([...symbols]);
+ first=null;
+ second=null;
+ locked=false;
+ moves=0;
+ pairs=0;
+ snowStarted=false;
+ win.classList.remove('show');
+ document.querySelector('.controls').style.display='block';
+
+ const snow=document.getElementById('snow');
+ snow.classList.remove('active');
+ snow.replaceChildren();
+
+ board.replaceChildren();
+ deck.forEach((symbol,index)=>{
+  board.appendChild(createCard(symbol,index));
+ });
+ updateStats();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+newGame();
+</script>
+</body>
+</html>

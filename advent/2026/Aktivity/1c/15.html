@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočná záchrana: Kde je Marcel?</title>
+    <style>
+        :root {
+            --bg-color: #1b3022;
+            --tree-color: #2d5a3f;
+            --tree-shadow: #1e3d2a;
+            --accent-green: #3a7a53;
+            --white: #ffffff;
+            --silver: #e2e8f0;
+            --glow-color: #ffffff;
+            --card-bg: rgba(25, 48, 33, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(white 15%, transparent 16%),
+                radial-gradient(white 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 2px solid var(--silver);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--silver);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .story-box {
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            color: #d1d5db;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            border-left: 4px solid var(--silver);
+        }
+
+        .counter {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            font-weight: bold;
+            color: #a7f3d0;
+        }
+
+        /* Vianočný stromček - štruktúra */
+        .tree-container {
+            position: relative;
+            width: 280px;
+            height: 340px;
+            margin: 0 auto 20px auto;
+        }
+
+        .star-top {
+            font-size: 2.5rem;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+            animation: pulse-star 2s infinite alternate;
+        }
+
+        @keyframes pulse-star {
+            0% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 5px #fff); }
+            100% { transform: translateX(-50%) scale(1.1); filter: drop-shadow(0 0 12px #fff); }
+        }
+
+        .tree-body {
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 120px solid transparent;
+            border-right: 120px solid transparent;
+            border-bottom: 260px solid var(--tree-color);
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+
+        .tree-trunk {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 45px;
+            background-color: #3e2723;
+            border-radius: 4px;
+        }
+
+        /* Svetielka / Ozdoby na stromčeku */
+        .light {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #4b5563;
+            border: 2px solid var(--silver);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        .light:hover {
+            transform: scale(1.15);
+        }
+
+        .light:active {
+            transform: scale(0.95);
+        }
+
+        .light.lit {
+            background-color: #ffffff;
+            box-shadow: 0 0 15px #ffffff, 0 0 25px #93c5fd;
+            border-color: #ffffff;
+        }
+
+        /* Pozície pre 15 svetielok/ozdôb */
+        /* Riadok 1 (hore) */
+        .l-1 { top: 55px; left: calc(50% - 18px); }
+        
+        /* Riadok 2 */
+        .l-2 { top: 105px; left: calc(50% - 40px); }
+        .l-3 { top: 105px; left: calc(50% + 4px); }
+
+        /* Riadok 3 */
+        .l-4 { top: 155px; left: calc(50% - 65px); }
+        .l-5 { top: 155px; left: calc(50% - 20px); }
+        .l-6 { top: 155px; left: calc(50% + 25px); }
+
+        /* Riadok 4 */
+        .l-7 { top: 205px; left: calc(50% - 85px); }
+        .l-8 { top: 205px; left: calc(50% - 40px); }
+        .l-9 { top: 205px; left: calc(50% + 5px); }
+        .l-10 { top: 205px; left: calc(50% + 50px); }
+
+        /* Riadok 5 (dole) */
+        .l-11 { top: 255px; left: calc(50% - 105px); }
+        .l-12 { top: 255px; left: calc(50% - 60px); }
+        .l-13 { top: 255px; left: calc(50% - 15px); }
+        .l-14 { top: 255px; left: calc(50% + 30px); }
+        .l-15 { top: 255px; left: calc(50% + 75px); }
+
+        /* Modálna výhra / Správa */
+        .win-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .win-content {
+            background: var(--card-bg);
+            border: 3px solid var(--silver);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .win-content h2 {
+            font-size: 1.8rem;
+            color: #6ee7b7;
+            margin-bottom: 12px;
+        }
+
+        .win-content p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--white);
+        }
+
+        .btn {
+            background-color: var(--accent-green);
+            color: var(--white);
+            border: 2px solid var(--silver);
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            min-height: 44px;
+            min-width: 44px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: #28543d;
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .elf-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Vianočná záchrana</h1>
+        <div class="story-box">
+            Elf Marcel sa stratil v lese! Rozsvieť všetkých 15 strieborných svetielok a ozdôb na stromčeku, aby našiel cestu späť domov.
+        </div>
+        
+        <div class="counter" id="counterText">Rozsvietené: 0 / 15</div>
+
+        <div class="tree-container">
+            <div class="star-top">⭐</div>
+            <div class="tree-body"></div>
+            <div class="tree-trunk"></div>
+
+            <!-- 15 svetielok / ozdôb -->
+            <div class="light l-1" onclick="lightUp(this)" data-id="1">⚪</div>
+            <div class="light l-2" onclick="lightUp(this)" data-id="2">⚪</div>
+            <div class="light l-3" onclick="lightUp(this)" data-id="3">⚪</div>
+            <div class="light l-4" onclick="lightUp(this)" data-id="4">⚪</div>
+            <div class="light l-5" onclick="lightUp(this)" data-id="5">⚪</div>
+            <div class="light l-6" onclick="lightUp(this)" data-id="6">⚪</div>
+            <div class="light l-7" onclick="lightUp(this)" data-id="7">⚪</div>
+            <div class="light l-8" onclick="lightUp(this)" data-id="8">⚪</div>
+            <div class="light l-9" onclick="lightUp(this)" data-id="9">⚪</div>
+            <div class="light l-10" onclick="lightUp(this)" data-id="10">⚪</div>
+            <div class="light l-11" onclick="lightUp(this)" data-id="11">⚪</div>
+            <div class="light l-12" onclick="lightUp(this)" data-id="12">⚪</div>
+            <div class="light l-13" onclick="lightUp(this)" data-id="13">⚪</div>
+            <div class="light l-14" onclick="lightUp(this)" data-id="14">⚪</div>
+            <div class="light l-15" onclick="lightUp(this)" data-id="15">⚪</div>
+        </div>
+    </div>
+
+    <!-- Výherné okno -->
+    <div class="win-modal" id="winModal">
+        <div class="win-content">
+            <div class="elf-icon">🧝‍♂️✨</div>
+            <h2>Veselé Vianoce!</h2>
+            <p id="winMessage">Zachránil si elfa Marcela! Si záchranca!</p>
+            <button class="btn" onclick="resetGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        let litCount = 0;
+        const totalLights = 15;
+
+        function lightUp(element) {
+            // Každé sa dá kliknutím rozsvietiť iba raz
+            if (!element.classList.contains('lit')) {
+                element.classList.add('lit');
+                element.innerHTML = '✨';
+                litCount++;
+                
+                document.getElementById('counterText').innerText = `Rozsvietené: ${litCount} / ${totalLights}`;
+
+                if (litCount === totalLights) {
+                    setTimeout(showWinModal, 400);
+                }
+            }
+        }
+
+        function showWinModal() {
+            document.getElementById('winModal').style.display = 'flex';
+        }
+
+        function resetGame() {
+            litCount = 0;
+            document.getElementById('counterText').innerText = `Rozsvietené: 0 / ${totalLights}`;
+            document.getElementById('winModal').style.display = 'none';
+
+            const lights = document.querySelectorAll('.light');
+            lights.forEach(light => {
+                light.classList.remove('lit');
+                light.innerHTML = '⚪';
+            });
+        }
+    </script>
+</body>
+</html>

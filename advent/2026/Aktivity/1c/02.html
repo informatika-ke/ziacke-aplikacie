@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočné pexeso</title>
+    <style>
+        :root {
+            --bg-color: #0d1b2a;
+            --card-back: #1b263b;
+            --card-front: #e0fbfc;
+            --accent-color: #48cae4;
+            --text-color: #caf0f8;
+            --glow-color: rgba(72, 202, 228, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #050c14, var(--bg-color));
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--glow-color);
+            margin-bottom: 5px;
+        }
+
+        .story {
+            font-size: 0.95rem;
+            color: #90e0ef;
+            max-width: 450px;
+            margin: 0 auto 10px auto;
+            line-height: 1.4;
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+            background: rgba(27, 38, 59, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(72, 202, 228, 0.3);
+            margin-bottom: 15px;
+        }
+
+        /* Pexeso Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 420px;
+            width: 100%;
+            perspective: 1000px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+            min-height: 65px;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .card-back {
+            background: radial-gradient(circle, #22334b 0%, var(--card-back) 100%);
+            border: 2px solid var(--accent-color);
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .card-front {
+            background: var(--card-front);
+            transform: rotateY(180deg);
+        }
+
+        /* Mascot & Secret */
+        .mascot-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(27, 38, 59, 0.6);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px dashed var(--accent-color);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .mascot-container:active {
+            transform: scale(0.95);
+        }
+
+        .mascot {
+            font-size: 1.8rem;
+        }
+
+        .mascot-speech {
+            font-size: 0.85rem;
+            color: #caf0f8;
+        }
+
+        /* Modal / Win Screen */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 12, 20, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #1b263b;
+            border: 2px solid var(--accent-color);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+
+        .modal-content h2 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            color: #90e0ef;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #0077b6, var(--accent-color));
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            min-height: 44px;
+            min-width: 44px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Secret Cookie Popup */
+        #secret-cookie {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #caf0f8;
+            color: #0d1b2a;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 20;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎄 Vianočné pexeso</h1>
+        <p class="story">Pomôž Santovi nájsť všetky páry v pokojnej zimnej noci!</p>
+    </header>
+
+    <div class="scoreboard">
+        <div>Pokusy: <span id="attempts">0</span></div>
+        <div>Nájdené: <span id="matches">0</span>/8</div>
+    </div>
+
+    <div class="grid" id="game-grid"></div>
+
+    <div class="mascot-container" id="mascot-box" title="Klikni na santu...">
+        <div class="mascot" id="mascot-emoji">🎅</div>
+        <div class="mascot-speech" id="mascot-text">Hó-hó-hó! Nemáš tu niekde moju sušienku?</div>
+    </div>
+
+    <!-- Win Modal -->
+    <div class="modal" id="win-modal">
+        <div class="modal-content">
+            <h2>Gratulácia!</h2>
+            <p id="win-message">Úspešne si pomohol Santovi!</p>
+            <p style="font-size: 0.9rem; margin-bottom: 15px;">Počet pokusov: <span id="final-attempts">0</span></p>
+            <button class="btn" onclick="initGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <div id="secret-cookie">🍪 Našiel si tajnú sušienku pre Santu! 🎅</div>
+
+    <script>
+        const symbols = ['🦌', '🎅', '🎄', '🎁', '⭐', '🍪', '☕', '☃️'];
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let attempts = 0;
+        let isChecking = false;
+        let santaClicks = 0;
+
+        const gridEl = document.getElementById('game-grid');
+        const attemptsEl = document.getElementById('attempts');
+        const matchesEl = document.getElementById('matches');
+        const winModal = document.getElementById('win-modal');
+        const finalAttemptsEl = document.getElementById('final-attempts');
+        const winMessageEl = document.getElementById('win-message');
+        const mascotBox = document.getElementById('mascot-box');
+        const secretCookieEl = document.getElementById('secret-cookie');
+        const mascotTextEl = document.getElementById('mascot-text');
+
+        function initGame() {
+            gridEl.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            attempts = 0;
+            isChecking = false;
+            attemptsEl.textContent = attempts;
+            matchesEl.textContent = matchedPairs;
+            winModal.classList.remove('visible');
+
+            // Duplicate symbols to make pairs and shuffle
+            cards = [...symbols, ...symbols]
+                .sort(() => Math.random() - 0.5)
+                .map((symbol, index) => ({ id: index, symbol, isFlipped: false, isMatched: false }));
+
+            cards.forEach(card => {
+                const cardBtn = document.createElement('button');
+                cardBtn.className = 'card';
+                cardBtn.setAttribute('aria-label', 'Kartička pexesa');
+                cardBtn.dataset.id = card.id;
+
+                const backFace = document.createElement('div');
+                backFace.className = 'card-face card-back';
+                backFace.innerHTML = '✨';
+
+                const frontFace = document.createElement('div');
+                frontFace.className = 'card-face card-front';
+                frontFace.textContent = card.symbol;
+
+                cardBtn.appendChild(backFace);
+                cardBtn.appendChild(frontFace);
+
+                cardBtn.addEventListener('click', () => flipCard(card.id, cardBtn));
+                gridEl.appendChild(cardBtn);
+            });
+        }
+
+        function flipCard(id, element) {
+            if (isChecking) return;
+            const clickedCard = cards.find(c => c.id === id);
+
+            if (clickedCard.isFlipped || clickedCard.isMatched) return;
+
+            clickedCard.isFlipped = true;
+            element.classList.add('flipped');
+            flippedCards.push({ id, symbol: clickedCard.symbol, element });
+
+            if (flippedCards.length === 2) {
+                attempts++;
+                attemptsEl.textContent = attempts;
+                isChecking = true;
+
+                const [first, second] = flippedCards;
+
+                if (first.symbol === second.symbol) {
+                    cards.find(c => c.id === first.id).isMatched = true;
+                    cards.find(c => c.id === second.id).isMatched = true;
+                    matchedPairs++;
+                    matchesEl.textContent = matchedPairs;
+                    flippedCards = [];
+                    isChecking = false;
+
+                    if (matchedPairs === symbols.length) {
+                        setTimeout(() => {
+                            winMessageEl.textContent = "Úspešne si pomohol Santovi!";
+                            finalAttemptsEl.textContent = attempts;
+                            winModal.classList.add('visible');
+                        }, 400);
+                    }
+                } else {
+                    setTimeout(() => {
+                        cards.find(c => c.id === first.id).isFlipped = false;
+                        cards.find(c => c.id === second.id).isFlipped = false;
+                        first.element.classList.remove('flipped');
+                        second.element.classList.remove('flipped');
+                        flippedCards = [];
+                        isChecking = false;
+                    }, 900);
+                }
+            }
+        }
+
+        // Secret Feature: 3 clicks on Santa
+        mascotBox.addEventListener('click', () => {
+            santaClicks++;
+            if (santaClicks === 3) {
+                secretCookieEl.style.display = 'block';
+                mascotTextEl.textContent = "Mňam! Moja obľúbená sušienka!";
+                setTimeout(() => {
+                    secretCookieEl.style.display = 'none';
+                    santaClicks = 0;
+                    mascotTextEl.textContent = "Hó-hó-hó! Nemáš tu niekde moju sušienku?";
+                }, 3000);
+            }
+        });
+
+        // Start game on load
+        initGame();
+    </script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paaatryk – Vianočné pexeso</title>
+  <style>
+    :root {
+      --bg-forest: #133622;
+      --bg-meadow: #1f5235;
+      --card-back: #0b2416;
+      --card-back-border: #2e7d4f;
+      --card-front: #ffffff;
+      --card-matched: #e3f5ea;
+      --text-light: #ffffff;
+      --text-dark: #102a1b;
+      --accent-green: #38a169;
+      --accent-hover: #2f855a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-meadow) 0%, var(--bg-forest) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .forest-bg {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+      background-image: 
+        radial-gradient(circle at 10% 100%, #ffffff 2px, transparent 3px),
+        radial-gradient(circle at 25% 80%, #ffffff 1.5px, transparent 2.5px),
+        radial-gradient(circle at 70% 90%, #ffffff 2px, transparent 3px),
+        radial-gradient(circle at 85% 75%, #ffffff 1.5px, transparent 2.5px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      z-index: 2;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #d8f3e3;
+      margin-bottom: 14px;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background-color: rgba(11, 36, 22, 0.75);
+      border: 1px solid var(--card-back-border);
+      padding: 10px 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-item {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      color: #8ce99a;
+      font-size: 1.2rem;
+    }
+
+    .btn {
+      background-color: var(--accent-green);
+      color: var(--text-light);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn:hover, .btn:focus-visible {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    main {
+      width: 100%;
+      max-width: 580px;
+      z-index: 2;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      width: 100%;
+      perspective: 1000px;
+      margin-bottom: 80px;
+    }
+
+    @media (max-width: 520px) {
+      .game-board {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .card {
+      aspect-ratio: 1 / 1.08;
+      min-height: 64px;
+      min-width: 44px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .card:focus-visible {
+      outline: 3px solid #ffffff;
+      border-radius: 12px;
+    }
+
+    .card.flipped,
+    .card.matched {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      cursor: default;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card-back {
+      background-color: var(--card-back);
+      border: 2px solid var(--card-back-border);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .card-back::after {
+      content: "🌲";
+      font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+      opacity: 0.7;
+    }
+
+    .card-front {
+      background-color: var(--card-front);
+      color: var(--text-dark);
+      border: 3px solid #cfe8d9;
+      transform: rotateY(180deg);
+      padding: 4px;
+    }
+
+    .card.matched .card-front {
+      background-color: var(--card-matched);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 12px rgba(140, 233, 154, 0.5);
+    }
+
+    .card-emoji {
+      font-size: clamp(1.9rem, 5.5vw, 2.8rem);
+      line-height: 1.1;
+    }
+
+    .card-label {
+      font-size: clamp(0.65rem, 1.8vw, 0.78rem);
+      font-weight: 700;
+      color: #1b4d30;
+      margin-top: 3px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .mascot-corner {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background-color: rgba(11, 36, 22, 0.9);
+      border: 2px solid #8ce99a;
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .patryk-btn {
+      background: #ffffff;
+      border: 2px solid var(--accent-green);
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      padding: 0;
+    }
+
+    .patryk-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .patryk-btn:active {
+      transform: scale(0.94);
+    }
+
+    .patryk-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 44px;
+    }
+
+    .patryk-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    .patryk-speech {
+      font-size: 0.82rem;
+      color: #b7f0c6;
+      max-width: 150px;
+    }
+
+    .secret-cabbage {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--accent-green);
+      font-weight: 700;
+      font-size: 0.85rem;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .secret-cabbage.visible {
+      display: flex;
+    }
+
+    .cabbage-emoji {
+      font-size: 1.7rem;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .win-banner {
+      display: none;
+      background-color: #ffffff;
+      color: var(--text-dark);
+      border: 4px solid var(--accent-green);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      width: 100%;
+      max-width: 460px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.4s ease;
+    }
+
+    .win-banner.visible {
+      display: block;
+    }
+
+    .win-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #133622;
+      margin-bottom: 8px;
+    }
+
+    .win-emojis {
+      font-size: 2.2rem;
+      margin: 10px 0;
+      letter-spacing: 6px;
+    }
+
+    .win-stats {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      color: #1f5235;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="forest-bg" aria-hidden="true"></div>
+
+  <header>
+    <h1>🎄 Paaatryk 🌲</h1>
+    <p class="subtitle">Nájdi všetkých 10 lesných dvojíc a dopraj Patrykovi vianočnú hostinu!</p>
+    
+    <div class="stats-bar">
+      <div class="stat-item">Pokusy: <span id="attemptsCount" class="stat-value">0</span></div>
+      <div class="stat-item">Dvojice: <span id="pairsCount" class="stat-value">0 / 10</span></div>
+      <button type="button" id="restartBtn" class="btn">Hrať znova</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="winBanner" class="win-banner" role="status" aria-live="polite">
+      <div class="win-emojis">🐰🥕🥗🙋</div>
+      <h2 class="win-title">Nachoval si Patryka!</h2>
+      <p id="winSummary" class="win-stats">Gratulujem! Všetky dvojice si našiel na 0 pokusov.</p>
+      <button type="button" id="winRestartBtn" class="btn">Hrať znova</button>
+    </div>
+
+    <div id="gameBoard" class="game-board" aria-label="Hracia plocha pexesa"></div>
+  </main>
+
+  <aside class="mascot-corner" aria-label="Maskot zajac Patryk">
+    <div id="secretCabbage" class="secret-cabbage" role="status" aria-live="polite">
+      <span class="cabbage-emoji" aria-hidden="true">🥬</span>
+      <span>Tajná kapusta!</span>
+    </div>
+    <button type="button" id="patrykBtn" class="patryk-btn" title="Zajac Patryk" aria-label="Zajac Patryk">
+      🐰
+    </button>
+    <div class="patryk-info">
+      <span class="patryk-name">Patryk</span>
+      <span id="patrykSpeech" class="patryk-speech">Hľadaj dvojice v lese!</span>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const PAIR_DEFINITIONS = [
+        { id: 1, emoji: "🐰", label: "Zajac Patryk" },
+        { id: 2, emoji: "🥕", label: "Čerstvá mrkva" },
+        { id: 3, emoji: "🥗", label: "Lesný šalát" },
+        { id: 4, emoji: "🙋", label: "Kamarát" },
+        { id: 5, emoji: "🐰🥕", label: "Patryk a mrkva" },
+        { id: 6, emoji: "🐰🥗", label: "Patryk a šalát" },
+        { id: 7, emoji: "🙋🥕", label: "Kŕmenie mrkvou" },
+        { id: 8, emoji: "🙋🥗", label: "Chystanie šalátu" },
+        { id: 9, emoji: "🥕🥗", label: "Zeleninový mix" },
+        { id: 10, emoji: "🐰🙋", label: "Patryk a kamarát" }
+      ];
+
+      let cards = [];
+      let flippedCards = [];
+      let matchedPairs = 0;
+      let attempts = 0;
+      let isLocked = false;
+      let patrykClicks = 0;
+
+      const gameBoard = document.getElementById("gameBoard");
+      const attemptsCountEl = document.getElementById("attemptsCount");
+      const pairsCountEl = document.getElementById("pairsCount");
+      const restartBtn = document.getElementById("restartBtn");
+      const winRestartBtn = document.getElementById("winRestartBtn");
+      const winBanner = document.getElementById("winBanner");
+      const winSummary = document.getElementById("winSummary");
+      const patrykBtn = document.getElementById("patrykBtn");
+      const patrykSpeech = document.getElementById("patrykSpeech");
+      const secretCabbage = document.getElementById("secretCabbage");
+
+      function shuffleArray(array) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function initGame() {
+        flippedCards = [];
+        matchedPairs = 0;
+        attempts = 0;
+        isLocked = false;
+        patrykClicks = 0;
+
+        attemptsCountEl.textContent = "0";
+        pairsCountEl.textContent = "0 / 10";
+        winBanner.classList.remove("visible");
+        secretCabbage.classList.remove("visible");
+        patrykSpeech.textContent = "Hľadaj dvojice v lese!";
+
+        const deck = [];
+        PAIR_DEFINITIONS.forEach(function (pair) {
+          deck.push({ pairId: pair.id, emoji: pair.emoji, label: pair.label });
+          deck.push({ pairId: pair.id, emoji: pair.emoji, label: pair.label });
+        });
+
+        cards = shuffleArray(deck);
+        renderBoard();
+      }
+
+      function renderBoard() {
+        gameBoard.innerHTML = "";
+
+        cards.forEach(function (cardData, index) {
+          const cardBtn = document.createElement("button");
+          cardBtn.type = "button";
+          cardBtn.className = "card";
+          cardBtn.dataset.index = String(index);
+          cardBtn.dataset.pairId = String(cardData.pairId);
+          cardBtn.setAttribute("aria-label", "Zakrytá kartička číslo " + (index + 1));
+
+          const backFace = document.createElement("div");
+          backFace.className = "card-face card-back";
+
+          const frontFace = document.createElement("div");
+          frontFace.className = "card-face card-front";
+
+          const emojiSpan = document.createElement("span");
+          emojiSpan.className = "card-emoji";
+          emojiSpan.textContent = cardData.emoji;
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "card-label";
+          labelSpan.textContent = cardData.label;
+
+          frontFace.appendChild(emojiSpan);
+          frontFace.appendChild(labelSpan);
+
+          cardBtn.appendChild(backFace);
+          cardBtn.appendChild(frontFace);
+
+          cardBtn.addEventListener("click", function () {
+            handleCardClick(cardBtn, cardData);
+          });
+
+          gameBoard.appendChild(cardBtn);
+        });
+      }
+
+      function handleCardClick(cardEl, cardData) {
+        if (isLocked) return;
+        if (cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+        cardEl.classList.add("flipped");
+        cardEl.setAttribute("aria-label", cardData.label);
+        flippedCards.push({ element: cardEl, data: cardData });
+
+        if (flippedCards.length === 2) {
+          attempts += 1;
+          attemptsCountEl.textContent = String(attempts);
+          checkMatch();
+        }
+      }
+
+      function checkMatch() {
+        const first = flippedCards[0];
+        const second = flippedCards[1];
+
+        if (first.data.pairId === second.data.pairId) {
+          first.element.classList.add("matched");
+          second.element.classList.add("matched");
+          flippedCards = [];
+          matchedPairs += 1;
+          pairsCountEl.textContent = matchedPairs + " / 10";
+          patrykSpeech.textContent = "Mňam! Výborne!";
+
+          if (matchedPairs === PAIR_DEFINITIONS.length) {
+            handleWin();
+          }
+        } else {
+          isLocked = true;
+          patrykSpeech.textContent = "Skús inú dvojicu...";
+
+          setTimeout(function () {
+            first.element.classList.remove("flipped");
+            second.element.classList.remove("flipped");
+            first.element.setAttribute("aria-label", "Zakrytá kartička");
+            second.element.setAttribute("aria-label", "Zakrytá kartička");
+            flippedCards = [];
+            isLocked = false;
+          }, 900);
+        }
+      }
+
+      function handleWin() {
+        patrykSpeech.textContent = "Nachoval si Patryka!";
+        winSummary.textContent = "Gratulujem! Našiel si všetkých 10 dvojíc na " + attempts + " pokusov.";
+        winBanner.classList.add("visible");
+        winBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      patrykBtn.addEventListener("click", function () {
+        patrykClicks += 1;
+        if (patrykClicks === 1) {
+          patrykSpeech.textContent = "Hop! Klikol si na mňa!";
+        } else if (patrykClicks === 2) {
+          patrykSpeech.textContent = "Ešte raz a niečo uvidíš...";
+        } else if (patrykClicks >= 3) {
+          secretCabbage.classList.add("visible");
+          patrykSpeech.textContent = "Jéj, čerstvá kapusta!";
+        }
+      });
+
+      restartBtn.addEventListener("click", initGame);
+      winRestartBtn.addEventListener("click", initGame);
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>

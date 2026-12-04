@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tipos - Vianočná hádanka</title>
+    <style>
+        :root {
+            --bg-color: #1a0507;
+            --container-bg: #2d0b0f;
+            --primary-red: #b31924;
+            --accent-gold: #d4af37;
+            --accent-gold-light: #f3e5ab;
+            --text-color: #fcfcfc;
+            --snow-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Padajúce snehové vločky */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: var(--snow-color);
+            font-size: 1rem;
+            user-select: none;
+            z-index: 1;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) translateX(20px);
+                opacity: 0.2;
+            }
+        }
+
+        .game-container {
+            background-color: var(--container-bg);
+            border: 3px solid var(--accent-gold);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(212, 175, 55, 0.3);
+            z-index: 10;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--accent-gold);
+            font-size: 2rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--accent-gold-light);
+            margin-bottom: 15px;
+        }
+
+        /* Sob Patrik – flexbox pre čisté usporiadanie hlavy a nosa */
+        .mascot-wrapper {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+
+        .mascot-wrapper:active {
+            transform: scale(0.9);
+        }
+
+        .mascot-box {
+            font-size: 4rem;
+            line-height: 1;
+        }
+
+        .nose {
+            font-size: 1.2rem;
+            margin-top: -1.4rem;
+            margin-left: 0.2rem;
+            display: none;
+            text-shadow: 0 0 10px red, 0 0 20px red;
+        }
+
+        .instructions {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            color: #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            height: 52px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--accent-gold);
+            border-radius: 12px;
+            background-color: #fff;
+            color: #1a0507;
+            font-weight: bold;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            box-shadow: 0 0 8px var(--accent-gold);
+        }
+
+        button {
+            background-color: var(--primary-red);
+            color: white;
+            border: 2px solid var(--accent-gold);
+            border-radius: 12px;
+            padding: 0 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            min-height: 52px;
+            min-width: 44px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background-color: #d11f2d;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .message-box {
+            font-size: 1.1rem;
+            font-weight: bold;
+            min-height: 50px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.2);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .stats {
+            font-size: 0.95rem;
+            color: var(--accent-gold-light);
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .final-screen {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .final-msg {
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            margin: 15px 0;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Snehové vločky generované cez JS -->
+    <div id="snow-container"></div>
+
+    <div class="game-container">
+        <h1>Tipos</h1>
+        <div class="subtitle">Vianočná hádanka</div>
+
+        <div id="game-area">
+            <!-- Sob Patrik s oddeleným nosom -->
+            <div class="mascot-wrapper" id="patrik-wrapper" title="Klikni na ma!">
+                <div class="mascot-box">🦌</div>
+                <div class="nose" id="patrik-nose">🔴</div>
+            </div>
+            
+            <div class="instructions">
+                Myslím si celé číslo od <strong>1 do 50</strong>.<br>
+                Nájdeš ho za <strong>7 pokusov</strong>?
+            </div>
+
+            <div class="input-group">
+                <input type="number" id="user-guess" min="1" max="50" placeholder="?">
+                <button id="guess-btn">Tipnúť</button>
+            </div>
+
+            <div class="stats" id="attempts-left">Zostávajúce pokusy: 7</div>
+            <div class="message-box" id="feedback-msg">Veľa šťastia pri hádaní!</div>
+        </div>
+
+        <div id="end-area" class="final-screen hidden">
+            <div style="font-size: 4rem; margin: 10px 0;">🎄</div>
+            <div class="final-msg" id="end-text"></div>
+            <div class="subtitle" style="margin-top: 15px; font-size: 1rem;">Celá 1.R Ti ďakuje!</div>
+            <button id="restart-btn" style="margin-top: 15px; width: 100%;">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        // Generovanie snehu
+        const snowContainer = document.getElementById('snow-container');
+        const snowflakeChars = ['❄', '❅', '❆', '•'];
+        for (let i = 0; i < 30; i++) {
+            const sf = document.createElement('div');
+            sf.className = 'snowflake';
+            sf.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+            sf.style.left = Math.random() * 100 + 'vw';
+            sf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            sf.style.animationDelay = (Math.random() * 5) + 's';
+            sf.style.fontSize = (Math.random() * 0.8 + 0.6) + 'rem';
+            snowContainer.appendChild(sf);
+        }
+
+        // Herné premenné
+        let secretNumber = Math.floor(Math.random() * 50) + 1;
+        let attemptsLeft = 7;
+        const maxAttempts = 7;
+
+        const guessInput = document.getElementById('user-guess');
+        const guessBtn = document.getElementById('guess-btn');
+        const feedbackMsg = document.getElementById('feedback-msg');
+        const attemptsDisplay = document.getElementById('attempts-left');
+        const gameArea = document.getElementById('game-area');
+        const endArea = document.getElementById('end-area');
+        const endText = document.getElementById('end-text');
+        const restartBtn = document.getElementById('restart-btn');
+        
+        const patrikWrapper = document.getElementById('patrik-wrapper');
+        const patrikNose = document.getElementById('patrik-nose');
+
+        // Tajné prekvapenie - rozsvietenie nosa Soba Patrika
+        let noseRed = false;
+        patrikWrapper.addEventListener('click', () => {
+            noseRed = !noseRed;
+            patrikNose.style.display = noseRed ? 'block' : 'none';
+        });
+
+        function handleGuess() {
+            const valStr = guessInput.value.trim();
+            
+            // Ošetrenie nesprávnych vstupov
+            if (valStr === '' || isNaN(valStr)) {
+                feedbackMsg.textContent = "Prosím, zadaj platné celé číslo!";
+                feedbackMsg.style.color = "#ff6b6b";
+                return;
+            }
+
+            const userVal = parseInt(valStr, 10);
+
+            if (userVal < 1 || userVal > 50) {
+                feedbackMsg.textContent = "Číslo musí byť v rozsahu od 1 do 50!";
+                feedbackMsg.style.color = "#ff6b6b";
+                return;
+            }
+
+            attemptsLeft--;
+
+            if (userVal === secretNumber) {
+                triggerEnd(true);
+            } else if (attemptsLeft === 0) {
+                triggerEnd(false);
+            } else {
+                if (userVal > secretNumber) {
+                    feedbackMsg.textContent = "Priveľa: Veľa ako počet škriatkov";
+                } else {
+                    feedbackMsg.textContent = "Primálo: Málo";
+                }
+                feedbackMsg.style.color = "var(--accent-gold-light)";
+                attemptsDisplay.textContent = `Zostávajúce pokusy: ${attemptsLeft}`;
+                guessInput.value = '';
+                guessInput.focus();
+            }
+        }
+
+        function triggerEnd(won) {
+            gameArea.classList.add('hidden');
+            endArea.classList.remove('hidden');
+
+            if (won) {
+                const usedAttempts = maxAttempts - attemptsLeft;
+                endText.innerHTML = `Presne tak!<br>Uhodol si to za ${usedAttempts} ${usedAttempts === 1 ? 'pokus' : usedAttempts < 5 ? 'pokusy' : 'pokusov'}. Skvelá práca!`;
+                endText.style.color = "var(--accent-gold)";
+            } else {
+                endText.innerHTML = `Bohužiaľ, minuli sa ti pokusy.<br>Hladané číslo bolo <strong>${secretNumber}</strong>. Nevadí, nabudúce to vyjde!`;
+                endText.style.color = "#ff6b6b";
+            }
+        }
+
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 50) + 1;
+            attemptsLeft = 7;
+            guessInput.value = '';
+            feedbackMsg.textContent = "Veľa šťastia pri hádaní!";
+            feedbackMsg.style.color = "var(--text-color)";
+            attemptsDisplay.textContent = `Zostávajúce pokusy: ${attemptsLeft}`;
+            endArea.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+        }
+
+        guessBtn.addEventListener('click', handleGuess);
+        guessInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                handleGuess();
+            }
+        });
+        restartBtn.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočná Smolka</title>
+    <style>
+        :root {
+            --primary-red: #b30000;
+            --dark-red: #800000;
+            --gold: #ffd700;
+            --light-gold: #fff8dc;
+            --bg-color: #2a0808;
+            --card-back: #990000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle, #4a0d0d 0%, var(--bg-color) 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 3px solid var(--gold);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 0 15px rgba(255,215,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--light-gold);
+            margin-top: 4px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            background: rgba(128, 0, 0, 0.5);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--gold);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            aspect-ratio: 1;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background-color: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+            border-radius: 8px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.4s;
+            transform-style: preserve-3d;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1.8rem;
+            border: 2px solid var(--gold);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--card-back), var(--dark-red));
+            color: var(--gold);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #fff, var(--light-gold));
+            color: #000;
+            transform: rotateY(180deg);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--gold), #cca600);
+            color: #3a0000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: transform 0.1s, background 0.2s;
+            min-height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(42, 8, 8, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            z-index: 10;
+            padding: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal h2 {
+            color: var(--gold);
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .secret-spider {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 5;
+        }
+
+        .secret-spider:hover {
+            transform: scale(1.2);
+        }
+
+        .secret-banner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--gold);
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 20;
+            text-align: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .secret-banner.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <header>
+            <h1>🎄 Vianočná Smolka <span id="star-btn" style="cursor: pointer;" title="Hviezda">⭐</span></h1>
+            <div class="subtitle">Adventný kalendár • 1. ročník</div>
+        </header>
+
+        <div class="game-info">
+            <div>Pokusy: <span id="moves">0</span></div>
+            <div>Dvojice: <span id="matches">0</span>/8</div>
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <button class="btn" id="restart-btn" style="display: none;">Hrať znova</button>
+
+        <!-- Výherný modal -->
+        <div class="modal" id="win-modal">
+            <h2>Gratulácia! 🏆</h2>
+            <p id="win-text">Úspešne si našiel všetky vianočné dvojice pre Smolku na 13. kole.</p>
+            <button class="btn" id="modal-restart-btn">Hrať znova</button>
+        </div>
+
+        <!-- Tajné prekvapenie banner -->
+        <div class="secret-banner" id="secret-banner">
+            <div style="font-size: 2.5rem; margin-bottom: 5px;">🕷️</div>
+            <div style="color: var(--gold); font-weight: bold;">Našiel si OG pavúka!</div>
+            <div style="font-size: 0.85rem; color: #fff;">Tajný bonus aktivovaný!</div>
+        </div>
+
+        <div class="secret-spider" id="spider-icon" title="???">🕸️</div>
+    </div>
+
+    <script>
+        const symbols = ['🎄', '⭐', '🎁', '❄️', '⛄', '🔔', '🍬', '🦌'];
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let isLocked = false;
+        let starClickCount = 0;
+
+        const boardElement = document.getElementById('board');
+        const movesElement = document.getElementById('moves');
+        const matchesElement = document.getElementById('matches');
+        const restartBtn = document.getElementById('restart-btn');
+        const winModal = document.getElementById('win-modal');
+        const winText = document.getElementById('win-text');
+        const modalRestartBtn = document.getElementById('modal-restart-btn');
+        const starBtn = document.getElementById('star-btn');
+        const secretBanner = document.getElementById('secret-banner');
+        const spiderIcon = document.getElementById('spider-icon');
+
+        function initGame() {
+            boardElement.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            isLocked = false;
+            movesElement.textContent = moves;
+            matchesElement.textContent = matchedPairs;
+            winModal.classList.remove('active');
+            restartBtn.style.display = 'none';
+
+            // Zdvojenie symbolov pre pexeso (8 x 2 = 16)
+            cards = [...symbols, ...symbols]
+                .sort(() => Math.random() - 0.5)
+                .map((symbol, index) => ({ id: index, symbol, isFlipped: false, isMatched: false }));
+
+            renderBoard();
+        }
+
+        function renderBoard() {
+            boardElement.innerHTML = '';
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.classList.add('card');
+                if (card.isFlipped || card.isMatched) {
+                    cardEl.classList.add('flipped');
+                }
+                cardEl.dataset.index = index;
+
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-back">🎅</div>
+                        <div class="card-front">${card.symbol}</div>
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardClick(index));
+                boardElement.appendChild(cardEl);
+            });
+        }
+
+        function handleCardClick(index) {
+            if (isLocked) return;
+            const card = cards[index];
+            if (card.isFlipped || card.isMatched) return;
+
+            card.isFlipped = true;
+            flippedCards.push({ index, symbol: card.symbol });
+            renderBoard();
+
+            if (flippedCards.length === 2) {
+                moves++;
+                movesElement.textContent = moves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+
+            if (card1.symbol === card2.symbol) {
+                cards[card1.index].isMatched = true;
+                cards[card2.index].isMatched = true;
+                matchedPairs++;
+                matchesElement.textContent = matchedPairs;
+                flippedCards = [];
+
+                if (matchedPairs === symbols.length) {
+                    setTimeout(() => {
+                        winText.textContent = `Úspešne si našiel všetky vianočné dvojice pre Smolku za ${moves} pokusov!`;
+                        winModal.classList.add('active');
+                        restartBtn.style.display = 'block';
+                    }, 400);
+                }
+            } else {
+                isLocked = true;
+                setTimeout(() => {
+                    cards[card1.index].isFlipped = false;
+                    cards[card2.index].isFlipped = false;
+                    flippedCards = [];
+                    isLocked = false;
+                    renderBoard();
+                }, 1000);
+            }
+        }
+
+        // Tajné prekvapenie - 3 kliknutia na hviezdu
+        starBtn.addEventListener('click', () => {
+            starClickCount++;
+            if (starClickCount === 3) {
+                triggerSecretSpider();
+                starClickCount = 0;
+            }
+        });
+
+        spiderIcon.addEventListener('click', () => {
+            triggerSecretSpider();
+        });
+
+        function triggerSecretSpider() {
+            secretBanner.classList.add('show');
+            setTimeout(() => {
+                secretBanner.classList.remove('show');
+            }, 2500);
+        }
+
+        restartBtn.addEventListener('click', initGame);
+        modalRestartBtn.addEventListener('click', initGame);
+
+        // Štart hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

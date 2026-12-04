@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočný Chyť ma!</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --accent-color: #ef4444;
+            --accent-hover: #dc2626;
+            --text-color: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success-color: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 700px;
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 500px) {
+            .game-container {
+                border-radius: 16px;
+                height: 650px;
+            }
+        }
+
+        .game-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fca5a5;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .play-area {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Vianočné pozadie - jemné vločky cez CSS */
+        .play-area::before {
+            content: "❄ ❅ ❆ ❄ ❅ ❆";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: rgba(255, 255, 255, 0.04);
+            font-size: 2rem;
+            line-height: 3rem;
+            letter-spacing: 2rem;
+            word-break: break-all;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .target {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+
+        .target:active {
+            transform: scale(0.85);
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 20;
+            transition: opacity 0.3s ease;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: #f8fafc;
+        }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            max-width: 320px;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            min-height: 48px;
+            min-width: 160px;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .result-emoji {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-stats {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Horný panel so skóre a časom -->
+        <div class="game-header">
+            <div class="title">🎄 Vianočný chytač</div>
+            <div class="stats">
+                <div class="stat-item">⏱️ <span id="timer">30</span>s</div>
+                <div class="stat-item">⭐ <span id="score">0</span>/15</div>
+            </div>
+        </div>
+
+        <!-- Hlavná hracia plocha -->
+        <div class="play-area" id="playArea">
+            <div class="target" id="target" style="display: none;">🎁</div>
+        </div>
+
+        <!-- Úvodná obrazovka -->
+        <div id="startScreen" class="screen">
+            <div class="result-emoji">🎅</div>
+            <h1>Vianočný postreh</h1>
+            <p>Získaj aspoň <strong>15 bodov</strong> za <strong>30 sekúnd</strong> klikaním na vianočné darčeky. Stihneš to?</p>
+            <button class="btn" id="startBtn">Začať hru</button>
+        </div>
+
+        <!-- Koncová obrazovka -->
+        <div id="endScreen" class="screen hidden">
+            <div class="result-emoji" id="endEmoji">🏆</div>
+            <div class="result-title" id="endTitle">Výhra!</div>
+            <div class="result-stats" id="endStats">Tvoje skóre: 15 bodov</div>
+            <button class="btn" id="restartBtn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const playArea = document.getElementById('playArea');
+        const target = document.getElementById('target');
+        const timerEl = document.getElementById('timer');
+        const scoreEl = document.getElementById('score');
+        const startScreen = document.getElementById('startScreen');
+        const endScreen = document.getElementById('endScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const endEmoji = document.getElementById('endEmoji');
+        const endTitle = document.getElementById('endTitle');
+        const endStats = document.getElementById('endStats');
+
+        const emojis = ['🎁', '⭐', '🎄', '🍪', '🔔', '⛄'];
+
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval = null;
+        let isPlaying = false;
+
+        const TARGET_SIZE = 56; // Veľkosť predmetu v px
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            isPlaying = true;
+            
+            scoreEl.textContent = score;
+            timerEl.textContent = timeLeft;
+
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            target.style.display = 'flex';
+
+            moveTarget();
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function moveTarget() {
+            if (!isPlaying) return;
+
+            const areaWidth = playArea.clientWidth;
+            const areaHeight = playArea.clientHeight;
+
+            // Výpočet bezpečných hraníc, aby predmet nezasahoval mimo plochu
+            const maxX = areaWidth - TARGET_SIZE;
+            const maxY = areaHeight - TARGET_SIZE;
+
+            const randomX = Math.max(0, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(0, Math.floor(Math.random() * maxY));
+
+            // Zmena emoji pri každom presune pre väčšiu zábavu
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            target.textContent = randomEmoji;
+
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+        }
+
+        function handleTargetClick(e) {
+            e.stopPropagation();
+            if (!isPlaying) return;
+
+            score++;
+            scoreEl.textContent = score;
+            moveTarget();
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            target.style.display = 'none';
+
+            const won = score >= 15;
+
+            if (won) {
+                endEmoji.textContent = '🎉';
+                endTitle.textContent = 'Úspech!';
+                endStats.innerHTML = `Výborne! Získal/a si <strong>${score} bodov</strong>. Adventná výzva splnená!`;
+            } else {
+                endEmoji.textContent = '❄️';
+                endTitle.textContent = 'Skoro tak!';
+                endStats.innerHTML = `Získal/a si ${score} bodov. Na výhru treba 15. Skús to znova!`;
+            }
+
+            endScreen.classList.remove('hidden');
+        }
+
+        target.addEventListener('click', handleTargetClick);
+        target.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleTargetClick(e);
+        }, { passive: false });
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>

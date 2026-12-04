@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VianoKvíz</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  background:linear-gradient(145deg,#082d28,#145044,#102d46);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.snow{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  pointer-events:none;
+  opacity:.35;
+  background-image:
+  radial-gradient(white 2px,transparent 2px),
+  radial-gradient(white 1px,transparent 1px);
+  background-size:80px 80px,50px 50px;
+  background-position:0 0,25px 30px;
+}
+.container{
+  width:100%;
+  max-width:540px;
+  background:#ffffff12;
+  border:1px solid #ffffff35;
+  border-radius:24px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 15px 45px #0005;
+  position:relative;
+}
+h1{font-size:34px;margin:5px 0;color:#ffe29a}
+.subtitle{color:#e0eee9;margin-bottom:25px}
+.emoji{font-size:65px;margin:8px}
+.progress{
+  height:9px;
+  background:#ffffff30;
+  border-radius:20px;
+  overflow:hidden;
+  margin:20px 0;
+}
+.bar{
+  height:100%;
+  width:0;
+  background:#ffd36b;
+  transition:width .3s;
+}
+.info{
+  display:flex;
+  justify-content:space-between;
+  color:#e7f4ed;
+  font-size:14px;
+}
+.question{
+  font-size:22px;
+  font-weight:700;
+  margin:25px 0;
+  min-height:65px;
+}
+.answers{
+  display:grid;
+  gap:12px;
+}
+button{
+  font-family:inherit;
+  cursor:pointer;
+  border:0;
+  border-radius:13px;
+  min-height:52px;
+  padding:13px;
+  font-size:16px;
+  font-weight:650;
+  transition:.2s;
+}
+.answer{
+  color:#153b32;
+  background:#fff;
+}
+.answer:hover:not(:disabled){
+  background:#ffe29a;
+  transform:scale(1.02);
+}
+button:disabled{cursor:default}
+.correct{background:#83e5a5!important;color:#103c24!important}
+.wrong{background:#ff9999!important;color:#591515!important}
+.feedback{
+  margin-top:17px;
+  font-weight:650;
+  min-height:28px;
+}
+.next,.start,.again{
+  margin-top:18px;
+  background:#ffd36b;
+  color:#392b08;
+  width:100%;
+}
+.next:hover,.start:hover,.again:hover{background:#ffe5a0}
+.hidden{display:none}
+.result{font-size:23px;font-weight:750;margin:20px}
+.small{font-size:15px;color:#e0eee9}
+@media(max-width:450px){
+  .container{padding:21px 17px}
+  h1{font-size:29px}
+  .question{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<main class="container">
+  <section id="intro">
+    <div class="emoji">🎄</div>
+    <h1>VianoKvíz</h1>
+    <p class="subtitle">Otestuj svoje vianočné vedomosti!</p>
+    <p>Čaká ťa 7 otázok o Vianociach a zime. Získaš všetkých 7 bodov?</p>
+    <button class="start" onclick="startGame()">Začať kvíz 🎁</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="info">
+      <span id="number">Otázka 1/7</span>
+      <span id="score">Body: 0</span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="emoji" id="picture">❄️</div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="next hidden" id="next" onclick="nextQuestion()">Ďalšia otázka ➜</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="emoji" id="resultEmoji">🏆</div>
+    <h1>Koniec kvízu!</h1>
+    <div class="result" id="finalScore"></div>
+    <p id="message"></p>
+    <p class="small">Ďakujeme za hranie a krásne Vianoce! ❤️</p>
+    <button class="again" onclick="startGame()">Hrať znova 🔄</button>
+  </section>
+</main>
+
+<script>
+const questions=[
+ {
+  q:"Kedy oslavujeme Štedrý večer?",
+  a:["24. decembra","25. decembra","31. decembra"],
+  c:0, e:"🎄"
+ },
+ {
+  q:"Kto podľa slovenskej tradície nosí vianočné darčeky?",
+  a:["Mikuláš","Ježiško","Santa Claus"],
+  c:1,e:"🎁"
+ },
+ {
+  q:"Ako sa volá rastlina, pod ktorou sa ľudia na Vianoce bozkávajú?",
+  a:["Levanduľa","Papraď","Imelo"],
+  c:2,e:"🌿"
+ },
+ {
+  q:"Ktoré zviera ťahá Santove sane?",
+  a:["Sob","Medveď","Kôň"],
+  c:0,e:"🦌"
+ },
+ {
+  q:"Koľko sviečok má tradičný adventný veniec?",
+  a:["Dve","Štyri","Šesť"],
+  c:1,e:"🕯️"
+ },
+ {
+  q:"Pri akej teplote sa voda mení na ľad?",
+  a:["0 °C","10 °C","100 °C"],
+  c:0,e:"❄️"
+ },
+ {
+  q:"Ako sa volá obdobie štyroch týždňov pred Vianocami?",
+  a:["Karneval","Advent","Fašiangy"],
+  c:1,e:"⭐"
+ }
+];
+
+let current=0;
+let points=0;
+let answered=false;
+
+function startGame(){
+ current=0;
+ points=0;
+ document.getElementById("intro").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+ document.getElementById("number").textContent=
+  "Otázka "+(current+1)+"/7";
+ document.getElementById("score").textContent="Body: "+points;
+ document.getElementById("bar").style.width=
+  (current/7*100)+"%";
+ document.getElementById("picture").textContent=q.e;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ q.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=answer;
+  btn.onclick=()=>checkAnswer(index);
+  answers.appendChild(btn);
+ });
+}
+
+function checkAnswer(index){
+ if(answered)return;
+ answered=true;
+ const q=questions[current];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.c)btn.classList.add("correct");
+  else if(i===index)btn.classList.add("wrong");
+ });
+ const feedback=document.getElementById("feedback");
+ if(index===q.c){
+  points++;
+  feedback.textContent="🎉 Správne! Výborne!";
+ }else{
+  feedback.textContent="❄️ Nesprávne! Správna odpoveď: "+q.a[q.c];
+ }
+ document.getElementById("score").textContent="Body: "+points;
+ document.getElementById("next").textContent=
+  current===6?"Zobraziť výsledok 🏆":"Ďalšia otázka ➜";
+ document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("finalScore").textContent=
+  points+" / 7 bodov";
+
+ let message="";
+ let emoji="";
+ if(points===7){
+  message="Si skutočný vianočný expert! 🎅";
+  emoji="🏆";
+ }else if(points>=5){
+  message="Výborne! Vianoce máš v malíčku! ⭐";
+  emoji="🎄";
+ }else if(points>=3){
+  message="Dobrá práca! Skús ešte raz! 🎁";
+  emoji="❄️";
+ }else{
+  message="Nevadí, nabudúce to zvládneš! ❤️";
+  emoji="☃️";
+ }
+ document.getElementById("message").textContent=message;
+ document.getElementById("resultEmoji").textContent=emoji;
+}
+</script>
+</body>
+</html>
+

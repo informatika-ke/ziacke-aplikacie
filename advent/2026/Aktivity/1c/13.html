@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emanuel Drecigala - Vianočné Pexeso</title>
+    <style>
+        :root {
+            --primary-red: #990000;
+            --dark-red: #660000;
+            --gold: #ffd700;
+            --dark-gold: #c5a000;
+            --bg-color: #2a0808;
+            --card-back: linear-gradient(135deg, #ffd700, #b8860b, #ffd700);
+            --text-light: #fff8dc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle, #4a0f0f 0%, #2a0808 100%);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #ffcccc;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .story-box {
+            background: rgba(102, 0, 0, 0.6);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .mascot-avatar {
+            font-size: 2.5rem;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--gold);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 440px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--gold);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 440px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.4s ease;
+            transform-style: preserve-3d;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .card-back {
+            background: var(--card-back);
+            border: 2px solid #fff;
+            font-size: 1.8rem;
+            color: #660000;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.6);
+        }
+
+        .card-front {
+            background: #fff8dc;
+            color: #333;
+            transform: rotateY(180deg);
+            font-size: 2.2rem;
+            border: 2px solid var(--gold);
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #ffd700, #cca600);
+            color: #4a0f0f;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease, background 0.2s ease;
+            min-height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #ffe44d, #ffd700);
+            transform: scale(1.03);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Modal / Win Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #4a0f0f, #2a0808);
+            border: 3px solid var(--gold);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: var(--gold);
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #ffcccc;
+        }
+
+        .highlight-text {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .graphics-hint {
+            font-size: 0.8rem;
+            color: #d4af37;
+            margin-top: 15px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Emanuel Drecigala</h1>
+        <div class="subtitle">Vianočné pexeso čarodejníkov</div>
+    </header>
+
+    <div class="story-box">
+        <div class="mascot-avatar">🧙</div>
+        <div>
+            <strong>Príbeh:</strong> Harry Potter stojí pri vianočnom stromčeku s veľkými zlatými retiazkami spolu s Hermionou a starou babkou. Pomôž im nájsť všetky dvojice!
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div>Pokusy: <span id="attempts">0</span></div>
+        <div>Dvojice: <span id="pairs-found">0</span>/8</div>
+    </div>
+
+    <div class="game-board" id="gameBoard">
+        <!-- Kartičky sa vygenerujú cez JavaScript -->
+    </div>
+
+    <button class="btn" id="restartBtn" style="display:none;">Hrať znova</button>
+
+    <!-- Výherné okno -->
+    <div class="modal-overlay" id="winModal">
+        <div class="modal-content">
+            <h2>Gratulácia! 🎉</h2>
+            <p>Harry Potter, Hermione a stará babka našli všetky symboly pri vianočnom stromčeku a <span class="highlight-text">uvidia zlate retiazky</span>!</p>
+            <p>Počet tvojich pokusov: <span id="finalAttempts" class="highlight-text">0</span></p>
+            <button class="btn" id="modalRestartBtn">Hrať znova</button>
+            <div class="graphics-hint">🎄 Vianočná atmosféra so zlatými retiazkami ⛓️</div>
+        </div>
+    </div>
+
+    <script>
+        // Zadané symboly + doplnený maskot (spolu 8 symbolov pre 8 dvojíc / 16 kartičiek)
+        const symbols = ['👽', '👻', '🎁', '😈', '🎅', '🎄', '🐷', '🧙'];
+        
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let attempts = 0;
+        let isLocked = false;
+
+        const gameBoard = document.getElementById('gameBoard');
+        const attemptsDisplay = document.getElementById('attempts');
+        const pairsFoundDisplay = document.getElementById('pairs-found');
+        const restartBtn = document.getElementById('restartBtn');
+        const winModal = document.getElementById('winModal');
+        const finalAttemptsDisplay = document.getElementById('finalAttempts');
+        const modalRestartBtn = document.getElementById('modalRestartBtn');
+
+        function initGame() {
+            // Reset stavu
+            gameBoard.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            attempts = 0;
+            isLocked = false;
+            attemptsDisplay.textContent = attempts;
+            pairsFoundDisplay.textContent = matchedPairs;
+            winModal.classList.remove('active');
+            restartBtn.style.display = 'none';
+
+            // Vytvorenie dvojíc a zamiešanie
+            let gameSymbols = [...symbols, ...symbols]; // 16 kartičiek
+            gameSymbols.sort(() => Math.random() - 0.5);
+
+            // Vykreslenie kartičiek
+            gameSymbols.forEach((symbol, index) => {
+                const card = document.createElement('button');
+                card.classList.add('card');
+                card.setAttribute('aria-label', `Kartička ${index + 1}`);
+
+                const cardInner = document.createElement('div');
+                cardInner.classList.add('card-inner');
+
+                const cardBack = document.createElement('div');
+                cardBack.classList.add('card-back');
+                cardBack.textContent = '⛓️'; // Zlaté retiazky ako zadná strana
+
+                const cardFront = document.createElement('div');
+                cardFront.classList.add('card-front');
+                cardFront.textContent = symbol;
+
+                cardInner.appendChild(cardBack);
+                cardInner.appendChild(cardFront);
+                card.appendChild(cardInner);
+
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+
+                card.addEventListener('click', () => flipCard(card));
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (isLocked) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                attempts++;
+                attemptsDisplay.textContent = attempts;
+                checkForMatch();
+            }
+        }
+
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            const match = card1.dataset.symbol === card2.dataset.symbol;
+
+            if (match) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                pairsFoundDisplay.textContent = matchedPairs;
+                flippedCards = [];
+
+                if (matchedPairs === symbols.length) {
+                    endGame();
+                }
+            } else {
+                isLocked = true;
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                    isLocked = false;
+                }, 1000); // 1 sekunda pauzy, počas ktorej sú kliknutia zablokované
+            }
+        }
+
+        function endGame() {
+            finalAttemptsDisplay.textContent = attempts;
+            setTimeout(() => {
+                winModal.classList.add('active');
+                restartBtn.style.display = 'inline-flex';
+            }, 400);
+        }
+
+        restartBtn.addEventListener('click', initGame);
+        modalRestartBtn.addEventListener('click', initGame);
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

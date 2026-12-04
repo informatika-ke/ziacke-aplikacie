@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočný zhon u Santu</title>
+    <style>
+        :root {
+            --primary-red: #c41e3a;
+            --dark-red: #8b0000;
+            --gold: #ffd700;
+            --dark-gold: #b8860b;
+            --snow-white: #ffffff;
+            --bg-night: #0b1d3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-night), #1b365d);
+            color: var(--snow-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Snehové vločky na pozadí */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: var(--snow-white);
+            font-size: 1rem;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); opacity: 1; }
+            100% { transform: translateY(105vh) translateX(20px); opacity: 0.3; }
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            max-height: 750px;
+            background: rgba(10, 25, 47, 0.85);
+            border: 4px solid var(--gold);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(255, 215, 0, 0.2);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Hlavička hry */
+        .game-header {
+            background: linear-gradient(to bottom, var(--primary-red), var(--dark-red));
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--gold);
+            z-index: 10;
+        }
+
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--gold);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--gold);
+        }
+
+        /* Herná plocha */
+        .game-board {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #1a365d 0%, #0b1d3a 100%);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Santov chrbát a sáne dole */
+        .santa-view {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(to top, rgba(139,0,0,0.9), transparent);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .sledge {
+            font-size: 3rem;
+            margin-bottom: -10px;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+
+        .santa-back {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--dark-red);
+            padding: 8px 20px;
+            border-radius: 20px 20px 0 0;
+            border-top: 3px solid var(--gold);
+            pointer-events: auto; /* pre klikanie na čiapku */
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .santa-back:active {
+            transform: scale(0.95);
+        }
+
+        .santa-avatar {
+            font-size: 2.5rem;
+        }
+
+        .santa-speech {
+            font-size: 0.95rem;
+            color: var(--gold);
+            background: rgba(0,0,0,0.6);
+            padding: 5px 10px;
+            border-radius: 10px;
+            max-width: 250px;
+            text-align: center;
+            border: 1px solid var(--gold);
+        }
+
+        /* Klikateľné predmety */
+        .item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .item:hover {
+            transform: scale(1.15);
+        }
+
+        .item:active {
+            transform: scale(0.9);
+        }
+
+        /* Obrazovky (Úvod, Koniec) */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 29, 58, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .screen h1 {
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .screen p {
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            max-width: 450px;
+        }
+
+        /* Tlačidlá */
+        .btn {
+            background: linear-gradient(to bottom, var(--gold), var(--dark-gold));
+            color: #0b1d3a;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            transition: transform 0.2s, background 0.2s;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(to bottom, #ffea47, var(--gold));
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Efekt prekliknutia čiapky */
+        .secret-popup {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: var(--gold);
+            color: var(--dark-red);
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            z-index: 30;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .secret-popup.show {
+            transform: translateX(-50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Generovanie snehu -->
+    <script>
+        for (let i = 0; i < 30; i++) {
+            const snow = document.createElement('div');
+            snow.classList.add('snowflake');
+            snow.innerHTML = '❄';
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            snow.style.animationDelay = Math.random() * 5 + 's';
+            snow.style.fontSize = (Math.random() * 0.8 + 0.5) + 'rem';
+            document.body.appendChild(snow);
+        }
+    </script>
+
+    <div class="game-container">
+        <!-- Hlavička -->
+        <div class="game-header">
+            <div class="game-title">🎅 Santove Sáne</div>
+            <div class="stats">
+                <div class="stat-box">Skóre: <span id="score">0</span>/20</div>
+                <div class="stat-box">Čas: <span id="timer">25</span>s</div>
+            </div>
+        </div>
+
+        <!-- Herná plocha -->
+        <div class="game-board" id="gameBoard">
+            <!-- Predmet (darček/uhlie) -->
+            <div id="gameItem" class="item hidden">🎁</div>
+
+            <!-- Santov chrbát zo zadu -->
+            <div class="santa-view">
+                <div class="sledge">🛷</div>
+                <div class="santa-back" id="santaCapBtn" title="Klikni na Santu!">
+                    <div class="santa-avatar" id="santaAvatar">🎅</div>
+                    <div class="santa-speech" id="santaSpeech">"Pomoc! Všetky darčeky mi vypadávajú zo saní!"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Úvodná obrazovka -->
+        <div id="startScreen" class="screen">
+            <h1>Vianočný zhon u Santu</h1>
+            <p>Santa Clausovi vypadávajú darčeky, hračky a bábiky zo saní! Pochytaj ich všetky, ale veľký pozor si daj na čierne uhlie, ktorému sa musíš vyhnúť. Získaj 20 bodov za 25 sekúnd!</p>
+            <button class="btn" id="startBtn">Hrať hru</button>
+        </div>
+
+        <!-- Záverečná obrazovka -->
+        <div id="endScreen" class="screen hidden">
+            <h1 id="endTitle">Výsledok</h1>
+            <p id="endMessage">Ďakujem za pomoc hoo hoo hoo!</p>
+            <button class="btn" id="restartBtn">Hrať znova</button>
+        </div>
+
+        <!-- Tajná správa pre čiapku -->
+        <div id="secretPopup" class="secret-popup">🎁 Tajné prekvapenie odemknuté! Ho ho ho!</div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('startScreen');
+        const endScreen = document.getElementById('endScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const gameBoard = document.getElementById('gameBoard');
+        const gameItem = document.getElementById('gameItem');
+        const santaSpeech = document.getElementById('santaSpeech');
+        const santaCapBtn = document.getElementById('santaCapBtn');
+        const santaAvatar = document.getElementById('santaAvatar');
+        const secretPopup = document.getElementById('secretPopup');
+        const endTitle = document.getElementById('endTitle');
+        const endMessage = document.getElementById('endMessage');
+
+        let score = 0;
+        let timeLeft = 25;
+        let gameInterval = null;
+        let itemTimeout = null;
+        let isPlaying = false;
+        let capClicks = 0;
+
+        // Predmety na chytanie (darčeky, hračky, bábiky) a zlé uhlie
+        const goodItems = ['🎁', '🧸', '🪆', '🎄', '🚂', '⚽'];
+        const badItem = '⬛'; // uhlie
+
+        const santaQuotes = [
+            "Pozor, uhlie neber!",
+            "Rýchlo, leťia ďalšie!",
+            "Ho ho ho, skvelá práca!",
+            "Nezabudni na bábiky!",
+            "Držím palce!"
+        ];
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            score = 0;
+            timeLeft = 25;
+            isPlaying = true;
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeLeft;
+
+            gameItem.classList.remove('hidden');
+            spawnItem();
+
+            // Časovač
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                // Občasná hláška Santu
+                if (timeLeft % 5 === 0) {
+                    const randomQuote = santaQuotes[Math.floor(Math.random() * santaQuotes.length)];
+                    santaSpeech.textContent = `"${randomQuote}"`;
+                }
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function spawnItem() {
+            if (!isPlaying) return;
+
+            // Náhodný výber: 75% šanca na dobrý predmet, 25% na uhlie
+            let currentItemSymbol;
+            let isBad = Math.random() < 0.25;
+
+            if (isBad) {
+                currentItemSymbol = badItem;
+                gameItem.dataset.type = 'bad';
+            } else {
+                currentItemSymbol = goodItems[Math.floor(Math.random() * goodItems.length)];
+                gameItem.dataset.type = 'good';
+            }
+
+            gameItem.textContent = currentItemSymbol;
+
+            // Výpočet pozície v rámci hracej plochy (aby predmet ostal celý vnútri, berieme do úvahy rozmer 50x50px)
+            const boardWidth = gameBoard.clientWidth;
+            const boardHeight = gameBoard.clientHeight;
+            
+            // Nechávame priestor pre dolný panel so Santom (výška cca 140px) a okraje
+            const maxX = boardWidth - 60;
+            const maxY = boardHeight - 180; // 140px sáne + 40px rezerva
+
+            const randomX = Math.floor(Math.random() * (maxX - 20)) + 10;
+            const randomY = Math.floor(Math.random() * (maxY - 60)) + 20;
+
+            gameItem.style.left = randomX + 'px';
+            gameItem.style.top = randomY + 'px';
+
+            // Automatický presun predmetu, ak naň hráč neklikne do 1.6 sekundy
+            clearTimeout(itemTimeout);
+            itemTimeout = setTimeout(() => {
+                if (isPlaying) {
+                    spawnItem();
+                }
+            }, 1600);
+        }
+
+        // Kliknutie na predmet
+        gameItem.addEventListener('click', (e) => {
+            if (!isPlaying) return;
+            e.stopPropagation();
+
+            const type = gameItem.dataset.type;
+
+            if (type === 'bad') {
+                // Uhlie penalizácia
+                score = Math.max(0, score - 2);
+                santaSpeech.textContent = '"Jaj, to bolo uhlie! Stratilš 2 body!"';
+            } else {
+                // Dobrý predmet
+                score += 1;
+                scoreDisplay.textContent = score;
+
+                if (score >= 20) {
+                    endGame(true);
+                    return;
+                }
+            }
+
+            spawnItem();
+        });
+
+        function endGame(isWin) {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearTimeout(itemTimeout);
+            gameItem.classList.add('hidden');
+
+            endScreen.classList.remove('hidden');
+
+            if (isWin) {
+                endTitle.textContent = "Úspech! Vyhral/a si!";
+                endMessage.textContent = "Ďakujem za pomoc hoo hoo hoo! Všetky darčeky sú zachránené vsial.";
+            } else {
+                endTitle.textContent = "Čas vypršal!";
+                endMessage.textContent = "Nevadí, skús to znova a zachráň Vianoce! Ďakujem za pomoc hoo hoo hoo";
+            }
+        }
+
+        // Tajné prekvapenie: kliknutie na Santovu čiapku 5-krát
+        santaCapBtn.addEventListener('click', () => {
+            capClicks++;
+            if (capClicks === 5) {
+                santaAvatar.textContent = "🎩✨🚀";
+                secretPopup.classList.add('show');
+                setTimeout(() => {
+                    secretPopup.classList.remove('show');
+                    santaAvatar.textContent = "🎅";
+                    capClicks = 0;
+                }, 2500);
+            }
+        });
+    </script>
+</body>
+</html>

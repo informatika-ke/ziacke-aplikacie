@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vylúšti hádanku</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:#0b2a4a;color:#10202f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background-image:radial-gradient(#ffffff 1.5px, transparent 1.5px);background-size:32px 32px}
+  .card{width:100%;max-width:620px;background:#fffdf7;border:4px solid #c62828;border-radius:22px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center}
+  .top{font-size:15px;font-weight:700;color:#0b6b3a;letter-spacing:1px;text-transform:uppercase}
+  h1{margin:8px 0 4px;color:#b71c1c;font-size:34px;line-height:1.1}
+  .subtitle{margin:0 0 14px;color:#334155;font-size:17px;line-height:1.45}
+  .bruno{font-size:72px;line-height:1;margin:6px 0}
+  .progress{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .bar{height:100%;width:25%;background:#2e7d32;transition:width .4s}
+  .step{font-weight:700;color:#475569;margin-bottom:14px}
+  .riddle-box{background:#eef7ff;border:2px dashed #1976d2;border-radius:16px;padding:16px;font-size:21px;line-height:1.5;font-weight:650;min-height:92px;display:flex;align-items:center;justify-content:center}
+  .options{display:grid;gap:10px;margin-top:16px}
+  button{font-family:inherit;font-size:18px;font-weight:700;border:0;border-radius:14px;padding:14px 16px;min-height:48px;cursor:pointer}
+  .opt{background:#fff;border:2px solid #1976d2;color:#0b2a4a}
+  .opt:hover,.opt:focus{background:#1976d2;color:#fff;outline:3px solid #ffca28;outline-offset:2px}
+  .opt:disabled{opacity:.55;cursor:not-allowed}
+  .msg{min-height:58px;margin-top:14px;padding:11px 12px;border-radius:12px;font-size:17px;line-height:1.4;font-weight:650}
+  .msg.info{background:#fff3cd;color:#5d4037}
+  .msg.good{background:#e8f5e9;color:#1b5e20}
+  .hidden{display:none}
+  .password{font-size:38px;letter-spacing:6px;font-weight:900;color:#b71c1c;background:#fff3cd;border:3px dashed #b71c1c;border-radius:16px;padding:14px 10px;margin:14px 0}
+  .again{background:#c62828;color:#fff;width:100%}
+  .again:hover{background:#8e0000}
+  .small{color:#64748b;font-size:14px;margin-top:10px}
+  @media(max-width:480px){h1{font-size:29px}.riddle-box{font-size:19px}.password{font-size:30px;letter-spacing:4px}}
+</style>
+</head>
+<body>
+<main class="card" aria-live="polite">
+  <div class="top">🎄 Adventný kalendár • 1. ročník 🎄</div>
+  <h1>Vylúšti hádanku</h1>
+  <p class="subtitle">Sobík Bruno potrebuje pomoc vylúštiť vianočnú hádanku, pomôž mu a uhádni ju.</p>
+  <div class="bruno" aria-hidden="true">🦌🎅</div>
+
+  <div id="game">
+    <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+    <div class="step" id="step">Hádanka 1 zo 4</div>
+    <div class="riddle-box" id="riddle"></div>
+    <div class="options" id="options"></div>
+    <div class="msg info" id="msg">Vyber jednu z troch možností. Keď sa pomýliš, dostaneš nápovedu.</div>
+  </div>
+
+  <div id="win" class="hidden">
+    <div style="font-size:64px">🎉🦌🎄</div>
+    <h2 style="color:#0b6b3a;margin:8px 0">Výborne! Uhádol si všetky hádanky!</h2>
+    <p style="font-size:18px;line-height:1.5;margin:0">Sobík Bruno ti ďakuje za pomoc. Tvoje tajné heslo je:</p>
+    <div class="password">VIANOCE</div>
+    <p style="font-size:17px">Zapamätaj si ho a ukáž ho v triede. ⭐</p>
+    <button class="again" type="button" id="againBtn">🔄 Hrať znova</button>
+  </div>
+  <p class="small">Skóre: správne na prvý pokus — <span id="score">0</span> / 4 • Pokusy pri tejto hádanke: <span id="tries">0</span></p>
+</main>
+
+<script>
+const riddles = [
+  {
+    q: "V zime visím zo strechy, som z ľadu a na slnku sa strácam. Čo som?",
+    correct: "Cencúľ",
+    wrong: ["Snehuliak", "Vločka"],
+    hint: "Nápoveda: Visí dolu hlavou a je studený a priehľadný."
+  },
+  {
+    q: "Mám ihličie, svietim a podo mnou sú darčeky. Čo som?",
+    correct: "Vianočný stromček",
+    wrong: ["Snehuliak", "Sane"],
+    hint: "Nápoveda: Stojí v obývačke a zdobia ho ozdoby a svetielka."
+  },
+  {
+    q: "V noci lietam po oblohe, ťahám sane a mám červený nos. Kto som?",
+    correct: "Sob Rudolf",
+    wrong: ["Snehuliak", "Anjel"],
+    hint: "Nápoveda: Je to sobík, kamarát Bruna, ktorý pomáha Santovi."
+  },
+  {
+    q: "Som biely, padám z neba a deti zo mňa stavajú gule. Čo som?",
+    correct: "Sneh",
+    wrong: ["Dážď", "Ľadová kryha"],
+    hint: "Nápoveda: Keď ho je veľa, môžeme sa sánkovať a stavať snehuliaka."
+  }
+];
+
+let index = 0;
+let firstTryScore = 0;
+let tries = 0;
+let answered = false;
+
+const riddleEl = document.getElementById("riddle");
+const optionsEl = document.getElementById("options");
+const msgEl = document.getElementById("msg");
+const stepEl = document.getElementById("step");
+const barEl = document.getElementById("bar");
+const scoreEl = document.getElementById("score");
+const triesEl = document.getElementById("tries");
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function showRiddle() {
+  const r = riddles[index];
+  answered = false;
+  tries = 0;
+  triesEl.textContent = tries;
+  stepEl.textContent = "Hádanka " + (index + 1) + " zo 4";
+  barEl.style.width = ((index + 1) / 4 * 100) + "%";
+  riddleEl.textContent = r.q;
+  msgEl.className = "msg info";
+  msgEl.textContent = "Vyber jednu z troch možností. Keď sa pomýliš, dostaneš nápovedu.";
+  optionsEl.innerHTML = "";
+  const choices = shuffle([r.correct].concat(r.wrong));
+  choices.forEach(function(choice) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = choice;
+    b.addEventListener("click", function() { check(choice, b); });
+    optionsEl.appendChild(b);
+  });
+}
+
+function check(choice, btn) {
+  if (answered) return;
+  const r = riddles[index];
+  tries++;
+  triesEl.textContent = tries;
+  if (choice === r.correct) {
+    answered = true;
+    if (tries === 1) { firstTryScore++; scoreEl.textContent = firstTryScore; }
+    msgEl.className = "msg good";
+    msgEl.textContent = "Správne! 🎉 Bruno sa teší. Ideme na ďalšiu hádanku.";
+    const buttons = optionsEl.querySelectorAll("button");
+    buttons.forEach(function(x){ x.disabled = true; });
+    btn.style.background = "#2e7d32";
+    btn.style.color = "#fff";
+    btn.style.borderColor = "#2e7d32";
+    setTimeout(function() {
+      index++;
+      if (index < riddles.length) { showRiddle(); }
+      else {
+        document.getElementById("game").classList.add("hidden");
+        document.getElementById("win").classList.remove("hidden");
+      }
+    }, 1100);
+  } else {
+    btn.disabled = true;
+    msgEl.className = "msg info";
+    msgEl.textContent = "To ešte nie je ono, skús znova. 💡 " + r.hint;
+  }
+}
+
+function resetGame() {
+  index = 0;
+  firstTryScore = 0;
+  tries = 0;
+  scoreEl.textContent = "0";
+  document.getElementById("win").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  showRiddle();
+}
+
+document.getElementById("againBtn").addEventListener("click", resetGame);
+showRiddle();
+</script>
+</body>
+</html>

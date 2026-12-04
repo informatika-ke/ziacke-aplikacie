@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hádaj číslo – Zachráň deti pred Krampusom!</title>
+<style>
+:root {
+  --red: #b51f35;
+  --dark: #101725;
+  --gold: #ffd477;
+  --white: #f8f4ed;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--white);
+  background:
+    radial-gradient(ellipse at 50% 0%, #36465c 0%, transparent 65%),
+    linear-gradient(150deg, #101725, #1b2434 55%, #080d17);
+  overflow-x: hidden;
+}
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,white,transparent),
+    radial-gradient(2px 2px at 80px 100px,white,transparent),
+    radial-gradient(3px 3px at 150px 50px,#d9efff,transparent),
+    radial-gradient(2px 2px at 200px 150px,white,transparent);
+  background-size: 240px 200px;
+  animation: snow 9s linear infinite;
+  opacity: .65;
+}
+@keyframes snow {
+  from { background-position: 0 0; }
+  to { background-position: 0 200px; }
+}
+main {
+  position: relative;
+  z-index: 1;
+  width: min(950px, 94%);
+  margin: auto;
+  padding: 25px 0 35px;
+}
+header { text-align: center; }
+h1 {
+  font-size: clamp(2.3rem, 7vw, 4.5rem);
+  margin: 5px 0;
+  color: var(--gold);
+  text-shadow: 0 0 18px #ffb13d66, 3px 4px #641b2a;
+}
+.subtitle {
+  color: #d8e5f3;
+  font-size: 1.1rem;
+}
+.story {
+  margin: 20px auto;
+  padding: 15px;
+  max-width: 680px;
+  border: 1px solid #66788e;
+  border-radius: 16px;
+  background: #ffffff0c;
+  line-height: 1.6;
+  text-align: center;
+}
+.story strong { color: var(--gold); }
+.scene {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 15px 0 25px;
+  min-height: 155px;
+}
+.character {
+  text-align: center;
+  flex: 1;
+}
+.character .emoji {
+  font-size: clamp(4rem, 12vw, 7rem);
+  display: block;
+  filter: drop-shadow(0 8px 8px #0009);
+}
+.character p {
+  margin: 5px 0;
+  color: #e3eaf4;
+  font-weight: bold;
+}
+.krampus .emoji {
+  animation: haunt 3s ease-in-out infinite;
+}
+@keyframes haunt {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-9px) rotate(3deg); }
+}
+.granny .emoji {
+  animation: wave 2.5s ease-in-out infinite;
+}
+@keyframes wave {
+  0%,100% { transform: rotate(0); }
+  50% { transform: rotate(-7deg); }
+}
+.scene .middle {
+  font-size: 2rem;
+  align-self: center;
+}
+.game {
+  max-width: 620px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#26364b,#182335);
+  border: 2px solid #71839a;
+  box-shadow: 0 15px 40px #0008;
+  text-align: center;
+}
+h2 {
+  color: var(--gold);
+  margin-top: 0;
+}
+.instructions { line-height: 1.6; }
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.stat {
+  background: #111c2d;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid #64758c;
+  min-width: 125px;
+}
+.stat span {
+  display: block;
+  font-size: 1.5rem;
+  color: var(--gold);
+  font-weight: bold;
+}
+input {
+  display: block;
+  width: min(100%,250px);
+  margin: 15px auto;
+  padding: 13px;
+  font-size: 1.5rem;
+  text-align: center;
+  border: 2px solid #b7c9dc;
+  border-radius: 12px;
+  background: #f7f8fa;
+  color: #172235;
+  min-height: 52px;
+}
+button {
+  min-height: 48px;
+  padding: 12px 24px;
+  margin: 5px;
+  border: none;
+  border-radius: 12px;
+  background: var(--red);
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+button:hover {
+  background: #e13b50;
+  transform: translateY(-2px);
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+#message {
+  min-height: 65px;
+  margin: 20px 0 10px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #0d1726;
+  border: 1px solid #53667f;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+#message.success {
+  color: #9dffc2;
+  border-color: #4dbb7a;
+}
+#message.error { color: #ffb1b1; }
+#message.hint { color: #ffe4a2; }
+#restart {
+  background: #276a50;
+  display: none;
+}
+#restart:hover { background: #348c68; }
+.progress {
+  height: 10px;
+  background: #0b1422;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+#bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#d53b48,#ffd477);
+  transition: width .3s;
+}
+footer {
+  text-align: center;
+  margin-top: 20px;
+  color: #aebdce;
+  font-size: .85rem;
+}
+@media(max-width:480px) {
+  main { padding-top: 15px; }
+  .game { padding: 18px 13px; }
+  .scene { min-height: 125px; }
+  .story { font-size: .95rem; }
+}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+
+<main>
+<header>
+  <div style="font-size:2rem">❄️ 🎄 ❄️</div>
+  <h1>HÁDAJ ČÍSLO</h1>
+  <div class="subtitle">👹 Zachráň deti pred Krampusom! 🎅</div>
+</header>
+
+<section class="story">
+  <strong>POZOR! Krampus je na blízku!</strong><br>
+  Krampus chodí po zasneženej dedine a kradne neposlušné deti.
+  Jediná, ktorá ich môže zachrániť, je 85-ročná odvážna babka! 👵
+  <br><br>
+  Musíš uhádnuť tajné číslo od <strong>1 do 50</strong>.
+  Máš iba <strong>7 pokusov</strong>. Každá správna odpoveď
+  približuje babku k záchrane detí!
+</section>
+
+<section class="scene">
+  <div class="character granny">
+    <span class="emoji">👵🏻</span>
+    <p>Odvážna babka</p>
+  </div>
+  <div class="middle">⚔️</div>
+  <div class="character krampus">
+    <span class="emoji">👹</span>
+    <p>Krampus</p>
+  </div>
+  <div class="character">
+    <span class="emoji">😱👧🏻🧒🏻</span>
+    <p>Vystrašené deti</p>
+  </div>
+</section>
+
+<section class="game">
+  <h2>🔮 Uhádni tajné číslo!</h2>
+  <p class="instructions">
+    Krampus si vybral číslo od 1 do 50.<br>
+    Zadaj svoj tip a babka ti pomôže nápovedou.
+  </p>
+
+  <div class="stats">
+    <div class="stat">
+      Pokusy
+      <span id="attempts">0 / 7</span>
+    </div>
+    <div class="stat">
+      Zostáva
+      <span id="remaining">7</span>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div id="bar"></div>
+  </div>
+
+  <label for="guess"><strong>Tvoj tip (1 – 50):</strong></label>
+  <input
+    id="guess"
+    type="text"
+    inputmode="numeric"
+    maxlength="3"
+    placeholder="Napíš číslo..."
+    autocomplete="off"
+  >
+
+  <button id="submit" onclick="checkGuess()">❄️ Skontrolovať tip</button>
+
+  <div id="message" class="hint" role="status" aria-live="polite">
+    Babka čaká na tvoj prvý tip... 👵🏻
+  </div>
+
+  <button id="restart" onclick="newGame()">🔄 Hrať znova</button>
+</section>
+
+<footer>
+  🎄 Zimná záchranná misia • Veľa šťastia! ❄️
+</footer>
+</main>
+
+<script>
+let secretNumber;
+let attempts;
+let gameOver;
+
+const input = document.getElementById("guess");
+const message = document.getElementById("message");
+const submit = document.getElementById("submit");
+const restart = document.getElementById("restart");
+
+function newGame() {
+  secretNumber = Math.floor(Math.random() * 50) + 1;
+  attempts = 0;
+  gameOver = false;
+
+  input.value = "";
+  input.disabled = false;
+  submit.disabled = false;
+  submit.style.display = "inline-block";
+  restart.style.display = "none";
+
+  document.getElementById("attempts").textContent = "0 / 7";
+  document.getElementById("remaining").textContent = "7";
+  document.getElementById("bar").style.width = "0%";
+
+  message.className = "hint";
+  message.textContent = "Babka čaká na tvoj prvý tip... 👵🏻";
+
+  input.focus();
+}
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = type;
+}
+
+function endGame(won) {
+  gameOver = true;
+  input.disabled = true;
+  submit.disabled = true;
+  submit.style.display = "none";
+  restart.style.display = "inline-block";
+
+  if (won) {
+    showMessage(
+      "🎉 BINGO! Uhádol si číslo za " + attempts +
+      (attempts === 1 ? ". pokus!" : ". pokusov!") +
+      " Babka zachránila deti a KRAMPUS UTEČIE! 👵🏻✨👹💨",
+      "success"
+    );
+  } else {
+    showMessage(
+      "😱 Minuli sa ti všetky pokusy! Tajné číslo bolo " +
+      secretNumber +
+      ". Krampus sa priblížil k deťom! Skús to znova a zachráň ich! 👹",
+      "error"
+    );
+  }
+}
+
+function checkGuess() {
+  if (gameOver) return;
+
+  const value = input.value.trim();
+
+  if (value === "") {
+    showMessage("⚠️ Najprv zadaj nejaké číslo!", "error");
+    input.focus();
+    return;
+  }
+
+  if (!/^\d+$/.test(value)) {
+    showMessage("⚠️ Toto nie je platné číslo. Zadaj celé číslo!", "error");
+    input.focus();
+    return;
+  }
+
+  const guess = Number(value);
+
+  if (guess < 1 || guess > 50) {
+    showMessage("⚠️ Číslo musí byť v rozsahu od 1 do 50!", "error");
+    input.focus();
+    return;
+  }
+
+  attempts++;
+
+  document.getElementById("attempts").textContent = attempts + " / 7";
+  document.getElementById("remaining").textContent = 7 - attempts;
+  document.getElementById("bar").style.width =
+    (attempts / 7 * 100) + "%";
+
+  if (guess === secretNumber) {
+    endGame(true);
+  } else if (attempts >= 7) {
+    endGame(false);
+  } else if (guess > secretNumber) {
+    showMessage(
+      "⬇️ to je ale vela! Skús menšie číslo. Babka ti verí!",
+      "hint"
+    );
+  } else {
+    showMessage(
+      "⬆️ to je malo! Skús väčšie číslo. Deti čakajú na záchranu!",
+      "hint"
+    );
+  }
+
+  input.value = "";
+  if (!gameOver) input.focus();
+}
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !gameOver) {
+    checkGuess();
+  }
+});
+
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Čas Vianoc - Adventný kalendár</title>
+    <style>
+        :root {
+            --primary-red: #b30000;
+            --dark-red: #800000;
+            --gold: #ffd700;
+            --dark-gold: #c5a059;
+            --snow-bg: #f0f4f8;
+            --tree-green: #1b4d3e;
+            --tree-light: #2e7d63;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(20, 30, 40, 0.85);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+
+        /* Mascot & Story Box */
+        .mascot-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--gold);
+            text-align: left;
+        }
+
+        .mascot-avatar {
+            font-size: 2.5rem;
+            margin-right: 12px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .mascot-speech {
+            font-size: 0.85rem;
+            line-height: 1.3;
+            color: #fceade;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Counter */
+        .counter-badge {
+            background: var(--dark-red);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* Tree Area */
+        .tree-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: radial-gradient(circle, rgba(40,60,80,1) 0%, rgba(15,25,35,1) 100%);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 2px solid rgba(255,215,0,0.2);
+        }
+
+        /* CSS Christmas Tree */
+        .tree {
+            position: relative;
+            width: 220px;
+            height: 280px;
+        }
+
+        .tree-layer {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left-style: solid;
+            border-right-style: solid;
+            border-bottom-style: solid;
+        }
+
+        .layer-1 {
+            top: 20px;
+            border-left-width: 60px;
+            border-right-width: 60px;
+            border-bottom-width: 80px;
+            border-left-color: transparent;
+            border-right-color: transparent;
+            border-bottom-color: var(--tree-green);
+        }
+
+        .layer-2 {
+            top: 85px;
+            border-left-width: 90px;
+            border-right-width: 90px;
+            border-bottom-width: 100px;
+            border-left-color: transparent;
+            border-right-color: transparent;
+            border-bottom-color: var(--tree-light);
+        }
+
+        .layer-3 {
+            top: 165px;
+            border-left-width: 110px;
+            border-right-width: 110px;
+            border-bottom-width: 110px;
+            border-left-color: transparent;
+            border-right-color: transparent;
+            border-bottom-color: var(--tree-green);
+        }
+
+        .tree-trunk {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 35px;
+            background: #5c4033;
+            border-radius: 4px;
+        }
+
+        /* Ornaments / Lights */
+        .ornament {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: transform 0.2s, filter 0.2s;
+            user-select: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .ornament:hover {
+            transform: scale(1.15);
+        }
+
+        .ornament:active {
+            transform: scale(0.95);
+        }
+
+        .ornament.off {
+            filter: grayscale(100%) brightness(0.5);
+            background: rgba(100, 100, 100, 0.4);
+            border: 2px dashed rgba(255,255,255,0.4);
+        }
+
+        .ornament.on {
+            filter: drop-shadow(0 0 8px var(--gold));
+            animation: pulse-light 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-light {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px var(--gold)); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 12px #ff4500); }
+        }
+
+        /* Win Modal / Overlay */
+        .win-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 25, 0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 18px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+            z-index: 100;
+        }
+
+        .win-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .win-title {
+            color: var(--gold);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255,215,0,0.6);
+        }
+
+        .win-message {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .win-sub {
+            font-size: 0.95rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #b30000, #ff4d4d);
+            border: 2px solid var(--gold);
+            color: #fff;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(179, 0, 0, 0.4);
+            transition: transform 0.2s, background 0.2s;
+            min-height: 48px;
+            min-width: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #cc0000, #ff6666);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Snowflakes background effect */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); opacity: 0.8; }
+            100% { transform: translateY(330px) translateX(20px); opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Čas Vianoc</h1>
+        <div class="subtitle">Adventný kalendár pre stredoškolákov</div>
+
+        <!-- Mascot & Story section -->
+        <div class="mascot-box">
+            <div class="mascot-avatar">⛄</div>
+            <div class="mascot-speech">
+                <strong>Ahoj! Ja som snehuliak Max.</strong> (Mám nos z mrkvy a zelený šál). Všade je veľa snehu a pomáham ozdobovať náš stromček. Klikni na 15 zhasnutých ozdôb a rozsvieť ich!
+            </div>
+        </div>
+
+        <!-- Counter -->
+        <div class="counter-badge" id="counter">Rozsvietené: 0 / 15</div>
+
+        <!-- Tree Area -->
+        <div class="tree-wrapper" id="treeWrapper">
+            <!-- Falling snow elements generated by JS or fixed -->
+            <div class="snowflake" style="left: 10%; animation-duration: 4s;">❄</div>
+            <div class="snowflake" style="left: 30%; animation-duration: 6s; animation-delay: 1s;">❄</div>
+            <div class="snowflake" style="left: 70%; animation-duration: 5s; animation-delay: 2s;">❄</div>
+            <div class="snowflake" style="left: 90%; animation-duration: 4.5s; animation-delay: 0.5s;">❄</div>
+
+            <!-- CSS Tree -->
+            <div class="tree">
+                <div class="tree-layer layer-1"></div>
+                <div class="tree-layer layer-2"></div>
+                <div class="tree-layer layer-3"></div>
+                <div class="tree-trunk"></div>
+            </div>
+
+            <!-- Ornaments container (generated dynamically via JS for precision) -->
+            <div id="ornamentsContainer"></div>
+
+            <!-- Win Overlay -->
+            <div class="win-overlay" id="winOverlay">
+                <div class="win-title">✨ Úspešne dokončené! ✨</div>
+                <div class="win-message">Šťastné a veselé Vianoce!</div>
+                <div class="win-sub">Zachránil si Vianoce!</div>
+                <button class="btn" id="restartBtn">Hrať znova</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data definition for 15 ornaments (Hviezda, zlaté svetielka, červené vianočné gule)
+        // Coordinates (percentage relative to tree-wrapper)
+        const ornamentData = [
+            // Top / Star
+            { id: 1, type: 'star', emoji: '⭐', x: 50, y: 15 },
+            // Layer 1
+            { id: 2, type: 'light', emoji: '💡', x: 44, y: 32 },
+            { id: 3, type: 'light', emoji: '💡', x: 56, y: 32 },
+            // Layer 2
+            { id: 4, type: 'ball', emoji: '🔴', x: 38, y: 48 },
+            { id: 5, type: 'light', emoji: '💡', x: 48, y: 45 },
+            { id: 6, type: 'light', emoji: '💡', x: 54, y: 52 },
+            { id: 7, type: 'ball', emoji: '🔴', x: 62, y: 48 },
+            // Layer 3
+            { id: 8, type: 'ball', emoji: '🔴', x: 30, y: 68 },
+            { id: 9, type: 'light', emoji: '💡', x: 38, y: 62 },
+            { id: 10, type: 'ball', emoji: '🔴', x: 45, y: 72 },
+            { id: 11, type: 'light', emoji: '💡', x: 52, y: 65 },
+            { id: 12, type: 'ball', emoji: '🔴', x: 58, y: 72 },
+            { id: 13, type: 'light', emoji: '💡', x: 65, y: 62 },
+            { id: 14, type: 'ball', emoji: '🔴', x: 70, y: 68 },
+            { id: 15, type: 'light', emoji: '💡', x: 50, y: 80 }
+        ];
+
+        let litCount = 0;
+        const container = document.getElementById('ornamentsContainer');
+        const counterEl = document.getElementById('counter');
+        const winOverlay = document.getElementById('winOverlay');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function initGame() {
+            container.innerHTML = '';
+            litCount = 0;
+            updateCounter();
+            winOverlay.classList.remove('active');
+
+            ornamentData.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'ornament off';
+                el.innerHTML = item.emoji;
+                el.style.left = `calc(${item.x}% - 16px)`;
+                el.style.top = `calc(${item.y}% - 16px)`;
+                el.dataset.id = item.id;
+                el.dataset.lit = 'false';
+
+                el.addEventListener('click', () => handleOrnamentClick(el));
+                container.appendChild(el);
+            });
+        }
+
+        function handleOrnamentClick(el) {
+            if (el.dataset.lit === 'true') return; // už svieti
+
+            el.dataset.lit = 'true';
+            el.classList.remove('off');
+            el.classList.add('on');
+            litCount++;
+            updateCounter();
+
+            if (litCount === 15) {
+                setTimeout(() => {
+                    winOverlay.classList.add('active');
+                }, 400);
+            }
+        }
+
+        function updateCounter() {
+            counterEl.textContent = `Rozsvietené: ${litCount} / 15`;
+        }
+
+        restartBtn.addEventListener('click', initGame);
+
+        // Start game on load
+        initGame();
+    </script>
+</body>
+</html>

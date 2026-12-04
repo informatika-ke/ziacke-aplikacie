@@ -80,9 +80,10 @@ const akcie = (...x) => { const d = el('div', undefined, { class: 'akcie' }); d.
 // výber dňa pre schválenie; dni, ktoré už majú zverejnenú aktivitu, sú označené (schválením by sa prepísali)
 function vyberDna(trieda, vydane) {
   const obsadene = new Set(vydane.filter((v) => v.trieda === trieda).map((v) => v.den));
+  const zRepa = new Set(vydane.filter((v) => v.trieda === trieda && v.zrepa).map((v) => v.den));
   const s = el('select', undefined, { name: 'den', required: '', 'aria-label': 'Deň v kalendári' });
   s.append(el('option', 'Vyber deň…', { value: '' }));
-  for (let d = 1; d <= 24; d++) s.append(el('option', `${d}. december${obsadene.has(d) ? ' (obsadené – prepíše)' : ''}`, { value: String(d) }));
+  for (let d = 1; d <= 24; d++) s.append(el('option', `${d}. december${zRepa.has(d) ? ' (v repozitári – nedá sa prepísať)' : obsadene.has(d) ? ' (obsadené – prepíše)' : ''}`, { value: String(d), ...(zRepa.has(d) ? { disabled: '' } : {}) }));
   return s;
 }
 
@@ -172,5 +173,5 @@ function vykresli() {
   if (vydane.length)
     kv.append(tabulka(['Trieda', 'Deň', 'Meno a Priezvisko', 'Zverejnené', 'Veľkosť', ''],
       vydane.map((v) => riadok(nazovTriedy(v.trieda), String(v.den), v.autor || '–', cas(v.cas), kb(v.velkost),
-        akcie(nahladTlacidlo('vydane', v.trieda, v.den, `${nazovTriedy(v.trieda)} · deň ${v.den}`), el('a', '⬇ Stiahnuť', { class: 'tlacidlo', href: `/api/ucitel-zaloha/?trieda=${encodeURIComponent(v.trieda)}&den=${v.den}` }), akcia('zmazat', '🗑 Zmazať', v.trieda, v.den, true))))));
+        akcie(nahladTlacidlo('vydane', v.trieda, v.den, `${nazovTriedy(v.trieda)} · deň ${v.den}`), el('a', '⬇ Stiahnuť', { class: 'tlacidlo', href: `/api/ucitel-zaloha/?trieda=${encodeURIComponent(v.trieda)}&den=${v.den}` }), v.zrepa ? el('span', 'z repozitára', { class: 'poznamka' }) : akcia('zmazat', '🗑 Zmazať', v.trieda, v.den, true))))));
 }

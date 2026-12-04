@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočná vesmírna misia 🚀</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:system-ui,sans-serif;
+ background:linear-gradient(145deg,#071d43,#173c72,#542d72);
+ color:#fff;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+header{text-align:center;padding:22px 12px 8px}
+h1{font-size:clamp(25px,6vw,42px);margin:5px;color:#ffe58a}
+.subtitle{color:#d8eaff;font-size:15px}
+.scene{
+ height:155px;position:relative;overflow:hidden;
+ margin:8px auto;max-width:750px;
+}
+.moon{
+ position:absolute;left:8px;top:8px;
+ font-size:75px;animation:moon 3s ease-in-out infinite alternate;
+}
+@keyframes moon{to{transform:rotate(12deg) scale(1.08)}}
+.rocket{
+ position:absolute;right:5%;bottom:0;
+ font-size:45px;transform:rotate(-45deg);
+ animation:flight 12s infinite;
+}
+@keyframes flight{
+ 0%,10%{right:5%;bottom:0;opacity:1}
+ 75%{right:72%;bottom:95px;opacity:1}
+ 82%{right:75%;bottom:105px;opacity:0}
+ 88%{right:75%;bottom:105px;opacity:1}
+ 100%{right:5%;bottom:0;opacity:1}
+}
+.explosion{
+ position:absolute;left:72%;top:40px;
+ font-size:35px;opacity:0;
+ animation:boom 12s infinite;
+}
+@keyframes boom{
+ 0%,76%,100%{opacity:0;transform:scale(.2)}
+ 80%{opacity:1;transform:scale(1.8)}
+ 85%{opacity:0;transform:scale(2)}
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background-image:radial-gradient(white 1px,transparent 1px);
+ background-size:48px 48px;opacity:.35}
+main{
+ width:min(92%,650px);margin:0 auto 35px;
+ background:#fff;color:#172c4a;
+ border-radius:24px;padding:24px;
+ box-shadow:0 12px 35px #0005;
+}
+.mascot{text-align:center;font-size:65px;margin-bottom:5px}
+h2{text-align:center;color:#174d78;margin:5px 0 12px}
+.intro{text-align:center;line-height:1.6}
+.progress{height:10px;background:#dce7f3;border-radius:20px;overflow:hidden;margin:20px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#20b987,#f4c34d);transition:width .3s}
+.info{display:flex;justify-content:space-between;font-size:13px;color:#45617e}
+.question{font-size:21px;font-weight:750;margin:22px 0;text-align:center}
+.answers{display:grid;gap:11px}
+.answer{
+ min-height:52px;padding:12px 16px;border:2px solid #cbd9e8;
+ background:#f3f8ff;border-radius:13px;
+ color:#173b61;font-size:16px;font-weight:650;
+ cursor:pointer;text-align:left;transition:.2s;
+}
+.answer:hover:not(:disabled){background:#e2f1ff;border-color:#368bd2;transform:translateY(-2px)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#d6f8e6;border-color:#159b5e;color:#075b35}
+.answer.wrong{background:#ffe0e0;border-color:#d94d4d;color:#922222}
+.feedback{
+ display:none;margin-top:16px;padding:14px;
+ background:#eaf4ff;border-radius:13px;text-align:center;
+ line-height:1.5;font-weight:600;
+}
+button.next,.restart{
+ display:block;width:100%;min-height:50px;margin-top:17px;
+ border:0;border-radius:13px;background:#e99b26;
+ color:#fff;font-size:17px;font-weight:750;cursor:pointer;
+}
+button.next:hover,.restart:hover{background:#d77d12}
+.hidden{display:none!important}
+.result{text-align:center}
+.score{font-size:48px;color:#e69a20;font-weight:850;margin:10px}
+.result-message{font-size:18px;line-height:1.6}
+.final-moon{font-size:85px;margin:12px}
+footer{text-align:center;padding:12px;color:#dceaff;font-size:12px}
+.idle{
+ position:fixed;inset:0;background:#06162ee8;z-index:5;
+ display:none;align-items:center;justify-content:center;padding:20px;
+}
+.idle.show{display:flex}
+.idlebox{
+ background:#fff;color:#183755;border-radius:22px;
+ padding:25px;max-width:350px;text-align:center;
+ box-shadow:0 10px 40px #0008;
+}
+.idlebox .astronaut{font-size:75px}
+.idlebox button{background:#168dba;color:white;border:0;border-radius:12px;
+ padding:13px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+@media(max-width:450px){
+ main{padding:18px}
+ .question{font-size:19px}
+ .scene{height:125px}
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<header>
+ <h1>🎄 Vianočná vesmírna misia 🚀</h1>
+ <div class="subtitle">Vianoce, zima a jedna bláznivá cesta na Mesiac!</div>
+</header>
+
+<div class="scene">
+ <div class="moon">🌙</div>
+ <div class="rocket">🚀🎅</div>
+ <div class="explosion">💥✨</div>
+</div>
+
+<main>
+ <section id="start">
+  <div class="mascot">⛄🎅</div>
+  <h2>Vitaj na vesmírnej misii!</h2>
+  <p class="intro">
+   Som snehuliak Neil Armstrong! ☃️<br>
+   Dnes ťa vezmem na vianočnú cestu do vesmíru.
+   Čaká ťa 10 otázok o Vianociach, zime a vesmíre.
+   Ukáž, čo všetko vieš!<br><br>
+   Za každú správnu odpoveď získaš jeden bod.
+   Priprav sa na štart! 🚀
+  </p>
+  <button class="next" onclick="startGame()">🚀 Štart misie!</button>
+ </section>
+
+ <section id="game" class="hidden">
+  <div class="info">
+   <span id="counter">Otázka 1/10</span>
+   <span id="points">⭐ 0 bodov</span>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="mascot">⛄</div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next hidden" id="next" onclick="nextQuestion()">Ďalšia otázka ➜</button>
+ </section>
+
+ <section id="result" class="hidden result">
+  <div class="final-moon">🌝🎅</div>
+  <h2>Misia úspešne dokončená!</h2>
+  <div class="score" id="score"></div>
+  <div class="result-message" id="message"></div>
+  <p>🚀 Snehuliak Neil Armstrong ti ďakuje za spoločnú cestu!</p>
+  <button class="restart" onclick="restartGame()">🔄 Hrať znova</button>
+ </section>
+</main>
+
+<footer>❄️ Vianočná vesmírna misia • Adventný kalendár ❄️</footer>
+
+<div class="idle" id="idle">
+ <div class="idlebox">
+  <div class="astronaut">👨‍🚀</div>
+  <h2>Haló, astronaut!</h2>
+  <p>Nezaspal si náhodou? 😄<br>
+  Nezabudni, že aj vesmír sa dobýja aktivitou! Nebuď lenivý a pokračuj v misii! 🚀</p>
+  <button onclick="closeIdle()">Už pracujem! 😁</button>
+ </div>
+</div>
+
+<script>
+const questions=[
+ {
+  q:"Kto bol Neil Armstrong",
+  a:["pilot","vojak","astronout"],
+  correct:2
+ },
+ {
+  q:"Ako sa volala raketa na ktorej sa pristálo na mesiaci",
+  a:["Apollo 11","sputnik","čierna perla"],
+  correct:0
+ },
+ {
+  q:"Ktorý deň oslavujeme Štedrý deň?",
+  a:["24. decembra","25. decembra","31. decembra"],
+  correct:0
+ },
+ {
+  q:"Čo tradične nosí Santa Claus?",
+  a:["Modrý kabát","Červený oblek","Zelený plášť"],
+  correct:1
+ },
+ {
+  q:"Ako sa nazýva najkratší deň v roku?",
+  a:["Letný slnovrat","Jarná rovnodennosť","Zimný slnovrat"],
+  correct:2
+ },
+ {
+  q:"Čo potrebujeme na stavbu snehuliaka?",
+  a:["Piesok","Sneh","Lístie"],
+  correct:1
+ },
+ {
+  q:"Ktoré zviera podľa tradície ťahá sane Santa Clausa?",
+  a:["Sob","Tučniak","Polárny medveď"],
+  correct:0
+ },
+ {
+  q:"Čo sa zvyčajne dáva na vrchol vianočného stromčeka?",
+  a:["Ponožka","Hviezda","Lyžica"],
+  correct:1
+ },
+ {
+  q:"Pri akej teplote voda za bežného tlaku zamŕza?",
+  a:["0 °C","10 °C","-20 °C"],
+  correct:0
+ },
+ {
+  q:"Ako sa volá obdobie štyroch nedieľ pred Vianocami?",
+  a:["Fašiangy","Advent","Veľká noc"],
+  correct:1
+ }
+];
+
+let current=0;
+let points=0;
+let answered=false;
+let idleTimer;
+let idleShown=false;
+
+const $=id=>document.getElementById(id);
+
+function startGame(){
+ current=0;
+ points=0;
+ $("start").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ showQuestion();
+ resetIdle();
+}
+
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+ $("counter").textContent="Otázka "+(current+1)+"/10";
+ $("points").textContent="⭐ "+points+" bodov";
+ $("bar").style.width=(current/questions.length*100)+"%";
+ $("question").textContent=q.q;
+ $("answers").innerHTML="";
+ $("feedback").style.display="none";
+ $("next").classList.add("hidden");
+
+ q.a.forEach((answer,index)=>{
+  const button=document.createElement("button");
+  button.className="answer";
+  button.textContent=String.fromCharCode(65+index)+") "+answer;
+  button.addEventListener("click",()=>chooseAnswer(index));
+  $("answers").appendChild(button);
+ });
+}
+
+function chooseAnswer(index){
+ if(answered)return;
+ answered=true;
+ const q=questions[current];
+ const buttons=$("answers").querySelectorAll("button");
+
+ buttons.forEach((button,i)=>{
+  button.disabled=true;
+  if(i===q.correct)button.classList.add("correct");
+  else if(i===index)button.classList.add("wrong");
+ });
+
+ if(index===q.correct){
+  points++;
+  $("feedback").innerHTML="🎉 Výborne! Správna odpoveď!";
+ }else{
+  $("feedback").innerHTML=
+   "😊 To nevadí! Správna odpoveď je: <strong>"+
+   q.a[q.correct]+"</strong>.";
+ }
+
+ $("points").textContent="⭐ "+points+" bodov";
+ $("feedback").style.display="block";
+ $("next").textContent=current===9?"🏁 Zobraziť výsledok":"Ďalšia otázka ➜";
+ $("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ $("game").classList.add("hidden");
+ $("result").classList.remove("hidden");
+ $("bar").style.width="100%";
+ $("score").textContent=points+" / 10 ⭐";
+
+ let msg;
+ if(points===10){
+  msg="🏆 Fantastické! Si vesmírny génius! Neil Armstrong ti tlieska!";
+ }else if(points>=8){
+  msg="🌟 Výborne! Si takmer profesionálny astronaut!";
+ }else if(points>=5){
+  msg="🎄 Veľmi pekný výkon! Na ďalšej misii to bude ešte lepšie!";
+ }else{
+  msg="❄️ Každý astronaut sa musí učiť. Nevzdávaj sa a skús to znova!";
+ }
+
+ $("message").textContent=msg;
+}
+
+function restartGame(){
+ current=0;
+ points=0;
+ idleShown=false;
+ $("idle").classList.remove("show");
+ $("result").classList.add("hidden");
+ $("start").classList.remove("hidden");
+ resetIdle();
+}
+
+function resetIdle(){
+ clearTimeout(idleTimer);
+ if(idleShown)return;
+ idleTimer=setTimeout(()=>{
+  if(!$("game").classList.contains("hidden")){
+   $("idle").classList.add("show");
+   idleShown=true;
+  }
+ },20000);
+}
+
+function closeIdle(){
+ $("idle").classList.remove("show");
+ resetIdle();
+}
+
+["click","keydown","touchstart","mousemove"].forEach(event=>{
+ document.addEventListener(event,()=>{
+  if(!$("idle").classList.contains("show")){
+   resetIdle();
+  }
+ });
+});
+
+resetIdle();
+</script>
+</body>
+</html>

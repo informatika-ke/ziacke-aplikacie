@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teddyho čarovný stromček 🎄</title>
+<style>
+:root {
+  --pink:#ff8acb;
+  --purple:#9d70e8;
+  --dark:#24143e;
+  --light:#fff5ff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  color:white;
+  background:
+    radial-gradient(ellipse at 50% 15%,#714aab 0%,transparent 55%),
+    linear-gradient(160deg,#24133e,#48265f 55%,#21132f);
+  overflow-x:hidden;
+}
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.45;
+  background-image:
+    radial-gradient(2px 2px at 15% 20%,white 50%,transparent),
+    radial-gradient(3px 3px at 80% 35%,#ffd9f6 50%,transparent),
+    radial-gradient(2px 2px at 45% 75%,white 50%,transparent),
+    radial-gradient(3px 3px at 90% 85%,white 50%,transparent);
+  background-size:150px 150px;
+}
+main {
+  width:min(960px,94%);
+  margin:auto;
+  padding:25px 10px 45px;
+  text-align:center;
+  position:relative;
+}
+h1 {
+  font-size:clamp(27px,5vw,43px);
+  margin:5px 0;
+  color:#ffd0f1;
+  text-shadow:0 0 18px #ff83d0;
+}
+.subtitle {
+  color:#f2ddff;
+  font-size:15px;
+  margin:8px auto 20px;
+}
+.panel {
+  background:#ffffff12;
+  border:1px solid #ffffff30;
+  border-radius:22px;
+  padding:16px;
+  box-shadow:0 10px 35px #160d2d55;
+  backdrop-filter:blur(8px);
+}
+.stats {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+.stat {
+  background:#ffffff17;
+  border:1px solid #ffffff35;
+  border-radius:14px;
+  padding:10px 18px;
+  min-width:135px;
+}
+.stat strong {
+  display:block;
+  font-size:25px;
+  color:#ffd1f0;
+}
+.stat span {font-size:12px;color:#e9d8ff}
+.game-area {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:25px;
+  flex-wrap:wrap;
+}
+.tree-wrap {
+  position:relative;
+  width:min(440px,100%);
+  min-height:440px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.tree {
+  position:relative;
+  width:100%;
+  height:440px;
+}
+.tree-shape {
+  position:absolute;
+  inset:25px 0 0;
+  width:100%;
+  height:390px;
+  filter:drop-shadow(0 8px 15px #150b29aa);
+}
+.light {
+  position:absolute;
+  width:35px;
+  height:35px;
+  padding:0;
+  border-radius:50%;
+  border:2px solid #f9d8ff;
+  background:#4c4566;
+  box-shadow:inset 0 0 7px #21162f;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:transform .25s,box-shadow .3s,background .3s;
+  z-index:2;
+  touch-action:manipulation;
+}
+.light:hover {transform:scale(1.17)}
+.light:focus-visible {outline:3px solid white;outline-offset:4px}
+.light.on {
+  background:var(--glow);
+  border-color:white;
+  box-shadow:0 0 9px white,0 0 19px var(--glow),0 0 32px var(--glow);
+  animation:twinkle 1.5s infinite alternate;
+}
+.light.pink {--glow:#ff72c8}
+.light.white {--glow:#fff3ff}
+.light.gold {--glow:#ffd76d}
+.light:after {
+  content:"";
+  width:9px;
+  height:9px;
+  background:#ffffffb0;
+  border-radius:50%;
+  position:absolute;
+  top:5px;
+  left:6px;
+}
+@keyframes twinkle {
+  from {filter:brightness(.85);transform:scale(1)}
+  to {filter:brightness(1.35);transform:scale(1.09)}
+}
+.star {
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:47px;
+  color:white;
+  text-shadow:0 0 10px white,0 0 25px #ffb6eb;
+  z-index:3;
+  animation:starGlow 2s infinite alternate;
+}
+@keyframes starGlow {
+  to {filter:brightness(1.5);transform:translateX(-50%) scale(1.12)}
+}
+.trunk {
+  position:absolute;
+  width:50px;
+  height:55px;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,#75402e,#bc7950,#75402e);
+  border-radius:7px;
+}
+.floor {
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:220px;
+  height:14px;
+  background:#ffffff25;
+  border-radius:50%;
+}
+.side {
+  width:220px;
+  max-width:100%;
+  text-align:center;
+}
+.teddy {
+  font-size:105px;
+  line-height:1.2;
+  filter:drop-shadow(0 8px 10px #160d2d80);
+  animation:bob 2.5s infinite ease-in-out;
+}
+@keyframes bob {
+  50% {transform:translateY(-9px) rotate(3deg)}
+}
+.speech {
+  background:#fff0fb;
+  color:#49285f;
+  padding:15px;
+  border-radius:18px;
+  font-size:14px;
+  line-height:1.5;
+  position:relative;
+  margin-top:8px;
+}
+.speech:before {
+  content:"";
+  position:absolute;
+  top:-9px;
+  left:50%;
+  border-width:0 10px 10px;
+  border-style:solid;
+  border-color:transparent transparent #fff0fb;
+  transform:translateX(-50%);
+}
+.hint {
+  color:#f5dcff;
+  font-size:13px;
+  margin:17px 0 5px;
+}
+button.action {
+  min-height:48px;
+  padding:12px 25px;
+  border:0;
+  border-radius:30px;
+  background:linear-gradient(110deg,#ff85cc,#b98aff);
+  color:#341b49;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 5px 18px #ff80d555;
+  transition:transform .2s,filter .2s;
+}
+button.action:hover {transform:translateY(-2px);filter:brightness(1.1)}
+button.action:focus-visible {outline:3px solid white;outline-offset:4px}
+#restart {display:none;margin-top:15px}
+#message {
+  min-height:28px;
+  color:#ffe2f8;
+  font-size:14px;
+  margin:12px 0;
+}
+.progress {
+  height:12px;
+  background:#ffffff25;
+  border-radius:20px;
+  overflow:hidden;
+  margin:10px auto 4px;
+  max-width:400px;
+}
+.progress-fill {
+  width:0%;
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg,#ff81d0,#ffe4fa);
+  transition:width .5s ease;
+}
+.finish {
+  display:none;
+  margin:20px auto 0;
+  padding:25px 15px;
+  max-width:550px;
+  border-radius:23px;
+  border:1px solid #ffc9ef;
+  background:linear-gradient(135deg,#813d9d,#c252a4);
+  box-shadow:0 0 35px #ff83d066;
+  animation:appear .8s ease;
+}
+.finish h2 {color:#fff0fb;font-size:27px}
+.finish .big {font-size:55px}
+.finish p {line-height:1.7}
+@keyframes appear {
+  from {opacity:0;transform:scale(.85)}
+  to {opacity:1;transform:scale(1)}
+}
+.snow {
+  position:fixed;
+  top:-15px;
+  z-index:5;
+  pointer-events:none;
+  animation:fall linear forwards;
+  color:#fff;
+}
+@keyframes fall {
+  to {transform:translateY(110vh) rotate(360deg);opacity:0}
+}
+@media(max-width:600px) {
+  main {padding-top:17px}
+  .tree-wrap {min-height:370px}
+  .tree {height:370px}
+  .tree-shape {height:330px}
+  .light {width:32px;height:32px}
+  .star {font-size:40px}
+  .trunk {height:45px}
+  .game-area {gap:8px}
+  .side {width:100%;max-width:310px}
+  .teddy {font-size:76px}
+  .speech {margin-top:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 Teddyho čarovný stromček 🎄</h1>
+  <p class="subtitle">
+    Vianočné kúzlo sa pokazilo! Pomôž Teddymu rozsvietiť všetkých 15 svetielok.
+  </p>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat">
+        <strong id="counter">0 / 15</strong>
+        <span>Rozsvietené svetielka</span>
+      </div>
+      <div class="stat">
+        <strong id="percent">0 %</strong>
+        <span>Vianočné kúzlo</span>
+      </div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-fill" id="bar"></div>
+    </div>
+
+    <div class="game-area">
+      <div class="tree-wrap">
+        <div class="tree" id="tree">
+          <svg class="tree-shape" viewBox="0 0 400 390"
+               aria-hidden="true">
+            <defs>
+              <linearGradient id="green" x2="1" y2="1">
+                <stop stop-color="#347f69"/>
+                <stop offset="1" stop-color="#174c48"/>
+              </linearGradient>
+            </defs>
+            <path d="M200 10 L90 155 L145 145 L65 255
+                     L145 238 L35 350 L365 350 L255 238
+                     L335 255 L255 145 L310 155 Z"
+                  fill="url(#green)" stroke="#8ce5c0"
+                  stroke-width="3" stroke-linejoin="round"/>
+            <path d="M200 30 L120 155 M200 30 L280 155
+                     M200 140 L85 260 M200 140 L315 260
+                     M200 230 L55 350 M200 230 L345 350"
+                  stroke="#9be6c4" opacity=".18"
+                  stroke-width="5" fill="none"/>
+          </svg>
+          <div class="star">★</div>
+          <div class="trunk"></div>
+          <div class="floor"></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="teddy" id="teddy">🧸</div>
+        <div class="speech" id="speech" aria-live="polite">
+          Ahoj! Ja som Teddy. 🐻
+          Zrazu zhasli všetky svetielka!
+          Pomôžeš mi ozdobiť stromček?
+          Veľmi sa teším na Vianoce!
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">
+      💗 Klikni na každú ozdobu a rozsvieť ju.
+      Skús aj dvojklik – Teddy má jedno tajomstvo!
+    </p>
+
+    <div id="message" aria-live="polite">
+      Poďme na to! Čaká nás 15 svetielok.
+    </div>
+
+    <div class="finish" id="finish">
+      <div class="big">🎄🐻✨</div>
+      <h2>Všetky svetielka svietia!</h2>
+      <p><strong>Veselé Vianoce, ty kapor!</strong></p>
+      <p>
+        Ďakujem za pomoc! Veselé Vianoce
+      </p>
+      <p>🎁 Teddy ti posiela veľké vianočné objatie! 🎁</p>
+      <div class="big">❄️💗❄️</div>
+    </div>
+
+    <button class="action" id="restart" onclick="restartGame()">
+      🔄 Hrať znova
+    </button>
+  </section>
+</main>
+
+<script>
+const tree = document.getElementById("tree");
+const counter = document.getElementById("counter");
+const percent = document.getElementById("percent");
+const bar = document.getElementById("bar");
+const speech = document.getElementById("speech");
+const message = document.getElementById("message");
+const finish = document.getElementById("finish");
+const restart = document.getElementById("restart");
+const teddy = document.getElementById("teddy");
+
+const positions = [
+  [50,19],[38,30],[62,30],
+  [29,43],[50,42],[71,43],
+  [21,57],[39,55],[61,55],[79,57],
+  [15,72],[38,72],[62,72],[85,72],
+  [50,87]
+];
+
+const colors = ["pink","white","gold"];
+let lights = [];
+let firstClicks = 0;
+let prankDone = false;
+let completed = false;
+let secretCount = 0;
+
+function createLights() {
+  lights.forEach(l => l.remove());
+  lights = [];
+
+  positions.forEach((pos,i) => {
+    const light = document.createElement("button");
+    light.className = "light " + colors[i % 3];
+    light.style.left = pos[0] + "%";
+    light.style.top = pos[1] + "%";
+    light.style.transform = "translate(-50%,-50%)";
+    light.setAttribute("aria-label",
+      "Svetielko " + (i+1) + ", zhasnuté");
+    light.setAttribute("aria-pressed","false");
+    light.title = "Svetielko " + (i+1);
+    light.dataset.index = i;
+    light.addEventListener("click", () => clickLight(i,event));
+    tree.appendChild(light);
+    lights.push(light);
+  });
+}
+
+function clickLight(i,e) {
+  if (completed) return;
+  const light = lights[i];
+
+  // Tajné prekvapenie: dvojklik zmení farbu.
+  if (e.detail >= 2 && light.classList.contains("on")) {
+    const current = colors.indexOf(
+      colors.find(c => light.classList.contains(c))
+    );
+    const next = (current + 1) % colors.length;
+    light.classList.remove(...colors);
+    light.classList.add(colors[next]);
+    secretCount++;
+    speech.textContent =
+      "Jéj! 🌈 Moje svetielko zmenilo farbu! To je kúzlo!";
+    message.textContent = "✨ Tajné farebné prekvapenie!";
+    return;
+  }
+
+  if (light.classList.contains("on")) return;
+
+  light.classList.add("on");
+  light.setAttribute("aria-pressed","true");
+  light.setAttribute("aria-label",
+    "Svetielko " + (i+1) + ", rozsvietené");
+  firstClicks++;
+
+  updateProgress();
+  sparkle();
+
+  const lit = getLitCount();
+
+  if (lit === 15) {
+    win();
+    return;
+  }
+
+  if (lit === 5) {
+    speech.textContent =
+      "Jupí! Päť svetielok! Ide ti to krásne! 🐻";
+  } else if (lit === 10) {
+    speech.textContent =
+      "Už sme skoro hotoví! Ešte trochu vianočnej mágie! ✨";
+  } else {
+    speech.textContent =
+      ["To je nádhera! 💗",
+       "Jéj, ďalšie svetielko!",
+       "Stromček začína žiariť! ✨",
+       "Výborne! Pokračujeme! 🐻"][lit % 4];
+  }
+
+  message.textContent =
+    "Výborne! Rozsvietil/a si ďalšie svetielko. 💡";
+
+  // Teddy raz vyvedie malú nezbednosť.
+  if (firstClicks === 7 && !prankDone) {
+    prankDone = true;
+    setTimeout(() => {
+      if (completed) return;
+      const active = lights.filter(l =>
+        l.classList.contains("on")
+      );
+      if (active.length >= 2) {
+        const shuffled = active.sort(() => Math.random() - .5);
+        shuffled.slice(0,2).forEach(l => {
+          l.classList.remove("on");
+          l.setAttribute("aria-pressed","false");
+          l.setAttribute("aria-label",
+            "Svetielko " + (Number(l.dataset.index)+1) +
+            ", zhasnuté");
+        });
+        updateProgress();
+        teddy.textContent = "🧸";
+        speech.textContent =
+          "Jaj! Prepáč! 🐻 Trošku som sa hral so svetielkami a dve zhasli! Skús ich znovu rozsvietiť!";
+        message.textContent =
+          "🐻 Teddy vyviedol nezbednosť! Dve svetielka treba znovu rozsvietiť.";
+      }
+    },600);
+  }
+}
+
+function getLitCount() {
+  return lights.filter(l => l.classList.contains("on")).length;
+}
+
+function updateProgress() {
+  const count = getLitCount();
+  const p = Math.round(count / 15 * 100);
+  counter.textContent = count + " / 15";
+  percent.textContent = p + " %";
+  bar.style.width = p + "%";
+}
+
+function sparkle() {
+  for (let i=0;i<9;i++) {
+    const s = document.createElement("div");
+    s.className = "snow";
+    s.textContent = ["✨","💗","⭐","❄️"][Math.floor(Math.random()*4)];
+    s.style.left = (20+Math.random()*60) + "vw";
+    s.style.fontSize = (12+Math.random()*16) + "px";
+    s.style.animationDuration = (1+Math.random()*1.5) + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(),2700);
+  }
+}
+
+function win() {
+  completed = true;
+  updateProgress();
+  speech.textContent =
+    "Dokázali sme to! Náš stromček je najkrajší na svete! Ďakujem! 🐻💗";
+  message.textContent =
+    "🎉 ÚLOHA SPLNENÁ! Vianočné kúzlo je späť!";
+  finish.style.display = "block";
+  restart.style.display = "inline-block";
+  teddy.textContent = "🐻🎅";
+  for (let i=0;i<5;i++) {
+    setTimeout(sparkle,i*300);
+  }
+}
+
+function restartGame() {
+  completed = false;
+  firstClicks = 0;
+  prankDone = false;
+  secretCount = 0;
+  finish.style.display = "none";
+  restart.style.display = "none";
+  speech.textContent =
+    "Ahoj! Ja som Teddy. 🐻 Zrazu zhasli všetky svetielka! Pomôžeš mi ozdobiť stromček?";
+  message.textContent =
+    "Poďme na to! Čaká nás 15 svetielok.";
+  teddy.textContent = "🧸";
+  createLights();
+  updateProgress();
+}
+
+createLights();
+updateProgress();
+</script>
+</body>
+</html>

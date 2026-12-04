@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hry pre 67kids</title>
+<style>
+:root {
+  --red: #ff303b;
+  --dark: #100d12;
+  --panel: #211820;
+  --white: #fff3f3;
+  --muted: #c6afb5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% 0%, #54202a 0, transparent 45%),
+    linear-gradient(145deg,#100d12,#190e17 70%,#300f19);
+  color: var(--white);
+  font-family: system-ui,sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.snow span {
+  position: absolute;
+  top: -30px;
+  color: white;
+  opacity: .6;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+main {
+  position: relative;
+  z-index: 1;
+  width: min(92%,620px);
+  margin: 0 auto;
+  padding: 24px 0 45px;
+}
+h1 {
+  color: var(--red);
+  font-size: clamp(2rem,8vw,3.5rem);
+  margin: 10px 0 0;
+  text-shadow: 0 0 20px #ff303b66;
+}
+.subtitle { color: var(--muted); margin-top: 4px; }
+.card {
+  background: #211820ed;
+  border: 1px solid #73303d;
+  border-radius: 22px;
+  padding: 24px;
+  margin-top: 22px;
+  box-shadow: 0 12px 45px #0008;
+}
+.mascot {
+  font-size: 75px;
+  margin: 4px;
+  filter: drop-shadow(0 0 15px #ff303b55);
+}
+.big-numbers {
+  color: var(--red);
+  font-size: 2.5rem;
+  font-weight: 1000;
+  letter-spacing: 12px;
+  text-shadow: 0 0 15px #ff303b77;
+}
+h2 { color: #ff6871; }
+p { line-height: 1.6; }
+input {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 12px;
+  border: 2px solid #78333e;
+  background: #100d12;
+  color: white;
+  font-size: 23px;
+  text-align: center;
+  outline: none;
+  margin: 14px 0;
+}
+input:focus { border-color: var(--red); }
+button {
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--red);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+button:hover { background: #ff5962; transform: scale(1.04); }
+button:focus-visible { outline: 3px solid white; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.secondary {
+  background: #40303a;
+  border: 1px solid #78505b;
+}
+.status {
+  min-height: 60px;
+  margin: 15px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffd8dc;
+}
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin: 18px 0;
+}
+.dot {
+  width: 17px;
+  height: 17px;
+  background: #59414b;
+  border-radius: 50%;
+}
+.dot.used { background: var(--red); box-shadow: 0 0 9px var(--red); }
+.story {
+  padding: 15px;
+  background: #120e14;
+  border-radius: 14px;
+  margin-top: 18px;
+  color: #e9d8dd;
+}
+.secret {
+  color: var(--red);
+  cursor: pointer;
+  user-select: none;
+  display: inline-block;
+  font-size: 26px;
+  font-weight: 1000;
+  padding: 8px;
+  transition: .15s;
+}
+.secret:hover { transform: rotate(-8deg) scale(1.15); }
+.hidden { display: none; }
+.footer { color: #997e87; font-size: 12px; margin-top: 22px; }
+#result { font-size: 19px; line-height: 1.7; }
+.badge {
+  display: inline-block;
+  color: #ffb8be;
+  border: 1px solid #9c3d49;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<main>
+  <div class="badge">❄️ ZIMNÝ ADVENTNÝ ŠPECIÁL ❄️</div>
+  <h1>hry pre 67kids</h1>
+  <div class="subtitle">Vianočná výzva pre skutočných 67kids</div>
+
+  <section class="card">
+    <div class="mascot">😎</div>
+    <div class="big-numbers">67 <span style="color:white">×</span> 69</div>
+    <h2>HÁDAJ ČÍSLO</h2>
+    <p>
+      67kid stratil svojho bro 69! 😭<br>
+      Pomôž mu vyriešiť číselnú záhadu a nájsť skutočného bro.
+    </p>
+    <p>Počítač si vybral číslo od <b>1 do 50</b>.<br>
+    Máš maximálne <b>7 pokusov</b>!</p>
+    <button id="start">ZAČAŤ HRU 🎮</button>
+  </section>
+
+  <section class="card hidden" id="game">
+    <div class="mascot">🥶</div>
+    <div class="badge">67KIDOVA ZIMNÁ MISIA</div>
+    <h2>Aké je tajné číslo?</h2>
+    <div class="progress" id="progress"></div>
+    <p>Pokus <b id="attempt">1</b> zo 7</p>
+    <label for="guess">Zadaj číslo od 1 do 50:</label>
+    <input id="guess" type="number" min="1" max="50"
+      placeholder="Tvoj tip..." autocomplete="off">
+    <button id="submit">TIPNI SI! 🔥</button>
+    <div class="status" id="hint" aria-live="polite">
+      Verím ti, 67kid! 😎
+    </div>
+    <div class="story">
+      <b>Príbeh:</b><br>
+      67kid stále hľadá svojho bro. Dávaj pozor, nie každý, kto sa tak tvári, je skutočný kamarát!
+    </div>
+  </section>
+
+  <section class="card hidden" id="ending">
+    <div class="mascot" id="endEmoji">🎉</div>
+    <h2 id="endTitle">GG!</h2>
+    <div id="result"></div>
+    <button id="again">HRAŤ ZNOVA 🔁</button>
+  </section>
+
+  <section class="card">
+    <h2>❄️ Tajomná zimná záhada</h2>
+    <p>Niečo je podozrivé... Skús štyrikrát kliknúť na toto číslo:</p>
+    <div class="secret" id="secret">69</div>
+    <p id="secretMessage" aria-live="polite" style="color:#ff777f">
+      Zatiaľ je všetko tajné... 🤫
+    </p>
+  </section>
+
+  <div class="footer">67 ❄️ 69 · Veselé 67 · Zimná edícia</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let answer = 0;
+let attempts = 0;
+let finished = false;
+let secretClicks = 0;
+
+function newGame() {
+  answer = Math.floor(Math.random() * 50) + 1;
+  attempts = 0;
+  finished = false;
+
+  $("guess").value = "";
+  $("guess").disabled = false;
+  $("submit").disabled = false;
+  $("attempt").textContent = "1";
+  $("hint").textContent = "Verím ti, 67kid! 😎";
+  $("progress").innerHTML = "";
+
+  for (let i = 0; i < 7; i++) {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    $("progress").appendChild(dot);
+  }
+
+  $("ending").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("guess").focus();
+}
+
+function updateProgress() {
+  $("progress").children[attempts - 1].classList.add("used");
+  $("attempt").textContent = Math.min(attempts + 1, 7);
+}
+
+function finish(win) {
+  finished = true;
+  $("guess").disabled = true;
+  $("submit").disabled = true;
+
+  $("ending").classList.remove("hidden");
+
+  if (win) {
+    $("endEmoji").textContent = "🥳";
+    $("endTitle").textContent = "SÚÚÚÚÚÚÚÚÚÚÚÚ!";
+    $("result").innerHTML =
+      "67kid našiel správne číslo! 🎯<br>" +
+      "Uhádol si ho na <b>" + attempts +
+      ". pokus</b>.<br><br>" +
+      "Vďaka tvojej pozornosti odhalil aj falošného bro a našiel svojho skutočného kamaráta! ❤️" +
+      "<br><br><b>Veselé 67! 🎄</b>";
+  } else {
+    $("endEmoji").textContent = "😢";
+    $("endTitle").textContent = "KONIEC HRY";
+    $("result").innerHTML =
+      "67kid číslo nenašiel.<br>" +
+      "Správne číslo bolo <b>" + answer + "</b>.<br><br>" +
+      "Falošný kamarát ho oklamal a pripravil o mince. Našťastie sa 67kid poučil, vyhľadal pomoc a nabudúce už bude opatrnejší.<br><br>" +
+      "Nevzdávaj sa, ďalšia misia čaká!";
+  }
+
+  $("ending").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function makeGuess() {
+  if (finished) return;
+
+  const raw = $("guess").value.trim();
+
+  if (raw === "") {
+    $("hint").textContent = "Najprv zadaj nejaké číslo! 🤔";
+    return;
+  }
+
+  const guess = Number(raw);
+
+  if (!Number.isInteger(guess) || guess < 1 || guess > 50) {
+    $("hint").textContent = "Číslo musí byť celé a od 1 do 50! ❄️";
+    return;
+  }
+
+  attempts++;
+  updateProgress();
+
+  if (guess === answer) {
+    $("hint").textContent = "SÚÚÚÚÚÚÚÚÚÚÚÚ 🎉";
+    finish(true);
+    return;
+  }
+
+  if (guess > answer) {
+    $("hint").textContent = "to je na teba priveľa? 🔽";
+  } else {
+    $("hint").textContent = "akože to je fakt také ťažké? 🔼";
+  }
+
+  if (attempts >= 7) {
+    finish(false);
+  } else {
+    $("guess").value = "";
+    $("guess").focus();
+  }
+}
+
+$("start").addEventListener("click", newGame);
+$("again").addEventListener("click", newGame);
+$("submit").addEventListener("click", makeGuess);
+
+$("guess").addEventListener("keydown", e => {
+  if (e.key === "Enter") makeGuess();
+});
+
+// Tajné odhalenie po štyroch kliknutiach na 69
+$("secret").addEventListener("click", () => {
+  secretClicks++;
+
+  if (secretClicks >= 4) {
+    $("secretMessage").innerHTML =
+      "🚨 POZOR! ODHALENIE! 🚨<br>" +
+      "69 je SKAMER! Chcel oklamať 67kida a zobrať mu peniaze!<br>" +
+      "Nikdy neposielaj peniaze neznámym ľuďom. Dávaj si pozor! 🕵️";
+    $("secret").textContent = "🚨 69 🚨";
+  } else {
+    $("secretMessage").textContent =
+      "Podozrivé... ešte " + (4 - secretClicks) +
+      " kliknutia do odhalenia! 👀";
+  }
+});
+
+// Zimné vločky
+for (let i = 0; i < 28; i++) {
+  const flake = document.createElement("span");
+  flake.textContent = ["❄","✦","❅"][i % 3];
+  flake.style.left = Math.random() * 100 + "%";
+  flake.style.animationDuration = (5 + Math.random() * 9) + "s";
+  flake.style.animationDelay = (-Math.random() * 10) + "s";
+  flake.style.fontSize = (10 + Math.random() * 15) + "px";
+  $("snow").appendChild(flake);
+}
+</script>
+</body>
+</html>

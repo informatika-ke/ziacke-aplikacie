@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svetielka – Vianočná hra</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  color:#34445b;
+  text-align:center;
+  background:linear-gradient(145deg,#fce5f2,#dceeff 55%,#fff);
+  overflow-x:hidden;
+}
+.snow{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+  radial-gradient(white 2px,transparent 3px),
+  radial-gradient(#fff 1.5px,transparent 2.5px),
+  radial-gradient(#fff 2px,transparent 3px);
+  background-size:100px 100px,150px 150px,220px 220px;
+  background-position:0 0,40px 60px,100px 30px;
+  animation:snow 12s linear infinite;
+}
+@keyframes snow{to{background-position:100px 500px,190px 560px,320px 530px}}
+main{position:relative;z-index:1;padding:22px 12px 35px}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);color:#d66b9d;margin:5px 0;text-shadow:2px 3px white}
+.subtitle{font-size:1.05rem;max-width:600px;margin:8px auto 16px;line-height:1.6}
+.story{
+  background:#ffffffd9;border:2px solid #f4c6dc;border-radius:20px;
+  padding:13px 18px;max-width:600px;margin:0 auto 15px;
+  box-shadow:0 5px 18px #b6cbe855;
+}
+.story strong{color:#c4568d}
+.stats{
+ display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto;
+}
+.stat{
+ background:white;border:2px solid #e8c9df;border-radius:15px;
+ padding:10px 18px;min-width:135px;font-weight:700;
+}
+.stat span{color:#d35e98;font-size:1.35rem}
+.scene{
+ position:relative;max-width:650px;margin:0 auto;
+ min-height:410px;display:flex;align-items:center;justify-content:center;
+}
+.tree{
+ position:relative;width:min(88vw,390px);height:400px;
+}
+.layer{
+ position:absolute;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:var(--w) solid transparent;
+ border-right:var(--w) solid transparent;
+ border-bottom:var(--h) solid #25865a;
+ filter:drop-shadow(0 4px 2px #155a3b55);
+}
+.l1{--w:85px;--h:125px;top:45px}
+.l2{--w:125px;--h:145px;top:115px;border-bottom-color:#208052}
+.l3{--w:165px;--h:165px;top:190px;border-bottom-color:#176b47}
+.trunk{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+ width:48px;height:55px;background:#98603e;border-radius:5px;
+}
+.topstar{
+ position:absolute;top:0;left:50%;transform:translateX(-50%);
+ font-size:45px;color:#fff3a6;
+ text-shadow:0 0 12px #fff,0 0 22px #f3c84e;
+}
+.ornaments{position:absolute;inset:0}
+.light{
+ position:absolute;transform:translate(-50%,-50%);
+ width:45px;height:45px;border:0;background:transparent;
+ font-size:34px;cursor:pointer;
+ color:#f5a6cc;text-shadow:0 0 4px #fff;
+ transition:transform .2s,filter .2s;
+ z-index:2;touch-action:manipulation;
+}
+.light:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.25)}
+.light:focus-visible{outline:3px solid #34445b;border-radius:50%}
+.light:disabled{cursor:default;opacity:1}
+.light.on{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 9px #ffb9d8)}
+.light.gift{font-size:30px}
+.side{
+ position:absolute;font-size:54px;line-height:1;
+ animation:bob 3s ease-in-out infinite;
+}
+.deer{right:-7px;bottom:22px}
+.angel{left:0;top:10px;animation:fly 4s ease-in-out infinite}
+.elf{left:0;bottom:0;font-size:52px}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes fly{50%{transform:translate(12px,-13px) rotate(8deg)}}
+.character-label{font-size:12px;font-weight:700;color:#53647b}
+.hint{margin:8px auto 15px;font-size:.95rem}
+button.reset{
+ border:0;border-radius:30px;padding:13px 26px;min-height:48px;
+ background:#d96b9d;color:white;font-size:1rem;font-weight:700;
+ cursor:pointer;box-shadow:0 4px 0 #b84e80;
+}
+button.reset:hover{background:#c9568a}
+button.reset:active{transform:translateY(3px);box-shadow:0 1px 0 #b84e80}
+#message{
+ display:none;max-width:530px;margin:18px auto;padding:22px;
+ border-radius:22px;background:#fff;border:3px solid #edc3da;
+ box-shadow:0 5px 20px #b9c8df77;
+}
+#message h2{color:#d35e98;font-size:2.3rem;margin:5px}
+#message .wish{font-size:2rem;color:#d35e98;font-weight:800}
+#message p{line-height:1.6}
+#notice{min-height:28px;font-weight:650;color:#b34e83;margin:7px}
+footer{font-size:.8rem;color:#718197;margin-top:20px}
+@media(max-width:430px){
+ .scene{min-height:355px}
+ .tree{transform:scale(.87);transform-origin:center center;margin:-20px 0}
+ .deer{right:-4px;font-size:43px}
+ .angel{font-size:43px}
+ .elf{font-size:43px}
+ .story{font-size:.94rem}
+}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<main>
+<h1>✨ Svetielka ✨</h1>
+<p class="subtitle">Vitaj v kúzelnom vianočnom lese! 🎄</p>
+
+<div class="story">
+  <strong>🎅 Vianočné dobrodružstvo!</strong><br>
+  Santa Claus stratil 6 darčekov, musíš mu ich pomôcť nájsť!
+  Klikaj na hviezdičky na stromčeku, rozsvieť všetky svetielka
+  a nájdi stratené darčeky. Pomôžeš tak zachrániť Vianoce!
+</div>
+
+<div class="stats">
+ <div class="stat">✨ Rozsvietené<br><span id="lit">0</span> / 15</div>
+ <div class="stat">🎁 Nájdené darčeky<br><span id="gifts">0</span> / 6</div>
+</div>
+
+<div class="scene">
+ <div class="side angel" aria-label="Anjelik radosti">👼<div class="character-label">Anjelik radosti</div></div>
+ <div class="side deer" aria-label="Srnka Bambi">🦌<div class="character-label">Bambi</div></div>
+
+ <div class="tree">
+  <div class="topstar">🌟</div>
+  <div class="layer l1"></div>
+  <div class="layer l2"></div>
+  <div class="layer l3"></div>
+  <div class="trunk"></div>
+  <div class="ornaments" id="ornaments"></div>
+ </div>
+ <div class="side elf" aria-label="Zmätený škriatok">🧝<div class="character-label">Zmätený škriatok</div></div>
+</div>
+
+<p class="hint">⭐ Klikni na každú hviezdičku a rozsvieť stromček!</p>
+<div id="notice" aria-live="polite">Škriatok: „Kdeže sú tie darčeky?“ 🤔</div>
+
+<div id="message" role="status">
+ <div style="font-size:48px">🎄🎁✨</div>
+ <h2>Dokázal/-a si to!</h2>
+ <p>Našiel/-a si všetkých 6 darčekov a rozsvietil/-a celý vianočný stromček. Santa Claus ti ďakuje za pomoc! 🎅</p>
+ <div class="wish">veselé sviatky</div>
+ <p>Nech sú tvoje Vianoce plné radosti, pokoja, lásky a kúzelných okamihov. ❤️</p>
+ <p><strong>veselé svitaky</strong></p>
+ <div style="font-size:38px">🦌👼🧝</div>
+</div>
+
+<button class="reset" onclick="restart()">↻ Hrať znova</button>
+<footer>❄️ Vianočné dobrodružstvo – Svetielka ❄️</footer>
+</main>
+
+<script>
+const positions=[
+ [50,15],[35,26],[65,26],
+ [25,40],[50,37],[75,40],
+ [17,54],[38,53],[62,53],[83,54],
+ [12,70],[34,69],[50,76],[66,69],[88,70]
+];
+
+const giftIndexes=[1,4,6,9,12,14];
+const giftsEmoji=["🎁","🎀","🧸","🎁","🎄","🎁"];
+const lights=[];
+let litCount=0;
+let giftCount=0;
+
+const ornaments=document.getElementById("ornaments");
+const litDisplay=document.getElementById("lit");
+const giftDisplay=document.getElementById("gifts");
+const notice=document.getElementById("notice");
+const message=document.getElementById("message");
+
+function createLights(){
+ ornaments.innerHTML="";
+ lights.length=0;
+
+ positions.forEach((pos,index)=>{
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.className="light";
+  btn.textContent="✦";
+  btn.style.left=pos[0]+"%";
+  btn.style.top=pos[1]+"%";
+  btn.setAttribute("aria-label","Rozsvietiť svetielko "+(index+1));
+  btn.setAttribute("aria-pressed","false");
+
+  btn.addEventListener("click",()=>lightUp(index));
+
+  ornaments.appendChild(btn);
+  lights.push(btn);
+ });
+}
+
+function lightUp(index){
+ const btn=lights[index];
+
+ if(!btn || btn.disabled || litCount>=15)return;
+
+ btn.disabled=true;
+ btn.setAttribute("aria-pressed","true");
+ btn.classList.add("on");
+ btn.style.color=index%3===0?"#fff0a8":index%3===1?"#fff":"#ffaed5";
+
+ litCount++;
+ litDisplay.textContent=litCount;
+
+ if(giftIndexes.includes(index)){
+  btn.textContent=giftsEmoji[giftIndexes.indexOf(index)];
+  btn.classList.add("gift");
+  giftCount++;
+  giftDisplay.textContent=giftCount;
+  notice.textContent="🎁 Hurá! Našiel/našla si darček! Škriatok sa raduje!";
+ }else{
+  btn.textContent=index%2===0?"✦":"●";
+  notice.textContent="✨ Krásne! Ďalšie svetielko už svieti!";
+ }
+
+ if(litCount===15){
+  finishGame();
+ }
+}
+
+function finishGame(){
+ message.style.display="block";
+ notice.textContent="🎉 Všetky svetielka svietia a všetkých 6 darčekov je späť!";
+ message.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function restart(){
+ litCount=0;
+ giftCount=0;
+ litDisplay.textContent="0";
+ giftDisplay.textContent="0";
+ message.style.display="none";
+ notice.textContent="Škriatok: „Kdeže sú tie darčeky?“ 🤔";
+ createLights();
+}
+
+createLights();
+</script>
+</body>
+</html>

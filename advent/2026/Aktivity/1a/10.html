@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch the Coin!</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a1a;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            background: #2b2b2b;
+            border: 4px solid #4CAF50;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+        h1 {
+            margin-bottom: 10px;
+            font-size: 24px;
+            color: #4CAF50;
+        }
+        p {
+            margin-top: 10px;
+            color: #b0b0b0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Catch the Coin!</h1>
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+    <p>Use the <b>Left</b> and <b>Right</b> arrow keys to move your basket.</p>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Game objects
+        let basket = {
+            x: canvas.width / 2 - 40,
+            y: canvas.height - 40,
+            width: 80,
+            height: 20,
+            speed: 8,
+            dx: 0
+        };
+
+        let coin = {
+            x: Math.random() * (canvas.width - 20),
+            y: 0,
+            radius: 12,
+            speed: 3
+        };
+
+        let score = 0;
+        let isGameOver = false;
+
+        // Keyboard controls
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") basket.dx = -basket.speed;
+            if (e.key === "ArrowRight") basket.dx = basket.speed;
+        });
+
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") basket.dx = 0;
+        });
+
+        function update() {
+            if (isGameOver) return;
+
+            // Move basket
+            basket.x += basket.dx;
+
+            // Wall collision for basket
+            if (basket.x < 0) basket.x = 0;
+            if (basket.x + basket.width > canvas.width) {
+                basket.x = canvas.width - basket.width;
+            }
+
+            // Move coin down
+            coin.y += coin.speed;
+
+            // Check if coin hits the basket
+            if (
+                coin.y + coin.radius >= basket.y &&
+                coin.x >= basket.x &&
+                coin.x <= basket.x + basket.width
+            ) {
+                score++;
+                resetCoin();
+                coin.speed += 0.2; // Increase difficulty slightly
+            }
+
+            // Check if coin hits the bottom (Game Over)
+            if (coin.y - coin.radius > canvas.height) {
+                isGameOver = true;
+            }
+        }
+
+        function resetCoin() {
+            coin.x = Math.random() * (canvas.width - 40) + 20;
+            coin.y = 0;
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!isGameOver) {
+                // Draw basket
+                ctx.fillStyle = "#4CAF50";
+                ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+
+                // Draw coin
+                ctx.fillStyle = "#FFD700";
+                ctx.beginPath();
+                ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.closePath();
+
+                // Draw Score
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "16px Arial";
+                ctx.fillText("Score: " + score, 20, 30);
+            } else {
+                // Game Over Screen
+                ctx.fillStyle = "#FFFFFF";
+                ctx.font = "28px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = "18px Arial";
+                ctx.fillText("Final Score: " + score, canvas.width / 2, canvas.height / 2 + 20);
+                ctx.fillText("Refresh page to play again", canvas.width / 2, canvas.height / 2 + 60);
+                ctx.textAlign = "left"; // reset
+            }
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // Start the game loop
+        loop();
+    </script>
+
+</body>
+</html>

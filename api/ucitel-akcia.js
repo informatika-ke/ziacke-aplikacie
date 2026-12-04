@@ -1,5 +1,6 @@
 // Akcie učiteľky: schváliť (zverejniť), zamietnuť (zmazať čakajúcu) a zmazať zverejnenú aktivitu.
 import { uloziste } from '../lib/uloziste.js';
+import { nacitajZRepa } from '../lib/repo-aktivity.js';
 import { jeUcitel, platnyDen, strana } from '../lib/pristup.js';
 
 const SPAT = '/advent/2026/ucitel/';
@@ -15,6 +16,8 @@ export async function POST(request) {
   const id = platnyDen(f.get('trieda'), akcia === 'zamietnut' ? 1 : f.get('den'));
   if (!id) return strana('Neplatná trieda alebo deň.', 400);
   if (cakajuca && !/^[A-Z0-9]{4}$/.test(kod)) return strana('Neplatný kontrolný kód.', 400);
+  if ((akcia === 'schvalit' || akcia === 'zmazat') && (await nacitajZRepa(id.trieda, id.den)) !== null)
+    return strana('Tento deň má aktivitu v repozitári (priečinok Aktivity). Zmeniť ju možno len tam, nie cez úložisko.', 409);
   try {
     if (akcia === 'schvalit') {
       const c = await uloziste.nacitajCakajuce(id.trieda, kod);

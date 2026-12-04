@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>uhadni ma - Adventný kalendár</title>
+    <style>
+        :root {
+            --bg-color: #1a0507;
+            --card-bg: #2d0c10;
+            --primary-red: #d32f2f;
+            --accent-gold: #ffd700;
+            --text-light: #fff8f8;
+            --text-muted: #e0b0b5;
+            --border-gold: #c5a059;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Hviezdne pozadie a efekt blikania */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+        }
+
+        .star.blink {
+            animation: blinkAnim 0.6s infinite alternate;
+        }
+
+        @keyframes blinkAnim {
+            0% { opacity: 0.2; transform: scale(0.8); text-shadow: 0 0 2px var(--accent-gold); }
+            100% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 10px var(--accent-gold), 0 0 20px #fff; }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(197, 160, 89, 0.15);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+        }
+
+        .word-counter {
+            color: var(--accent-gold);
+        }
+
+        .score-display {
+            color: #a5d6a7;
+        }
+
+        .scrambled-box {
+            font-size: 2.2rem;
+            font-weight: bold;
+            letter-spacing: 6px;
+            color: var(--accent-gold);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+            border: 1px dashed var(--border-gold);
+            word-break: break-all;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            border: 2px solid var(--border-gold);
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            outline: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.4);
+            min-height: 48px;
+            min-width: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            background-color: #e53935;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: #4a151b;
+            border: 1px solid var(--border-gold);
+            color: var(--accent-gold);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5c1b22;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .message-box {
+            min-height: 1.8rem;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .msg-success {
+            color: #81c784;
+        }
+
+        .msg-error {
+            color: #e57373;
+        }
+
+        .msg-hint {
+            color: var(--accent-gold);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Obrazovka výsledkov */
+        .results-screen {
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .results-screen h2 {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+        }
+
+        .santa-art {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: bounce 1.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pozadie s hviezdičkami -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <div class="game-container">
+        <!-- Hlavná hra -->
+        <div id="gameScreen">
+            <h1>🎄 UHADNI MA 🎅</h1>
+            <div class="subtitle" id="storySubtitle">Slová sú porozhádané, poskladaj ich a pomôž Mikulášovi!</div>
+            
+            <div class="stats-bar">
+                <span class="word-counter" id="wordCounter">Slovo: 1 / 8</span>
+                <span class="score-display" id="scoreDisplay">Skóre: 0</span>
+            </div>
+
+            <div class="scrambled-box" id="scrambledWord">--</div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="Napíš poskladané slovo..." autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button class="btn" id="submitBtn">Overiť</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="hintBtn">💡 Nápoveda</button>
+                <button class="btn btn-secondary" id="skipBtn">Prejsť ďalšie</button>
+            </div>
+
+            <div class="message-box" id="messageBox"></div>
+        </div>
+
+        <!-- Obrazovka po skončení hry -->
+        <div id="resultsScreen" class="results-screen hidden">
+            <div class="santa-art">🎅✨🎁</div>
+            <h2>Gratulujem!</h2>
+            <p id="finalMessage">si dobrý pomocník! gratulujem</p>
+            <p id="finalScoreText" style="font-size: 1.2rem; font-weight: bold; color: var(--accent-gold); margin-bottom: 1.5rem;"></p>
+            <button class="btn" id="restartBtn" style="width: 100%;">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        // Zoznam slov zadaných používateľom
+        const originalWords = ['stromček', 'hviezdica', 'mikuláš', 'čert', 'anjel', 'vločka', 'ponožky', 'sneh'];
+        
+        let wordsList = [];
+        let currentIndex = 0;
+        let score = 0;
+        let currentScrambled = '';
+        let currentOriginal = '';
+        let hintLevel = 0;
+
+        // Elementy
+        const gameScreen = document.getElementById('gameScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const wordCounter = document.getElementById('wordCounter');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scrambledWordEl = document.getElementById('scrambledWord');
+        const userInput = document.getElementById('userInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const skipBtn = document.getElementById('skipBtn');
+        const messageBox = document.getElementById('messageBox');
+        const finalMessage = document.getElementById('finalMessage');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const restartBtn = document.getElementById('restartBtn');
+        const starsContainer = document.getElementById('starsContainer');
+
+        // Generovanie pozadia hviezdiciek
+        const starsCount = 35;
+        const starElements = [];
+        for (let i = 0; i < starsCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.innerHTML = '✦';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.fontSize = (Math.random() * 0.8 + 0.8) + 'rem';
+            starsContainer.appendChild(star);
+            starElements.push(star);
+        }
+
+        // Funkcia na spustenie efektu blikania hviezdičiek (tajné prekvapenie)
+        function triggerStarsBlink() {
+            starElements.forEach(star => {
+                star.classList.add('blink');
+            });
+            setTimeout(() => {
+                starElements.forEach(star => {
+                    star.classList.remove('blink');
+                });
+            }, 2500); // Blikajú 2.5 sekundy
+        }
+
+        // Zamiešanie písmen slova
+        function scrambleWord(word) {
+            let arr = word.split('');
+            // Miešame kým sa nerovná pôvodnému slovu (ak je dĺžka > 1)
+            let shuffled;
+            do {
+                shuffled = arr.sort(() => Math.random() - 0.5).join('');
+            } while (shuffled === word && word.length > 1);
+            return shuffled;
+        }
+
+        // Spustenie novej hry / reset
+        function initGame() {
+            // Skopírujeme pole a zamiešame poradie slov pre väčšiu zábavu
+            wordsList = [...originalWords].sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            score = 0;
+            gameScreen.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            loadWord();
+        }
+
+        // Načítanie aktuálneho slova
+        function loadWord() {
+            if (currentIndex >= wordsList.length) {
+                endGame();
+                return;
+            }
+
+            currentOriginal = wordsList[currentIndex];
+            currentScrambled = scrambleWord(currentOriginal);
+            scrambledWordEl.textContent = currentScrambled.toUpperCase();
+            wordCounter.textContent = `Slovo: ${currentIndex + 1} / ${wordsList.length}`;
+            scoreDisplay.textContent = `Skóre: ${score}`;
+            userInput.value = '';
+            messageBox.textContent = '';
+            messageBox.className = 'message-box';
+            hintLevel = 0;
+            userInput.focus();
+        }
+
+        // Overenie odpovede
+        function checkAnswer() {
+            const userVal = userInput.value.trim().toLowerCase();
+            if (!userVal) {
+                messageBox.textContent = 'Prosím, napíš nejaké slovo!';
+                messageBox.className = 'message-box msg-error';
+                return;
+            }
+
+            if (userVal === currentOriginal) {
+                score += Math.max(10 - hintLevel * 3, 4); // Základné skóre mínus penalizácia za nápovedu
+                scoreDisplay.textContent = `Skóre: ${score}`;
+                messageBox.textContent = 'Správne! Výborne! 🎉';
+                messageBox.className = 'message-box msg-success';
+                
+                // Spustenie tajného prekvapenia: blikanie hviezdičiek
+                triggerStarsBlink();
+
+                setTimeout(() => {
+                    currentIndex++;
+                    loadWord();
+                }, 1200);
+            } else {
+                messageBox.textContent = 'Nesprávne, skúšaj ďalej! ❌';
+                messageBox.className = 'message-box msg-error';
+                userInput.focus();
+            }
+        }
+
+        // Nápoveda (odkryje písmená postupne)
+        function giveHint() {
+            hintLevel++;
+            if (hintLevel === 1) {
+                messageBox.textContent = `Nápoveda: Slovo začína na písmeno "${currentOriginal[0].toUpperCase()}"`;
+            } else if (hintLevel === 2) {
+                messageBox.textContent = `Nápoveda: Slovo má ${currentOriginal.length} písmen a začína na "${currentOriginal[0].toUpperCase()}${currentOriginal[1]}"`;
+            } else {
+                messageBox.textContent = `Nápoveda: Úplné slovo je "${currentOriginal}"`;
+            }
+            messageBox.className = 'message-box msg-hint';
+            userInput.focus();
+        }
+
+        // Kkoniec hry
+        function endGame() {
+            gameScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            finalScoreText.textContent = `Tvoje celkové skóre: ${score} bodov`;
+        }
+
+        // Event listenery
+        submitBtn.addEventListener('click', checkAnswer);
+        
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        hintBtn.addEventListener('click', giveHint);
+
+        skipBtn.addEventListener('click', () => {
+            messageBox.textContent = `Preskočené. Správne slovo bolo: ${currentOriginal}`;
+            messageBox.className = 'message-box msg-error';
+            setTimeout(() => {
+                currentIndex++;
+                loadWord();
+            }, 1500);
+        });
+
+        restartBtn.addEventListener('click', initGame);
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

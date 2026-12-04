@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočný chytač</title>
+    <style>
+        :root {
+            --primary-red: #c0392b;
+            --pine-green: #16a085;
+            --gold: #f39c12;
+            --snow-white: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--snow-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .game-wrapper {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            color: var(--gold);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 16px;
+            border-radius: 10px;
+        }
+
+        .stat-item span {
+            color: var(--gold);
+        }
+
+        /* Hracia plocha */
+        .play-area {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: rgba(10, 25, 47, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            touch-action: manipulation;
+        }
+
+        /* Klikateľný vianočný predmet */
+        .target-item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .target-item:active {
+            transform: scale(0.85);
+        }
+
+        /* Úvodná, prekryvná a záverečná obrazovka */
+        .screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .screen-overlay h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+
+        .screen-overlay p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+        }
+
+        .action-btn {
+            background: var(--gold);
+            color: #1a2a6c;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+            min-width: 140px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .action-btn:hover {
+            background: #ffdb4d;
+            transform: translateY(-2px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .instructions {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <h1>🎄 Vianočný chytač 🎁</h1>
+        
+        <div class="stats-bar">
+            <div class="stat-item">Čas: <span id="time-display">30</span>s</div>
+            <div class="stat-item">Skóre: <span id="score-display">0</span>/15</div>
+        </div>
+
+        <div class="play-area" id="play-area">
+            <!-- Klikateľný predmet -->
+            <div id="target" class="target-item hidden">🎁</div>
+
+            <!-- Štartovacia / Vstavaná obrazovka prekrytia -->
+            <div id="start-screen" class="screen-overlay">
+                <h2>Rýchla vianočná výzva!</h2>
+                <p>Klikni na <strong>15 darčekov</strong> skôr, než vyprší časový limit <strong>30 sekúnd</strong>. Zvládneš to?</p>
+                <button class="action-btn" onclick="startGame()">Spustiť hru</button>
+            </div>
+
+            <!-- Výsledková obrazovka -->
+            <div id="result-screen" class="screen-overlay hidden">
+                <h2 id="result-title">Koniec hry</h2>
+                <p id="result-message">Výsledok</p>
+                <button class="action-btn" onclick="startGame()">Hrať znova</button>
+            </div>
+        </div>
+
+        <div class="instructions">Chyť čo najviac darčekov po kliknutí na štart!</div>
+    </div>
+
+    <script>
+        const playArea = document.getElementById("play-area");
+        const target = document.getElementById("target");
+        const timeDisplay = document.getElementById("time-display");
+        const scoreDisplay = document.getElementById("score-display");
+        const startScreen = document.getElementById("start-screen");
+        const resultScreen = document.getElementById("result-screen");
+        const resultTitle = document.getElementById("result-title");
+        const resultMessage = document.getElementById("result-message");
+
+        const icons = ["🎁", "⭐", "🎄", "🔔", "❄️", "🍪", "🦌"];
+        
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval = null;
+        let isPlaying = false;
+
+        const targetSize = 50; // Veľkosť predmetu v px
+
+        function startGame() {
+            // Reset premenných a stavu
+            score = 0;
+            timeLeft = 30;
+            isPlaying = true;
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = timeLeft;
+
+            // Skryť prekryvné obrazovky
+            startScreen.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            target.classList.remove("hidden");
+
+            moveTarget();
+
+            // Spustenie časovača
+            clearInterval(gameInterval);
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function moveTarget() {
+            if (!isPlaying) return;
+
+            // Náhodná voľba emoji
+            const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+            target.textContent = randomIcon;
+
+            // Výpočet dostupnej plochy tak, aby predmet nevyšiel von
+            const maxX = playArea.clientWidth - targetSize;
+            const maxY = playArea.clientHeight - targetSize;
+
+            const randomX = Math.floor(Math.random() * Math.max(0, maxX));
+            const randomY = Math.floor(Math.random() * Math.max(0, maxY));
+
+            target.style.left = randomX + "px";
+            target.style.top = randomY + "px";
+        }
+
+        // Kliknutie / Dotyk na predmet
+        target.addEventListener("pointerdown", (e) => {
+            e.preventDefault(); // Zamedzí nežiaducemu správaniu na mobile
+            if (!isPlaying) return;
+
+            score++;
+            scoreDisplay.textContent = score;
+
+            if (score >= 15) {
+                endGame(true);
+            } else {
+                moveTarget();
+            }
+        });
+
+        function endGame(isWin) {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            target.classList.add("hidden");
+
+            if (isWin) {
+                resultTitle.textContent = "🎉 Úspech! Výhra!";
+                resultMessage.innerHTML = `Skvelá práca! Získal/a si <strong>${score} bodov</strong> v limite. Vianočná nálada je tu!`;
+            } else {
+                resultTitle.textContent = "⏰ Čas vypršal!";
+                resultMessage.innerHTML = `Získal/a si <strong>${score} z 15 bodov</strong>. Nevadí, skús to znova a prekonaj sa!`;
+            }
+
+            resultScreen.classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zimná výzva – Tajomstvo vločky</title>
+<style>
+:root {
+  --navy: #102b46;
+  --blue: #176b91;
+  --ice: #e9f8ff;
+  --white: #ffffff;
+  --gold: #ffd166;
+  --green: #25845b;
+  --red: #c64c55;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--navy);
+  background: linear-gradient(145deg,#0c2947,#17658a,#b4e6f4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px 14px;
+  overflow-x: hidden;
+}
+
+.snow {
+  position: fixed;
+  top: -20px;
+  color: white;
+  pointer-events: none;
+  opacity: .65;
+  animation: fall linear infinite;
+  z-index: 0;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+.game {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 510px;
+  padding: 30px;
+  background: rgba(255,255,255,.96);
+  border-radius: 25px;
+  box-shadow: 0 18px 55px #061a3370;
+  text-align: center;
+}
+
+.icon {
+  font-size: 65px;
+  margin-bottom: 2px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+h1 {
+  font-size: clamp(25px,6vw,34px);
+  margin: 5px 0;
+  color: #14577a;
+}
+
+.subtitle {
+  color: #567187;
+  font-size: 15px;
+  margin: 8px 0 20px;
+}
+
+.rules {
+  background: #eaf7fc;
+  border-radius: 15px;
+  padding: 13px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 19px;
+}
+
+.number-range {
+  display: inline-block;
+  background: #d6f0fa;
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-weight: 800;
+  color: #14577a;
+  margin: 5px 0 15px;
+}
+
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin: 12px 0 19px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c9dce5;
+  transition: .2s;
+}
+.dot.used { background: #e7a743; }
+.dot.win { background: #35a875; }
+
+label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  max-width: 220px;
+  height: 56px;
+  border: 2px solid #9bcbdc;
+  border-radius: 13px;
+  text-align: center;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--navy);
+  background: #f8fdff;
+  outline: none;
+}
+
+input:focus {
+  border-color: #176b91;
+  box-shadow: 0 0 0 4px #176b9120;
+}
+
+button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+
+button:hover { filter: brightness(1.07); }
+button:active { transform: scale(.97); }
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.guess-btn {
+  width: 100%;
+  max-width: 220px;
+  margin-top: 12px;
+  background: #176b91;
+  color: white;
+}
+
+.feedback {
+  min-height: 75px;
+  margin: 18px 0 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f0f7fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.feedback.success {
+  background: #e0f5e9;
+  color: #17683e;
+}
+.feedback.error {
+  background: #fff0ed;
+  color: #a13b3b;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 17px 0;
+}
+
+.stat {
+  flex: 1;
+  background: #eaf5f9;
+  padding: 11px 5px;
+  border-radius: 12px;
+}
+.stat strong {
+  display: block;
+  font-size: 23px;
+  color: #176b91;
+}
+.stat span {
+  font-size: 12px;
+  color: #557085;
+}
+
+.restart {
+  display: none;
+  width: 100%;
+  background: #e9a936;
+  color: #27384a;
+  margin-top: 8px;
+}
+
+.footer {
+  color: #7392a4;
+  font-size: 12px;
+  margin-top: 21px;
+}
+
+@media(max-width:420px) {
+  .game { padding: 23px 17px; }
+  .icon { font-size: 55px; }
+}
+</style>
+</head>
+<body>
+
+<div id="snowflakes"></div>
+
+<main class="game">
+  <div class="icon">❄️</div>
+  <h1>Zimná výzva</h1>
+  <div class="subtitle">Tajomstvo ukrytej vločky</div>
+
+  <div class="rules">
+    🎄 Počítač ukryl tajné číslo od <b>1 do 50</b>.<br>
+    🧤 Tvojou úlohou je ho uhádnuť.<br>
+    🔍 Po každom tipe dostaneš nápovedu.<br>
+    ⭐ Máš na to maximálne <b>7 pokusov!</b>
+  </div>
+
+  <div class="number-range">❄️ Číslo je od 1 do 50 ❄️</div>
+
+  <div class="progress" id="progress" aria-label="Zostávajúce pokusy">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <label for="guess">Aké číslo sa ukrýva v snehovej vločke?</label>
+  <input
+    id="guess"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    maxlength="3"
+    placeholder="?"
+    aria-label="Zadaj číslo od 1 do 50"
+  >
+
+  <br>
+  <button class="guess-btn" id="guessBtn" onclick="checkGuess()">
+    🔍 Overiť tip
+  </button>
+
+  <div class="feedback" id="feedback" role="status" aria-live="polite">
+    ⛄ Čakám na tvoj prvý tip!
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="attempts">0 / 7</strong>
+      <span>Použité pokusy</span>
+    </div>
+    <div class="stat">
+      <strong id="remaining">7</strong>
+      <span>Zostávajúce pokusy</span>
+    </div>
+  </div>
+
+  <button class="restart" id="restart" onclick="newGame()">
+    🎄 Hrať znova
+  </button>
+
+  <div class="footer">
+    ✨ Adventná výzva • Veľa šťastia, zimný detektív! ✨
+  </div>
+</main>
+
+<script>
+let secretNumber;
+let attempts;
+let gameOver;
+
+const maxAttempts = 7;
+
+const guessInput = document.getElementById("guess");
+const feedback = document.getElementById("feedback");
+const attemptsDisplay = document.getElementById("attempts");
+const remainingDisplay = document.getElementById("remaining");
+const restartButton = document.getElementById("restart");
+const guessButton = document.getElementById("guessBtn");
+
+function newGame() {
+  secretNumber = Math.floor(Math.random() * 50) + 1;
+  attempts = 0;
+  gameOver = false;
+
+  guessInput.value = "";
+  guessInput.disabled = false;
+  guessButton.disabled = false;
+  guessButton.style.opacity = "1";
+
+  attemptsDisplay.textContent = "0 / 7";
+  remainingDisplay.textContent = "7";
+
+  feedback.textContent = "⛄ Čakám na tvoj prvý tip!";
+  feedback.className = "feedback";
+
+  restartButton.style.display = "none";
+
+  updateProgress();
+  guessInput.focus();
+}
+
+function updateProgress() {
+  const dots = document.querySelectorAll(".dot");
+
+  dots.forEach((dot, index) => {
+    dot.className = "dot";
+
+    if (index < attempts) {
+      dot.classList.add("used");
+    }
+  });
+}
+
+function showMessage(message, type = "") {
+  feedback.textContent = message;
+  feedback.className = "feedback " + type;
+}
+
+function finishGame(won) {
+  gameOver = true;
+  guessInput.disabled = true;
+  guessButton.disabled = true;
+  guessButton.style.opacity = ".5";
+
+  restartButton.style.display = "block";
+
+  if (won) {
+    showMessage(
+      "🎉 GRATULUJEME! Uhádol/a si tajné číslo " +
+      secretNumber + "! Podarilo sa ti to na " +
+      attempts + ". pokus. Si skutočný zimný detektív! 🏆",
+      "success"
+    );
+
+    document.querySelectorAll(".dot").forEach((dot, index) => {
+      if (index < attempts) {
+        dot.className = "dot win";
+      }
+    });
+  } else {
+    showMessage(
+      "❄️ Tentoraz sa tajomstvo nepodarilo odhaliť. " +
+      "Ukryté číslo bolo " + secretNumber +
+      ". Nevadí, skús to znova! ⛄",
+      "error"
+    );
+  }
+}
+
+function checkGuess() {
+  if (gameOver) return;
+
+  const value = guessInput.value.trim();
+
+  if (value === "") {
+    showMessage("⚠️ Najskôr zadaj svoje číslo!", "error");
+    guessInput.focus();
+    return;
+  }
+
+  if (!/^\d+$/.test(value)) {
+    showMessage("⚠️ Zadaj, prosím, celé číslo bez písmen a znakov.", "error");
+    guessInput.focus();
+    return;
+  }
+
+  const guess = Number(value);
+
+  if (!Number.isInteger(guess) || guess < 1 || guess > 50) {
+    showMessage("⚠️ Číslo musí byť v rozsahu od 1 do 50.", "error");
+    guessInput.focus();
+    return;
+  }
+
+  attempts++;
+
+  attemptsDisplay.textContent = attempts + " / 7";
+  remainingDisplay.textContent = maxAttempts - attempts;
+
+  updateProgress();
+
+  if (guess === secretNumber) {
+    finishGame(true);
+    return;
+  }
+
+  if (attempts >= maxAttempts) {
+    finishGame(false);
+    return;
+  }
+
+  if (guess < secretNumber) {
+    showMessage(
+      "📈 Skús VÄČŠIE číslo! Tajné číslo je vyššie. Ešte máš " +
+      (maxAttempts - attempts) + " pokusov. ❄️"
+    );
+  } else {
+    showMessage(
+      "📉 Skús MENŠIE číslo! Tajné číslo je nižšie. Ešte máš " +
+      (maxAttempts - attempts) + " pokusov. ❄️"
+    );
+  }
+
+  guessInput.value = "";
+  guessInput.focus();
+}
+
+guessInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    checkGuess();
+  }
+});
+
+// Dekoratívne padajúce snehové vločky
+function createSnowflakes() {
+  const container = document.getElementById("snowflakes");
+  const symbols = ["❄", "✦", "❅"];
+
+  for (let i = 0; i < 24; i++) {
+    const snow = document.createElement("div");
+    snow.className = "snow";
+    snow.textContent = symbols[i % symbols.length];
+
+    snow.style.left = Math.random() * 100 + "%";
+    snow.style.fontSize = (12 + Math.random() * 18) + "px";
+    snow.style.animationDuration = (7 + Math.random() * 12) + "s";
+    snow.style.animationDelay = (-Math.random() * 15) + "s";
+
+    container.appendChild(snow);
+  }
+}
+
+createSnowflakes();
+newGame();
+</script>
+
+</body>
+</html>

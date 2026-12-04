@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>x-mas - Adventný kalendár</title>
+    <style>
+        :root {
+            --bg-color: #1a0505;
+            --primary-red: #d42426;
+            --gold: #ffd700;
+            --dark-gold: #c5a059;
+            --text-color: #f0f0f0;
+            --card-bg: rgba(30, 10, 10, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #3a0d0d 0%, var(--bg-color) 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 1.8rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--dark-gold);
+            margin-bottom: 10px;
+        }
+
+        .game-container {
+            background: var(--card-bg);
+            border: 2px solid var(--dark-gold);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Story / Mascot section */
+        .story-box {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px dashed var(--dark-gold);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .mascot-avatar {
+            font-size: 2.5rem;
+            background: rgba(212, 36, 38, 0.2);
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--primary-red);
+        }
+
+        .story-text {
+            font-size: 0.88rem;
+            line-height: 1.3;
+        }
+
+        .story-text strong {
+            color: var(--gold);
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--gold);
+            background: rgba(0,0,0,0.5);
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--dark-gold);
+        }
+
+        /* Christmas Tree Layout */
+        .tree-area {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(to bottom, #0f2b0f 0%, #081508 100%);
+            border-radius: 12px;
+            border: 2px solid #2e7d32;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+        }
+
+        .tree-top {
+            font-size: 2.2rem;
+            position: absolute;
+            top: 10px;
+            filter: drop-shadow(0 0 5px var(--gold));
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* CSS Tree Shape Construction */
+        .tree-shape {
+            position: absolute;
+            top: 45px;
+            width: 0;
+            height: 0;
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            border-bottom: 210px solid #1b5e20;
+            z-index: 1;
+        }
+
+        .tree-trunk {
+            width: 30px;
+            height: 35px;
+            background-color: #5d4037;
+            position: absolute;
+            bottom: 0;
+            z-index: 1;
+            border-radius: 3px;
+        }
+
+        /* Ornaments grid/absolute placement inside tree */
+        .ornaments-layer {
+            position: absolute;
+            top: 45px;
+            width: 220px;
+            height: 210px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .ornament {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            user-select: none;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.4);
+        }
+
+        .ornament:hover {
+            transform: scale(1.15);
+        }
+
+        .ornament:active {
+            transform: scale(0.95);
+        }
+
+        /* States of ornaments */
+        .ornament.lit {
+            background: radial-gradient(circle at 30% 30%, #fff, currentColor);
+            border-color: var(--gold);
+            box-shadow: 0 0 12px currentColor, inset 0 0 6px rgba(255,255,255,0.8);
+        }
+
+        .ornament.dim {
+            opacity: 0.4;
+            filter: grayscale(0.6);
+        }
+
+        /* Specific positions for 15 ornaments on the triangle tree */
+        /* Row 1 (Top) */
+        #orn-0 { top: 15px; left: 88px; }
+        
+        /* Row 2 */
+        #orn-1 { top: 50px; left: 65px; }
+        #orn-2 { top: 50px; left: 111px; }
+
+        /* Row 3 */
+        #orn-3 { top: 90px; left: 45px; }
+        #orn-4 { top: 90px; left: 88px; }
+        #orn-5 { top: 90px; left: 131px; }
+
+        /* Row 4 */
+        #orn-6 { top: 130px; left: 25px; }
+        #orn-7 { top: 130px; left: 68px; }
+        #orn-8 { top: 130px; left: 111px; }
+        #orn-9 { top: 130px; left: 154px; }
+
+        /* Row 5 (Bottom) */
+        #orn-10 { top: 170px; left: 10px; }
+        #orn-11 { top: 170px; left: 50px; }
+        #orn-12 { top: 170px; left: 90px; }
+        #orn-13 { top: 170px; left: 130px; }
+        #orn-14 { top: 170px; left: 170px; }
+
+        /* Modal / Completion Screen */
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 2, 2, 0.95);
+            border-radius: 16px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal h2 {
+            color: var(--gold);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .modal p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, var(--primary-red), #901719);
+            color: white;
+            border: 2px solid var(--gold);
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: background 0.2s, transform 0.1s;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #e02a2d, var(--primary-red));
+            transform: scale(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .instructions {
+            font-size: 0.85rem;
+            color: #bbb;
+            text-align: center;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>x-mas</h1>
+        <div class="subtitle">Adventný kalendár pre 1. ročník</div>
+    </header>
+
+    <div class="game-container">
+        <!-- Story section with cool grandma mascot -->
+        <div class="story-box">
+            <div class="mascot-avatar" title="Cool babka v modrých šatách a červenom šále">
+                👵🏾<span style="font-size: 1rem; position: absolute; margin-top: -20px; margin-left: 15px;">😎</span>
+            </div>
+            <div class="story-text">
+                <strong>Hl. postava Elvira ukradla darčeky!</strong><br>
+                Pomôž cool babke (v modrých šatách a s červeným šálom) rozsvietiť stromček kliknutím na všetky ozdoby a zachrániť vianočnú atmosféru!
+            </div>
+        </div>
+
+        <!-- Score counter -->
+        <div class="scoreboard" id="scoreboard">Rozsvietené: 0 / 15</div>
+
+        <!-- Christmas Tree Game Area -->
+        <div class="tree-area" id="treeArea">
+            <div class="tree-top">⭐</div>
+            <div class="tree-shape"></div>
+            <div class="tree-trunk"></div>
+            
+            <div class="ornaments-layer" id="ornamentsLayer">
+                <!-- 15 Ornaments injected via JS or predefined -->
+                <!-- Types mix: čierne gule (⚫), fialová mašľa (🎀), červené ozdoby (🔴) -->
+                <div class="ornament dim" id="orn-0" data-index="0" onclick="lightOrnament(0)">🎀</div>
+                <div class="ornament dim" id="orn-1" data-index="1" onclick="lightOrnament(1)">🔴</div>
+                <div class="ornament dim" id="orn-2" data-index="2" onclick="lightOrnament(2)">⚫</div>
+                
+                <div class="ornament dim" id="orn-3" data-index="3" onclick="lightOrnament(3)">🔴</div>
+                <div class="ornament dim" id="orn-4" data-index="4" onclick="lightOrnament(4)">🎀</div>
+                <div class="ornament dim" id="orn-5" data-index="5" onclick="lightOrnament(5)">⚫</div>
+                
+                <div class="ornament dim" id="orn-6" data-index="6" onclick="lightOrnament(6)">⚫</div>
+                <div class="ornament dim" id="orn-7" data-index="7" onclick="lightOrnament(7)">🔴</div>
+                <div class="ornament dim" id="orn-8" data-index="8" onclick="lightOrnament(8)">🎀</div>
+                <div class="ornament dim" id="orn-9" data-index="9" onclick="lightOrnament(9)">🔴</div>
+                
+                <div class="ornament dim" id="orn-10" data-index="10" onclick="lightOrnament(10)">🎀</div>
+                <div class="ornament dim" id="orn-11" data-index="11" onclick="lightOrnament(11)">⚫</div>
+                <div class="ornament dim" id="orn-12" data-index="12" onclick="lightOrnament(12)">🔴</div>
+                <div class="ornament dim" id="orn-13" data-index="13" onclick="lightOrnament(13)">⚫</div>
+                <div class="ornament dim" id="orn-14" data-index="14" onclick="lightOrnament(14)">🎀</div>
+            </div>
+        </div>
+
+        <div class="instructions">Klikni na každú zhasnutú ozdobu na stromčeku presne raz.</div>
+
+        <!-- Completion Modal -->
+        <div class="modal" id="winModal">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🎉👵🏾😎🎄</div>
+            <h2 id="finalMessageTitle">feliz navidad</h2>
+            <p>Úspešne sa ti podarilo rozsvietiť všetky svetielka a zachrániť stromček pred Elvirou!</p>
+            <button class="btn" onclick="resetGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state variables
+        const totalOrnaments = 15;
+        let litCount = 0;
+        let ornamentsState = new Array(totalOrnaments).fill(false); // false = unlit, true = lit
+
+        function lightOrnament(index) {
+            // Check if already lit
+            if (ornamentsState[index]) return;
+
+            // Mark as lit
+            ornamentsState[index] = true;
+            litCount++;
+
+            // Update UI for the ornament
+            const el = document.getElementById(`orn-${index}`);
+            if (el) {
+                el.classList.remove('dim');
+                el.classList.add('lit');
+                
+                // Add unique lighting colors based on symbol/type
+                const symbol = el.innerText;
+                if (symbol === '🔴') {
+                    el.style.color = '#ff4d4d';
+                } else if (symbol === '🎀') {
+                    el.style.color = '#da70d6';
+                } else {
+                    el.style.color = '#888888'; // black/dark ball glow
+                }
+            }
+
+            // Update scoreboard
+            updateScoreboard();
+
+            // Check win condition
+            if (litCount === totalOrnaments) {
+                setTimeout(showWinModal, 400);
+            }
+        }
+
+        function updateScoreboard() {
+            const scoreboard = document.getElementById('scoreboard');
+            scoreboard.innerText = `Rozsvietené: ${litCount} / ${totalOrnaments}`;
+        }
+
+        function showWinModal() {
+            const modal = document.getElementById('winModal');
+            modal.style.display = 'flex';
+        }
+
+        function resetGame() {
+            litCount = 0;
+            ornamentsState.fill(false);
+            
+            // Reset UI for ornaments
+            for (let i = 0; i < totalOrnaments; i++) {
+                const el = document.getElementById(`orn-${i}`);
+                if (el) {
+                    el.classList.remove('lit');
+                    el.classList.add('dim');
+                    el.style.color = '';
+                }
+            }
+
+            // Hide modal
+            const modal = document.getElementById('winModal');
+            modal.style.display = 'none';
+
+            // Reset score display
+            updateScoreboard();
+        }
+    </script>
+</body>
+</html>

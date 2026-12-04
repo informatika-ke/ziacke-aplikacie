@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rudolfova vianočná záchrana</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --navy:#102b4c;
+ --blue:#1c4770;
+ --ice:#d9efff;
+ --silver:#c9d9e8;
+ --gold:#ffd879;
+}
+body{
+ margin:0;min-height:100vh;
+ font-family:system-ui,sans-serif;
+ color:#fff;
+ background:linear-gradient(160deg,#07172f,#163c62 65%,#284d70);
+ display:flex;align-items:center;justify-content:center;
+ padding:16px;overflow-x:hidden;
+}
+.snow{
+ position:fixed;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(3px 3px at 20px 30px,#fff 99%,transparent),
+ radial-gradient(2px 2px at 80px 90px,#fff 99%,transparent),
+ radial-gradient(3px 3px at 150px 50px,#fff 99%,transparent),
+ radial-gradient(2px 2px at 220px 130px,#fff 99%,transparent);
+ background-size:250px 180px;
+ animation:snow 9s linear infinite;
+ opacity:.55;z-index:0;
+}
+@keyframes snow{to{background-position:0 180px}}
+.app{
+ width:min(760px,100%);position:relative;z-index:1;
+ text-align:center;
+}
+h1{font-size:clamp(25px,5vw,38px);margin:5px 0;color:#fff}
+.subtitle{color:#d9eaff;margin:0 0 17px}
+.mascot{font-size:55px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.panel{
+ background:rgba(224,241,255,.12);
+ border:1px solid rgba(220,240,255,.35);
+ border-radius:22px;padding:18px;
+ box-shadow:0 12px 40px #06152c77;
+ backdrop-filter:blur(5px);
+}
+.stats{
+ display:flex;justify-content:center;gap:12px;
+ flex-wrap:wrap;margin-bottom:14px
+}
+.stat{
+ background:#e5f3ff;color:#143653;
+ border-radius:13px;padding:9px 18px;
+ min-width:112px;font-weight:700
+}
+.stat span{display:block;font-size:12px;color:#42617d}
+.stat strong{font-size:23px}
+#stage{
+ height:350px;position:relative;overflow:hidden;
+ border:2px solid #b9d9f0;border-radius:18px;
+ background:
+ radial-gradient(ellipse at 75% 15%,#7199bd55,transparent 40%),
+ linear-gradient(#173f67,#254f76 70%,#d9e9f4 70%,#a9c8df);
+ touch-action:manipulation;
+}
+#stage:after{
+ content:"";position:absolute;bottom:0;left:0;right:0;
+ height:28px;background:#e3f1fa;
+ border-radius:50% 50% 0 0;
+}
+.moon{
+ position:absolute;right:35px;top:24px;
+ width:55px;height:55px;border-radius:50%;
+ background:#fff0bd;box-shadow:0 0 30px #fff3be88;
+}
+.sleigh{
+ position:absolute;right:90px;top:90px;
+ font-size:35px;opacity:.65;
+ animation:fly 7s ease-in-out infinite alternate;
+}
+@keyframes fly{to{transform:translate(-90px,-20px)}}
+.tree{
+ position:absolute;bottom:13px;left:10px;
+ z-index:4;border:0;background:none;
+ font-size:65px;cursor:pointer;
+ padding:0;line-height:1;
+ filter:drop-shadow(0 3px 3px #16334c);
+ transition:transform .2s;
+}
+.tree:hover{transform:scale(1.1)}
+#santa{
+ position:absolute;bottom:65px;left:75px;
+ z-index:4;font-size:43px;
+ opacity:0;transform:scale(.5);
+ transition:.5s;
+ pointer-events:none;
+}
+#santa.show{opacity:1;transform:scale(1)}
+#target{
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ border:0;background:transparent;
+ font-size:43px;width:62px;height:62px;
+ display:none;align-items:center;justify-content:center;
+ cursor:pointer;z-index:5;
+ filter:drop-shadow(0 4px 3px #102b4c66);
+ transition:left .22s ease,top .22s ease,transform .15s;
+ touch-action:manipulation;
+}
+#target:active{transform:translate(-50%,-50%) scale(.8)}
+#message{
+ min-height:30px;margin:13px 0 5px;
+ color:#e9f5ff;font-weight:600;
+}
+button.main{
+ min-height:48px;padding:11px 28px;
+ border:0;border-radius:30px;
+ background:linear-gradient(135deg,#ffe7a1,#ffc85d);
+ color:#273c50;font-weight:800;font-size:16px;
+ cursor:pointer;box-shadow:0 4px 0 #ba8c3f;
+ transition:.2s;
+}
+button.main:hover{transform:translateY(-2px)}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+#result{display:none;padding:15px}
+#result .big{font-size:65px;margin:8px}
+#result h2{font-size:27px;margin:5px}
+#result p{line-height:1.6;color:#e3f1ff}
+.instructions{
+ margin-top:15px;font-size:13px;color:#d1e6f8;
+}
+@media(max-width:480px){
+ body{padding:10px}
+ .panel{padding:12px}
+ #stage{height:330px}
+ .stat{min-width:95px;padding:8px}
+ .tree{font-size:55px}
+}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<main class="app">
+ <div class="mascot" aria-label="Sob Rudolf">🦌</div>
+ <h1>Rudolfova vianočná záchrana</h1>
+ <p class="subtitle">Pomôž Rudolfovi zachrániť Vianoce! 🎄</p>
+
+ <section class="panel">
+  <div id="game">
+   <div class="stats">
+    <div class="stat"><span>SKÓRE</span><strong id="score">0 / 15</strong></div>
+    <div class="stat"><span>ZOSTÁVAJÚCI ČAS</span><strong id="time">30 s</strong></div>
+   </div>
+
+   <div id="stage" aria-label="Hracia plocha">
+    <div class="moon"></div>
+    <div class="sleigh">🛷🎅</div>
+    <button class="tree" id="tree" aria-label="Vianočný stromček">🎄</button>
+    <div id="santa">🎅</div>
+    <button id="target" aria-label="Zbieraj darček">🎁</button>
+   </div>
+
+   <div id="message" aria-live="polite">
+    Santa stratil 10 darčekov. Pomôž mu ich pozbierať.
+   </div>
+   <button class="main" id="start">Začať hru</button>
+   <div class="instructions">
+    🎁 Klikaj na darčeky a získavaj body.<br>
+    🪨 Pozor na uhlie! Za kliknutie stratíš bod.<br>
+    Získaj 15 bodov za 30 sekúnd!
+   </div>
+  </div>
+
+  <div id="result" aria-live="polite">
+   <div class="big" id="resultEmoji">🎄</div>
+   <h2 id="resultTitle"></h2>
+   <p id="resultText"></p>
+   <button class="main" id="again">Hrať znova</button>
+  </div>
+ </section>
+ <p class="instructions">❄️ Veselé Vianoce plné radosti a prekvapení! ❄️</p>
+</main>
+
+<script>
+(() => {
+ const stage=document.getElementById('stage');
+ const target=document.getElementById('target');
+ const scoreEl=document.getElementById('score');
+ const timeEl=document.getElementById('time');
+ const message=document.getElementById('message');
+ const startBtn=document.getElementById('start');
+ const againBtn=document.getElementById('again');
+ const game=document.getElementById('game');
+ const result=document.getElementById('result');
+ const santa=document.getElementById('santa');
+ const tree=document.getElementById('tree');
+
+ let score=0,time=30,timer=null,running=false;
+ let coal=false,treeClicks=0;
+
+ function moveTarget(){
+  const rect=stage.getBoundingClientRect();
+  const w=target.offsetWidth||62;
+  const h=target.offsetHeight||62;
+  const x=Math.random()*Math.max(0,rect.width-w);
+  const y=Math.random()*Math.max(0,rect.height-h);
+  target.style.left=x+'px';
+  target.style.top=y+'px';
+  target.style.transform='none';
+ }
+
+ function newTarget(){
+  coal=Math.random()<0.19;
+  target.textContent=coal?'🪨':'🎁';
+  target.setAttribute('aria-label',coal?'Uhlie – neklikaj':'Darček – klikni');
+  moveTarget();
+ }
+
+ function update(){
+  scoreEl.textContent=score+' / 15';
+  timeEl.textContent=time+' s';
+ }
+
+ function finish(won){
+  if(!running)return;
+  running=false;
+  clearInterval(timer);
+  timer=null;
+  target.style.display='none';
+  game.style.display='none';
+  result.style.display='block';
+  document.getElementById('resultEmoji').textContent=won?'🎅🎁':'⏰❄️';
+  document.getElementById('resultTitle').textContent=
+   won?'Výborne! Vianoce sú zachránené!':'Čas vypršal!';
+  document.getElementById('resultText').textContent=won
+   ?'Zachránil si všetky Santove darčeky! Veselé Vianoce!'
+   :'Získal si '+score+' z 15 bodov. Skús to ešte raz a pomôž Rudolfovi zachrániť Vianoce!';
+ }
+
+ function startGame(){
+  clearInterval(timer);
+  score=0;
+  time=30;
+  running=true;
+  treeClicks=0;
+  santa.classList.remove('show');
+  update();
+  message.textContent='Rudolf, ideme na to! Chytaj darčeky!';
+  startBtn.style.display='none';
+  result.style.display='none';
+  game.style.display='block';
+  target.style.display='flex';
+  newTarget();
+
+  timer=setInterval(()=>{
+   if(!running)return;
+   time=Math.max(0,time-1);
+   update();
+   if(score>=15)finish(true);
+   else if(time<=0)finish(false);
+  },1000);
+ }
+
+ target.addEventListener('click',()=>{
+  if(!running)return;
+  if(coal){
+   score=Math.max(0,score-1);
+   message.textContent='Pozor! To bolo uhlie. Skús nájsť darček! 🪨';
+  }else{
+   score++;
+   message.textContent='Výborne! Darček je zachránený! 🎁';
+  }
+  update();
+  if(score>=15){
+   finish(true);
+   return;
+  }
+  newTarget();
+ });
+
+ tree.addEventListener('click',()=>{
+  treeClicks++;
+  tree.style.transform='scale(1.12)';
+  setTimeout(()=>tree.style.transform='',180);
+  if(treeClicks>=3){
+   santa.classList.add('show');
+   message.textContent='Tajné prekvapenie! Santa sa prišiel poďakovať! 🎅';
+   treeClicks=0;
+  }
+ });
+
+ startBtn.addEventListener('click',startGame);
+ againBtn.addEventListener('click',()=>{
+  startBtn.style.display='inline-block';
+  result.style.display='none';
+  game.style.display='block';
+  startGame();
+ });
+
+ window.addEventListener('resize',()=>{
+  if(running)moveTarget();
+ });
+})();
+</script>
+</body>
+</html>

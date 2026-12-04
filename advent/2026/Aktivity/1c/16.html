@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočné pexeso :3</title>
+<style>
+:root {
+  --blue: #b9e4f5;
+  --light: #eaf7fc;
+  --silver: #d8e5ed;
+  --dark: #142b40;
+  --accent: #397d9f;
+  --gold: #ffe36b;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--dark);
+  background:
+    radial-gradient(circle at 15% 15%, #ffffff 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 30%, #ffffff 0 2px, transparent 3px),
+    linear-gradient(145deg, #d9f0fa, #a9d4e8 55%, #e9f5fa);
+  background-size: 75px 75px, 110px 110px, auto;
+  display: flex;
+  justify-content: center;
+  padding: 24px 14px;
+}
+
+.game {
+  width: min(100%, 760px);
+  text-align: center;
+  position: relative;
+}
+
+h1 {
+  font-size: clamp(27px, 6vw, 43px);
+  margin: 5px 0;
+  color: #194c69;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  margin: 5px 0 20px;
+  color: #41677d;
+  font-size: 15px;
+}
+
+.panel {
+  background: rgba(255,255,255,.76);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 12px 35px rgba(43,92,119,.13);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.stat {
+  background: #e4f3fa;
+  border: 1px solid #c8e3ef;
+  border-radius: 14px;
+  padding: 9px 18px;
+  min-width: 115px;
+  font-size: 14px;
+}
+
+.stat strong {
+  display: block;
+  color: #245c7a;
+  font-size: 22px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+  max-width: 510px;
+  margin: 0 auto;
+}
+
+.card {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 3px solid #b9d6e5;
+  border-radius: 17px;
+  background: #10202e;
+  color: var(--gold);
+  cursor: pointer;
+  font-size: clamp(25px, 7vw, 43px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 0 #8aaec0;
+  transition: transform .2s, background .2s, border-color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: #ffe36b;
+}
+
+.card:focus-visible, button:focus-visible {
+  outline: 4px solid #e3ad31;
+  outline-offset: 3px;
+}
+
+.card .back {
+  color: #ffdf55;
+  font-size: clamp(27px, 7vw, 40px);
+}
+
+.card.open, .card.matched {
+  background: #f7fcff;
+  border-color: #7ab8d5;
+  box-shadow: 0 4px 0 #a6ccdc;
+  cursor: default;
+}
+
+.card.matched {
+  background: #e1f5ec;
+  border-color: #7ec5a1;
+}
+
+.card:disabled {
+  opacity: 1;
+}
+
+.bottom {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+button.action {
+  border: 0;
+  background: #327b9f;
+  color: white;
+  border-radius: 14px;
+  padding: 13px 25px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #20536d;
+  transition: transform .15s, background .15s;
+}
+
+button.action:hover {
+  background: #286a8b;
+  transform: translateY(-2px);
+}
+
+button.action:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.message {
+  min-height: 45px;
+  margin: 15px 0 0;
+  font-weight: 600;
+  color: #315f78;
+  font-size: 15px;
+}
+
+.pingu-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  max-width: 420px;
+}
+
+.pingu {
+  font-size: 75px;
+  line-height: 1.2;
+  filter: drop-shadow(0 5px 3px #769eb5);
+  position: relative;
+}
+
+.scarf {
+  position: absolute;
+  font-size: 25px;
+  left: 8px;
+  top: 39px;
+  transform: rotate(-15deg);
+}
+
+.speech {
+  background: white;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  color: #315f78;
+  max-width: 220px;
+  box-shadow: 0 4px 12px #6d9bb522;
+}
+
+.dancing {
+  animation: dance .35s infinite alternate ease-in-out;
+}
+
+@keyframes dance {
+  0% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(14deg) translateY(-9px); }
+  100% { transform: rotate(-14deg) translateY(0); }
+}
+
+.snow {
+  color: white;
+  font-size: 19px;
+  margin-top: 17px;
+  letter-spacing: 8px;
+}
+
+@media (max-width: 420px) {
+  body { padding: 14px 9px; }
+  .panel { padding: 12px; }
+  .board { gap: 7px; }
+  .card { border-radius: 12px; border-width: 2px; }
+  .stat { min-width: 95px; padding: 8px 10px; }
+  .pingu { font-size: 65px; }
+}
+</style>
+</head>
+<body>
+<main class="game">
+  <h1>🎄 Vianočné pexeso :3</h1>
+  <p class="subtitle">Malá vianočná výzva od Pinguho ❄️</p>
+
+  <section class="panel">
+    <div class="top">
+      <div class="stat">
+        Pokusy
+        <strong id="attempts">0</strong>
+      </div>
+      <div class="stat">
+        Nájdeme dvojice
+        <strong id="pairs">0 / 8</strong>
+      </div>
+      <div class="stat">
+        Kombo 🔥
+        <strong id="combo">0 / 3</strong>
+      </div>
+    </div>
+
+    <div class="board" id="board" aria-label="Vianočné pexeso">
+    </div>
+
+    <p class="message" id="message" aria-live="polite">
+      Nájdeš všetkých 8 vianočných dvojíc? Držím ti palce! ⭐
+    </p>
+
+    <div class="bottom">
+      <button class="action" id="restart">↻ Hrať znova</button>
+    </div>
+  </section>
+
+  <div class="pingu-area">
+    <div class="pingu" id="pingu" aria-label="Tučniak Pingu">
+      🐧
+      <span class="scarf">🩵</span>
+    </div>
+    <div class="speech" id="speech">
+      Ahoj! Ja som Pingu! 🐧<br>
+      Poďme nájsť vianočné dvojice!
+    </div>
+  </div>
+
+  <div class="snow">❄ ✦ ❄ ✦ ❄</div>
+</main>
+
+<script>
+const symbols = ["🎅","🤶","🍪","🍮","🥛","🎄","⭐","🌠"];
+
+const board = document.getElementById("board");
+const attemptsEl = document.getElementById("attempts");
+const pairsEl = document.getElementById("pairs");
+const comboEl = document.getElementById("combo");
+const messageEl = document.getElementById("message");
+const pingu = document.getElementById("pingu");
+const speech = document.getElementById("speech");
+const restart = document.getElementById("restart");
+
+let cards = [];
+let first = null;
+let second = null;
+let attempts = 0;
+let found = 0;
+let combo = 0;
+let locked = false;
+let finished = false;
+let danceTimer = null;
+let danceTimeout = null;
+
+function shuffle(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function updateStats() {
+  attemptsEl.textContent = attempts;
+  pairsEl.textContent = found + " / 8";
+  comboEl.textContent = combo + " / 3";
+}
+
+function setPingu(text) {
+  speech.innerHTML = text;
+}
+
+function startDance() {
+  pingu.classList.add("dancing");
+  setPingu("Juchúú! 🐧💃<br>Tri kombo! To je paráda!");
+  clearTimeout(danceTimeout);
+  danceTimeout = setTimeout(() => {
+    pingu.classList.remove("dancing");
+    if (!finished) {
+      setPingu("Poďme ďalej! Zvládneš to! ⭐");
+    }
+  }, 2500);
+}
+
+function stopDance() {
+  pingu.classList.remove("dancing");
+  clearTimeout(danceTimeout);
+}
+
+function createCard(symbol, index) {
+  const button = document.createElement("button");
+  button.className = "card";
+  button.type = "button";
+  button.dataset.symbol = symbol;
+  button.dataset.index = index;
+  button.setAttribute("aria-label", "Zakrytá kartička");
+  button.innerHTML = '<span class="back">☄</span>';
+  button.addEventListener("click", () => flipCard(button));
+  return button;
+}
+
+function newGame() {
+  clearTimeout(danceTimer);
+  clearTimeout(danceTimeout);
+  stopDance();
+
+  attempts = 0;
+  found = 0;
+  combo = 0;
+  first = null;
+  second = null;
+  locked = false;
+  finished = false;
+
+  board.innerHTML = "";
+  cards = shuffle([...symbols, ...symbols]);
+
+  cards.forEach((symbol, index) => {
+    board.appendChild(createCard(symbol, index));
+  });
+
+  updateStats();
+  messageEl.textContent = "Nájdeš všetkých 8 vianočných dvojíc? Držím ti palce! ⭐";
+  setPingu("Ahoj! Ja som Pingu! 🐧<br>Poďme nájsť vianočné dvojice!");
+}
+
+function flipCard(card) {
+  if (locked || finished || card.classList.contains("open") ||
+      card.classList.contains("matched")) {
+    return;
+  }
+
+  card.classList.add("open");
+  card.innerHTML = "<span>" + card.dataset.symbol + "</span>";
+  card.setAttribute("aria-label", "Odkrytá kartička " + card.dataset.symbol);
+
+  if (!first) {
+    first = card;
+    messageEl.textContent = "Vyber ešte jednu kartičku! 👀";
+    return;
+  }
+
+  second = card;
+  attempts++;
+  updateStats();
+
+  if (first.dataset.symbol === second.dataset.symbol) {
+    first.classList.add("matched");
+    second.classList.add("matched");
+    first.disabled = true;
+    second.disabled = true;
+
+    first.setAttribute("aria-label", "Nájdená dvojica " + first.dataset.symbol);
+    second.setAttribute("aria-label", "Nájdená dvojica " + second.dataset.symbol);
+
+    found++;
+    combo++;
+    updateStats();
+
+    messageEl.textContent = "Hurá! Našiel si správnu dvojicu! ✨";
+    setPingu("Výborne! Ďalšia dvojica je doma! 🐧");
+
+    if (combo >= 3) {
+      startDance();
+    }
+
+    first = null;
+    second = null;
+
+    if (found === 8) {
+      finished = true;
+      stopDance();
+      pingu.classList.add("dancing");
+      setPingu("Pingu oslavuje tvoje víťazstvo! 🐧💃");
+      messageEl.textContent =
+        "Zvladol si to!! Pekný 1. december!! 🎄 Počet pokusov: " +
+        attempts + ".";
+    }
+  } else {
+    locked = true;
+    combo = 0;
+    updateStats();
+    messageEl.textContent = "Nevadí! Skús to ešte raz. ❄️";
+    setPingu("Ups! To nie je dvojica. Skús ďalšie! 🐧");
+
+    danceTimer = setTimeout(() => {
+      first.classList.remove("open");
+      second.classList.remove("open");
+
+      first.innerHTML = '<span class="back">☄</span>';
+      second.innerHTML = '<span class="back">☄</span>';
+
+      first.setAttribute("aria-label", "Zakrytá kartička");
+      second.setAttribute("aria-label", "Zakrytá kartička");
+
+      first = null;
+      second = null;
+      locked = false;
+      messageEl.textContent = "Pokračuj! Verím ti! ⭐";
+    }, 950);
+  }
+}
+
+restart.addEventListener("click", newGame);
+
+newGame();
+</script>
+</body>
+</html>

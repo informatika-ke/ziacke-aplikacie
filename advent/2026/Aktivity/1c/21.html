@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HO HO HO - Vianočné slová na Slovensku</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --accent: #f43f5e;
+            --accent-hover: #e11d48;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .mascot-box {
+            display: flex;
+            align-items: center;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .mascot-avatar {
+            font-size: 2.5rem;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .mascot-speech {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #e2e8f0;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .carrots-counter {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #fb923c;
+            background: rgba(251, 146, 60, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(251, 146, 60, 0.2);
+        }
+
+        .word-scrambled {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 4px;
+            color: #f8fafc;
+            margin: 20px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            word-break: break-all;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            height: 50px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            height: 50px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.1s;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #0f172a;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: #0ea5e9;
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .feedback {
+            text-align: center;
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .feedback.success { color: var(--success); }
+        .feedback.error { color: var(--accent); }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* End screen styling */
+        .results-box {
+            background-color: var(--bg-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .trophy-display {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+
+        .place-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #fff;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+        }
+
+        .final-stats {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .welcome-screen-text {
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>HO HO HO</h1>
+        <div class="subtitle">Adventný kalendár • Slovenské Vianoce</div>
+    </header>
+
+    <!-- ÚVODNÁ OBRAZOVKA -->
+    <div id="start-screen" class="screen active">
+        <div class="mascot-box">
+            <div class="mascot-avatar">⛄</div>
+            <div class="mascot-speech">
+                Ahoj! Ja som snehuliačik. Pomôž mi zistiť dôležité informácie a tradície o slovenských Vianociach poskladaním 8 popletených slov! Za každú správnu odpoveď získavaš mrkvičky. 🥕
+            </div>
+        </div>
+        <div class="welcome-screen-text">
+            Priprav sa, otestuj svoje vedomosti a zisti, na akom mieste sa umiestnis a akú trofej získaš!
+        </div>
+        <button class="btn btn-primary" id="start-btn" style="width: 100%;">Začať hru</button>
+    </div>
+
+    <!-- HERNÁ OBRAZOVKA -->
+    <div id="game-screen" class="screen">
+        <div class="mascot-box">
+            <div class="mascot-avatar" id="game-mascot-emoji">⛄</div>
+            <div class="mascot-speech" id="game-mascot-text">
+                Poďme na to! Slovo číslo 1.
+            </div>
+        </div>
+
+        <div class="game-stats">
+            <span id="progress-indicator">Slovo 1 / 8</span>
+            <div class="carrots-counter">
+                <span>🥕</span> <span id="carrots-count">0</span>
+            </div>
+        </div>
+
+        <div class="word-scrambled" id="scrambled-word-display">ANVDET</div>
+
+        <div class="feedback" id="feedback-msg"></div>
+
+        <div class="input-group">
+            <input type="text" id="user-input" placeholder="Napíš slovo..." autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button class="btn btn-primary" id="submit-btn">Overiť</button>
+        </div>
+
+        <div class="actions-row">
+            <button class="btn btn-secondary" id="hint-btn" style="flex: 1;">💡 Nápoveda (-1 🥕)</button>
+        </div>
+    </div>
+
+    <!-- ZÁVEREČNÁ OBRAZOVKA -->
+    <div id="end-screen" class="screen">
+        <div class="mascot-box">
+            <div class="mascot-avatar">⛄</div>
+            <div class="mascot-speech">
+                Výborne! Úspešne si prešiel kvízom a zistil dôležité informácie o našich krásnych slovenských Vianociach.
+            </div>
+        </div>
+
+        <div class="results-box">
+            <div class="trophy-display" id="end-trophy">🏆</div>
+            <div class="place-badge" id="end-place">1. miesto</div>
+            <div class="final-stats" id="end-score-text">Získané mrkvičky: 8 / 8 🥕</div>
+        </div>
+
+        <button class="btn btn-primary" id="restart-btn" style="width: 100%;">Hrať znova</button>
+    </div>
+</div>
+
+<script>
+    const wordsData = [
+        { word: "advent", clue: "Začína ním vianočné obdobie a 4 týždne pred Vianocami zapaľujeme sviečky." },
+        { word: "jasličky", clue: "Tradičná súčasť betlehema, kde podľa príbehu ležal malý Ježiško." },
+        { word: "kapustnica", clue: "Hustá polievka, ktorá na slovenskom štedrovečernom stole nesmie chýbať." },
+        { word: "rodina", clue: "Najdôležitejší ľudia, s ktorými trávime pokojné vianočné sviatky." },
+        { word: "zázrak", clue: "Pocit výnimočnosti a čara, ktorý vládne počas štedrovečerného večera." },
+        { word: "koleda", clue: "Vianočná pieseň alebo vinš, ktorým speváci obveseľujú susedov." },
+        { word: "kapor", clue: "Tradičná štedrovečerná ryba, ktorá pláva v mnohých slovenských vaniach." },
+        { word: "prskavky", clue: "Malé iskrivé prútiky, ktoré zvykneme zapáliť pri vianočnom stromčeku." }
+    ];
+
+    let currentWordIndex = 0;
+    let carrots = 0;
+    let currentScrambled = "";
+    let hintsUsedForCurrentWord = 0;
+
+    // DOM elementy
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const hintBtn = document.getElementById("hint-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const userInput = document.getElementById("user-input");
+    const scrambledWordDisplay = document.getElementById("scrambled-word-display");
+    const progressIndicator = document.getElementById("progress-indicator");
+    const carrotsCount = document.getElementById("carrots-count");
+    const feedbackMsg = document.getElementById("feedback-msg");
+
+    const gameMascotText = document.getElementById("game-mascot-text");
+    const endTrophy = document.getElementById("end-trophy");
+    const endPlace = document.getElementById("end-place");
+    const endScoreText = document.getElementById("end-score-text");
+
+    // Zamiešanie písmen slova
+    function scrambleWord(word) {
+        let arr = word.split("");
+        let scrambled;
+        do {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            scrambled = arr.join("");
+        } while (scrambled === word && word.length > 1);
+        return scrambled;
+    }
+
+    function startGame() {
+        currentWordIndex = 0;
+        carrots = 0;
+        startScreen.classList.remove("active");
+        endScreen.classList.remove("active");
+        gameScreen.classList.add("active");
+        loadWord();
+    }
+
+    function loadWord() {
+        if (currentWordIndex >= wordsData.length) {
+            endGame();
+            return;
+        }
+
+        const currentItem = wordsData[currentWordIndex];
+        currentScrambled = scrambleWord(currentItem.word);
+        hintsUsedForCurrentWord = 0;
+
+        scrambledWordDisplay.textContent = currentScrambled.toUpperCase();
+        progressIndicator.textContent = `Slovo ${currentWordIndex + 1} / ${wordsData.length}`;
+        carrotsCount.textContent = carrots;
+        gameMascotText.textContent = currentItem.clue;
+        userInput.value = "";
+        feedbackMsg.textContent = "";
+        feedbackMsg.className = "feedback";
+        userInput.focus();
+    }
+
+    function checkAnswer() {
+        const userVal = userInput.value.trim().toLowerCase();
+        const correctWord = wordsData[currentWordIndex].word;
+
+        if (!userVal) {
+            feedbackMsg.textContent = "Najprv niečo napíš!";
+            feedbackMsg.className = "feedback error";
+            return;
+        }
+
+        if (userVal === correctWord) {
+            feedbackMsg.textContent = "Správne! Získavaš mrkvičku 🥕";
+            feedbackMsg.className = "feedback success";
+            carrots++;
+            carrotsCount.textContent = carrots;
+
+            setTimeout(() => {
+                currentWordIndex++;
+                loadWord();
+            }, 1200);
+        } else {
+            feedbackMsg.textContent = "Skús to ešte raz, nie je to správne.";
+            feedbackMsg.className = "feedback error";
+            userInput.focus();
+        }
+    }
+
+    function giveHint() {
+        const correctWord = wordsData[currentWordIndex].word;
+        if (hintsUsedForCurrentWord < correctWord.length) {
+            let revealedPart = correctWord.substring(0, hintsUsedForCurrentWord + 1);
+            feedbackMsg.textContent = `Nápoveda: Začína na "${revealedPart.toUpperCase()}"`;
+            feedbackMsg.className = "feedback";
+            hintsUsedForCurrentWord++;
+            
+            // Malý bonusový efekt alebo odpočet mrkvičky ak chceš striktnejšie, 
+            // ale pre dobrú náladu snehuliacika necháme len odhaliť kúsok slova bez trestu alebo s jemným info.
+        } else {
+            feedbackMsg.textContent = `Celé slovo je: ${correctWord.toUpperCase()}`;
+            feedbackMsg.className = "feedback";
+        }
+    }
+
+    function endGame() {
+        gameScreen.classList.remove("active");
+        endScreen.classList.add("active");
+
+        endScoreText.textContent = `Získané mrkvičky: ${carrots} / ${wordsData.length} 🥕`;
+
+        // Určenie miesta a trofeje na základe skóre
+        if (carrots === 8) {
+            endTrophy.textContent = "🏆";
+            endPlace.textContent = "1. miesto - Vianočný expert!";
+        } else if (carrots >= 5) {
+            endTrophy.textContent = "🥈";
+            endPlace.textContent = "2. miesto - Šikovný pozorovateľ!";
+        } else {
+            endTrophy.textContent = "🥉";
+            endPlace.textContent = "3. miesto - Snehuliačikov učeň!";
+        }
+    }
+
+    // Event listenery
+    startBtn.addEventListener("click", startGame);
+    submitBtn.addEventListener("click", checkAnswer);
+    hintBtn.addEventListener("click", giveHint);
+    restartBtn.addEventListener("click", startGame);
+
+    userInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            checkAnswer();
+        }
+    });
+</script>
+
+</body>
+</html>

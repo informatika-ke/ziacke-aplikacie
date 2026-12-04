@@ -81,6 +81,11 @@ ostanú všetky otvorené. Zamknuté dni stráži server: otvoriť ich cez priam
 Pravidlá pre žiakov (v prompte aj na odovzdávacej stránke): jeden HTML súbor do 300 kB, bez internetu, bez
 `localStorage`/cookies, `fetch`, `<form>`, `<iframe>`, obrázky len ako emoji/CSS/SVG/`data:`, texty po slovensky, mobil aj počítač.
 
+## Aktivity v repozitári (majú prednosť pred úložiskom)
+Hotové aktivity patria do `advent/2026/Aktivity/<trieda>/<NN>.html` (napr. `1c/07.html`). Server ich vydáva rovnako ako tie z úložiska
+(izolované okno, kontrola dátumu), úložisko (Blob) sa pre takýto deň vôbec nečíta. Blob slúži len na dni, ktoré v repozitári chýbajú.
+Aktivitu z repozitára nemožno cez učiteľskú stránku prepísať ani zmazať; mení sa v súbore a novým commitom.
+
 ## Jednorazové nastavenie vo Verceli
 1. **Úložisko:** Project → **Storage** → **Create Database/Store** → **Blob** → pripojte k projektu (ponechajte **Private**).
    Vercel sám pridá premennú `BLOB_READ_WRITE_TOKEN`.

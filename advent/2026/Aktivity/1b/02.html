@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tajomstvo zasneženej chaty</title>
+<style>
+  :root {
+    --bg-top: #0b192c;
+    --bg-bottom: #1e3e62;
+    --card-bg: rgba(255, 255, 255, 0.96);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --primary: #c81e1e;
+    --primary-hover: #9b1c1c;
+    --secondary: #0369a1;
+    --secondary-hover: #075985;
+    --accent: #15803d;
+    --border: #cbd5e1;
+    --error-bg: #fef2f2;
+    --error-text: #b91c1c;
+    --hint-bg: #f0f9ff;
+    --hint-text: #0369a1;
+    --win-bg: #f0fdf4;
+    --win-text: #15803d;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Dekoratívne snehové vločky v pozadí pomocou CSS */
+  .snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(3px 3px at 15% 20%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+      radial-gradient(4px 4px at 35% 65%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+      radial-gradient(2px 2px at 55% 30%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+      radial-gradient(3px 3px at 75% 80%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+      radial-gradient(4px 4px at 88% 15%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+      radial-gradient(2px 2px at 10% 85%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+      radial-gradient(3px 3px at 65% 50%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+    background-size: 400px 400px;
+    animation: snowfall 18s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes snowfall {
+    0% { background-position: 0 0; }
+    100% { background-position: 80px 400px; }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    text-align: center;
+  }
+
+  .header-illustration {
+    width: 110px;
+    height: 82px;
+    margin: 0 auto 10px auto;
+    display: block;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--bg-top);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+
+  .attempts-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .attempts-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform 0.2s, background-color 0.2s;
+  }
+
+  .dot.used {
+    background: #cbd5e1;
+    transform: scale(0.85);
+  }
+
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-main);
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2);
+  }
+
+  input[type="text"]:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  button {
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+    touch-action: manipulation;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn-guess {
+    background: var(--primary);
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .btn-guess:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  .btn-guess:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .btn-restart {
+    width: 100%;
+    background: var(--secondary);
+    color: #ffffff;
+    margin-top: 14px;
+    display: none;
+  }
+
+  .btn-restart:hover {
+    background: var(--secondary-hover);
+  }
+
+  .feedback-box {
+    min-height: 64px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    margin-bottom: 16px;
+  }
+
+  .feedback-box.error {
+    background: var(--error-bg);
+    border-color: #fecaca;
+    color: var(--error-text);
+  }
+
+  .feedback-box.hint {
+    background: var(--hint-bg);
+    border-color: #bae6fd;
+    color: var(--hint-text);
+  }
+
+  .feedback-box.win {
+    background: var(--win-bg);
+    border-color: #bbf7d0;
+    color: var(--win-text);
+    font-size: 1.05rem;
+  }
+
+  .feedback-box.lose {
+    background: var(--error-bg);
+    border-color: #fecaca;
+    color: var(--error-text);
+  }
+
+  .history-section {
+    text-align: left;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .history-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 34px;
+  }
+
+  .history-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: var(--text-main);
+  }
+
+  .history-chip.up {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .history-chip.down {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .history-chip.hit {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .empty-history {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+  <div class="snow-layer" aria-hidden="true"></div>
+
+  <main class="card">
+    <!-- Vlastná SVG ilustrácia zasneženej horskej chaty -->
+    <svg class="header-illustration" viewBox="0 0 140 100" aria-hidden="true">
+      <!-- Mesiac a hviezdy -->
+      <circle cx="112" cy="22" r="10" fill="#fde047" />
+      <circle cx="24" cy="18" r="2" fill="#ffffff" />
+      <circle cx="42" cy="12" r="1.5" fill="#ffffff" />
+      <!-- Stromček vľavo -->
+      <polygon points="26,42 12,68 40,68" fill="#15803d" />
+      <polygon points="26,54 8,84 44,84" fill="#166534" />
+      <rect x="23" y="84" width="6" height="8" fill="#78350f" />
+      <!-- Chata -->
+      <rect x="52" y="52" width="54" height="38" rx="3" fill="#92400e" />
+      <!-- Komín a dym -->
+      <rect x="90" y="28" width="8" height="16" fill="#475569" />
+      <circle cx="94" cy="21" r="3.5" fill="#e2e8f0" opacity="0.8" />
+      <circle cx="98" cy="14" r="4.5" fill="#e2e8f0" opacity="0.6" />
+      <!-- Strecha so snehom -->
+      <polygon points="46,54 79,28 112,54" fill="#b91c1c" />
+      <polyline points="46,54 79,28 112,54" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Dvere a svietiace okno -->
+      <rect x="62" y="66" width="12" height="24" rx="1" fill="#451a03" />
+      <rect x="82" y="62" width="14" height="14" rx="2" fill="#fef08a" stroke="#451a03" stroke-width="2" />
+      <line x1="89" y1="62" x2="89" y2="76" stroke="#451a03" stroke-width="1.5" />
+      <line x1="82" y1="69" x2="96" y2="69" stroke="#451a03" stroke-width="1.5" />
+      <!-- Snehová pokrývka -->
+      <ellipse cx="70" cy="92" rx="66" ry="7" fill="#f8fafc" />
+    </svg>
+
+    <h1>Tajomstvo zasneženej chaty</h1>
+    <p class="subtitle">Zámok na dverách horskej chaty ukrýva tajné celé číslo od <strong>1 do 50</strong>. Uhádni ho najviac na <strong>7 pokusov</strong>!</p>
+
+    <div class="status-bar">
+      <span class="attempts-label" id="attemptsText">Zostávajúce pokusy: 7 / 7</span>
+      <div class="attempts-dots" id="attemptsDots" aria-hidden="true"></div>
+    </div>
+
+    <div class="input-group">
+      <input
+        type="text"
+        id="guessInput"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Zadaj číslo (1–50)"
+        aria-label="Zadaj celé číslo od 1 do 50"
+      >
+      <button type="button" class="btn-guess" id="guessBtn">Skúsiť</button>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox" role="status" aria-live="polite">
+      ❄️ Zadaj svoj prvý tip a otvor dvere do tepla chaty.
+    </div>
+
+    <div class="history-section">
+      <div class="history-title">Tvoje doterajšie tipy</div>
+      <div class="history-list" id="historyList">
+        <span class="empty-history">Zatiaľ si nezadal žiadne číslo.</span>
+      </div>
+    </div>
+
+    <button type="button" class="btn-restart" id="restartBtn">🔄 Hrať znova</button>
+  </main>
+
+  <script>
+    (function () {
+      const MIN_NUM = 1;
+      const MAX_NUM = 50;
+      const MAX_ATTEMPTS = 7;
+
+      let secretNumber = 0;
+      let attemptsUsed = 0;
+      let gameOver = false;
+      let guessHistory = [];
+
+      const guessInput = document.getElementById("guessInput");
+      const guessBtn = document.getElementById("guessBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const attemptsText = document.getElementById("attemptsText");
+      const attemptsDots = document.getElementById("attemptsDots");
+      const historyList = document.getElementById("historyList");
+
+      function initGame() {
+        secretNumber = Math.floor(Math.random() * (MAX_NUM - MIN_NUM + 1)) + MIN_NUM;
+        attemptsUsed = 0;
+        gameOver = false;
+        guessHistory = [];
+
+        guessInput.value = "";
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        restartBtn.style.display = "none";
+
+        setFeedback("❄️ Zadaj svoj prvý tip a otvor dvere do tepla chaty.", "");
+        renderAttempts();
+        renderHistory();
+        guessInput.focus();
+      }
+
+      function setFeedback(message, type) {
+        feedbackBox.textContent = message;
+        feedbackBox.className = "feedback-box";
+        if (type) {
+          feedbackBox.classList.add(type);
+        }
+      }
+
+      function renderAttempts() {
+        const remaining = MAX_ATTEMPTS - attemptsUsed;
+        attemptsText.textContent = "Zostávajúce pokusy: " + remaining + " / " + MAX_ATTEMPTS;
+
+        attemptsDots.innerHTML = "";
+        for (let i = 0; i < MAX_ATTEMPTS; i++) {
+          const dot = document.createElement("span");
+          dot.className = "dot" + (i < attemptsUsed ? " used" : "");
+          attemptsDots.appendChild(dot);
+        }
+      }
+
+      function renderHistory() {
+        historyList.innerHTML = "";
+        if (guessHistory.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "empty-history";
+          empty.textContent = "Zatiaľ si nezadal žiadne číslo.";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        guessHistory.forEach(function (item) {
+          const chip = document.createElement("span");
+          chip.className = "history-chip " + item.status;
+          chip.textContent = item.value + " " + item.symbol;
+          historyList.appendChild(chip);
+        });
+      }
+
+      function formatAttemptsWord(count) {
+        if (count === 1) return "1 pokus";
+        if (count >= 2 && count <= 4) return count + " pokusy";
+        return count + " pokusov";
+      }
+
+      function getRating(attempts) {
+        if (attempts <= 2) return "Neuveriteľný zimný detektív!";
+        if (attempts <= 4) return "Výborná logika!";
+        return "Úspešne vyriešené!";
+      }
+
+      function handleGuess() {
+        if (gameOver) return;
+
+        const rawValue = guessInput.value.trim();
+
+        // 1. Ošetrenie prázdneho vstupu
+        if (rawValue === "") {
+          setFeedback("⚠️ Zadaj prosím číslo pred potvrdením.", "error");
+          guessInput.focus();
+          return;
+        }
+
+        // 2. Ošetrenie nečíselného vstupu alebo desatinných čísel
+        if (!/^-?\d+$/.test(rawValue)) {
+          setFeedback("⚠️ Zadaj iba celé číslo bez písmen a desatinných miest.", "error");
+          guessInput.select();
+          return;
+        }
+
+        const guess = Number(rawValue);
+
+        // 3. Ošetrenie rozsahu 1 až 50
+        if (guess < MIN_NUM || guess > MAX_NUM) {
+          setFeedback("⚠️ Číslo musí byť v rozsahu od 1 do 50.", "error");
+          guessInput.select();
+          return;
+        }
+
+        // 4. Upozornenie na opakovaný tip (neodpočíta pokus)
+        const alreadyGuessed = guessHistory.some(function (item) {
+          return item.value === guess;
+        });
+        if (alreadyGuessed) {
+          setFeedback("ℹ️ Číslo " + guess + " si už skúšal. Skús iné číslo!", "error");
+          guessInput.select();
+          return;
+        }
+
+        attemptsUsed++;
+        renderAttempts();
+
+        if (guess === secretNumber) {
+          guessHistory.push({ value: guess, symbol: "🎯", status: "hit" });
+          renderHistory();
+          endGame(true);
+          return;
+        }
+
+        if (attemptsUsed >= MAX_ATTEMPTS) {
+          const symbol = guess < secretNumber ? "⬆️" : "⬇️";
+          const status = guess < secretNumber ? "up" : "down";
+          guessHistory.push({ value: guess, symbol: symbol, status: status });
+          renderHistory();
+          endGame(false);
+          return;
+        }
+
+        if (guess < secretNumber) {
+          guessHistory.push({ value: guess, symbol: "⬆️", status: "up" });
+          renderHistory();
+          setFeedback("⬆️ Skús VÄČŠIE číslo ako " + guess + ".", "hint");
+        } else {
+          guessHistory.push({ value: guess, symbol: "⬇️", status: "down" });
+          renderHistory();
+          setFeedback("⬇️ Skús MENŠIE číslo ako " + guess + ".", "hint");
+        }
+
+        guessInput.value = "";
+        guessInput.focus();
+      }
+
+      function endGame(isWin) {
+        gameOver = true;
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+        restartBtn.style.display = "block";
+
+        if (isWin) {
+          const attemptsTextFormatted = formatAttemptsWord(attemptsUsed);
+          const rating = getRating(attemptsUsed);
+          setFeedback(
+            "🎄 Gratulujem! Zámok chaty sa otvoril! Uhádol si číslo " +
+              secretNumber +
+              " na " +
+              attemptsTextFormatted +
+              ". " +
+              rating,
+            "win"
+          );
+        } else {
+          setFeedback(
+            "❄️ Minul si všetkých 7 pokusov. Tajné číslo bolo " +
+              secretNumber +
+              ". Skús to znova!",
+            "lose"
+          );
+        }
+      }
+
+      guessBtn.addEventListener("click", handleGuess);
+
+      guessInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          handleGuess();
+        }
+      });
+
+      restartBtn.addEventListener("click", initGame);
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>

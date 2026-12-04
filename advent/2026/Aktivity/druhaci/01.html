@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Words – Adventný kalendár</title>
+  <style>
+    :root {
+      --forest-dark: #0f2e1d;
+      --forest-mid: #1b4d32;
+      --forest-light: #2d6a4f;
+      --pine-accent: #40916c;
+      --snow-white: #ffffff;
+      --snow-soft: #f1f8f4;
+      --gold-warm: #f4a261;
+      --gold-bright: #ffd166;
+      --berry-red: #d62828;
+      --text-dark: #112a1c;
+      --shadow-soft: 0 10px 25px rgba(9, 29, 18, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b2416 0%, #16422b 55%, #275e40 100%);
+      color: var(--snow-white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Padajúci sneh na pozadí */
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      background: #ffffff;
+      border-radius: 50%;
+      opacity: 0.85;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px) translateX(0px); }
+      50% { transform: translateY(50vh) translateX(15px); }
+      100% { transform: translateY(105vh) translateX(-10px); }
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 820px;
+      padding: 14px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      background: rgba(15, 46, 29, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(4px);
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      letter-spacing: 1px;
+      color: var(--snow-white);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #d8f3dc;
+    }
+
+    /* Scéna so Santom, kreslom, vrecom a sobím záprahom */
+    .scene-card {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: var(--shadow-soft);
+      background: #143624;
+    }
+
+    .scene-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 245px;
+    }
+
+    #rudolph-nose {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    #rudolph-nose:hover {
+      filter: brightness(1.3) drop-shadow(0 0 6px #ff3b3b);
+      transform: scale(1.25);
+    }
+
+    .nose-pulse {
+      animation: noseGlow 1.6s infinite alternate;
+    }
+
+    @keyframes noseGlow {
+      from { filter: drop-shadow(0 0 2px #ff1e1e); }
+      to { filter: drop-shadow(0 0 9px #ff6b6b); }
+    }
+
+    /* Animácia odletu soba so saňami */
+    #sleigh-team {
+      transition: transform 2.4s cubic-bezier(0.32, 0, 0.2, 1), opacity 2.4s ease;
+    }
+
+    .fly-away {
+      transform: translate(650px, -260px) rotate(-18deg) scale(0.45);
+      opacity: 0;
+    }
+
+    .secret-toast {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-dark);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .secret-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Herný panel */
+    .game-card {
+      background: var(--snow-white);
+      color: var(--text-dark);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 3px solid #b7e4c7;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #d8f3dc;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      background: var(--forest-mid);
+      color: var(--snow-white);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .badge.score-badge {
+      background: #2d6a4f;
+    }
+
+    .story-banner {
+      background: var(--snow-soft);
+      border-left: 5px solid var(--pine-accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      color: #1b4332;
+    }
+
+    .slots-label, .pool-label {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #40916c;
+      margin-bottom: 8px;
+    }
+
+    .word-slots, .letter-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      min-height: 54px;
+    }
+
+    /* Pekný sviatočný štýl písmeniek */
+    .letter-tile {
+      min-width: 46px;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid #2d6a4f;
+      background: linear-gradient(180deg, #ffffff 0%, #e9f5ee 100%);
+      color: #143624;
+      box-shadow: 0 4px 0 #2d6a4f, 0 6px 10px rgba(0, 0, 0, 0.12);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .letter-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #ffffff 0%, #d8f3dc 100%);
+    }
+
+    .letter-tile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #2d6a4f;
+    }
+
+    .letter-tile.used {
+      opacity: 0.25;
+      cursor: default;
+      box-shadow: none;
+      transform: translateY(2px);
+    }
+
+    .slot-tile {
+      min-width: 46px;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #74c69d;
+      background: #f8fcf9;
+      color: #143624;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slot-tile.filled {
+      border: 2px solid #1b4332;
+      background: #d8f3dc;
+      box-shadow: 0 3px 0 #1b4332;
+    }
+
+    .slot-tile.hinted {
+      border: 2px solid #d97706;
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 3px 0 #d97706;
+      cursor: default;
+    }
+
+    .slot-tile.space-slot {
+      width: 22px;
+      min-width: 22px;
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .slot-tile.correct-anim {
+      background: #2d6a4f;
+      color: #ffffff;
+      border-color: #1b4332;
+      transform: scale(1.06);
+    }
+
+    .slot-tile.wrong-anim {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-hint {
+      background: #ffd166;
+      color: #3d2c00;
+      border: 2px solid #e0a82e;
+    }
+
+    .btn-clear {
+      background: #e9ecef;
+      color: #212529;
+      border: 2px solid #ced4da;
+    }
+
+    .btn-shuffle {
+      background: #d8f3dc;
+      color: #1b4332;
+      border: 2px solid #95d5b2;
+    }
+
+    .btn-primary {
+      background: var(--forest-mid);
+      color: var(--snow-white);
+      border: 2px solid #0f2e1d;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      min-height: 28px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .feedback-success {
+      background: #d8f3dc;
+      color: #1b4332;
+    }
+
+    .feedback-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .feedback-info {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .keyboard-tip {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: #52796f;
+    }
+
+    /* Záverečná obrazovka */
+    .victory-screen {
+      display: none;
+      text-align: center;
+      padding: 16px 10px;
+    }
+
+    .victory-title {
+      font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+      color: #1b4332;
+      margin: 8px 0;
+    }
+
+    .victory-score {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: #d8f3dc;
+      color: #143624;
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 14px;
+      margin: 12px 0;
+      border: 2px solid #52b788;
+    }
+
+    .victory-desc {
+      font-size: 1.05rem;
+      color: #2d6a4f;
+      max-width: 540px;
+      margin: 0 auto 20px auto;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 520px) {
+      .letter-tile, .slot-tile {
+        min-width: 44px;
+        height: 46px;
+        font-size: 1.3rem;
+        padding: 0 7px;
+      }
+      .btn {
+        flex: 1 1 45%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow-container" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+    <header>
+      <h1>🎄 Christmas Words 🎄</h1>
+      <p class="subtitle">Adventná výzva: Musíš poskladať slová z písmien</p>
+    </header>
+
+    <!-- Ilustrácia: Santa v kresle, vrece s darčekmi, zasnežený les, sobík Niko a sobia posádka so saňami -->
+    <div class="scene-card">
+      <div class="secret-toast" id="secret-toast"></div>
+      <svg class="scene-svg" viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Santa sedí na kresle vedľa vreca darčekov v zasneženom lese, za ním stojí sobík Niko a sobia posádka so saňami">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b2416"/>
+            <stop offset="100%" stop-color="#1e5135"/>
+          </linearGradient>
+          <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#d8f3dc"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Obloha a hviezdy -->
+        <rect width="800" height="250" fill="url(#skyGrad)"/>
+        <circle cx="75" cy="36" r="2.2" fill="#ffd166"/>
+        <circle cx="195" cy="24" r="1.8" fill="#ffffff"/>
+        <circle cx="340" cy="32" r="2.4" fill="#ffd166"/>
+        <circle cx="520" cy="22" r="2" fill="#ffffff"/>
+        <circle cx="710" cy="38" r="2.5" fill="#ffd166"/>
+        <circle cx="645" cy="52" r="1.6" fill="#ffffff"/>
+
+        <!-- Lesné smreky v pozadí -->
+        <g fill="#123823">
+          <polygon points="40,185 70,95 100,185"/>
+          <polygon points="30,200 70,120 110,200"/>
+          <polygon points="270,180 298,100 326,180"/>
+          <polygon points="460,182 490,92 520,182"/>
+          <polygon points="715,185 750,88 785,185"/>
+          <polygon points="705,202 750,118 795,202"/>
+        </g>
+        <!-- Sneh na stromoch -->
+        <g fill="#e9f5ee" opacity="0.85">
+          <polygon points="70,95 57,132 70,126 83,132"/>
+          <polygon points="298,100 286,134 298,129 310,134"/>
+          <polygon points="490,92 477,128 490,123 503,128"/>
+          <polygon points="750,88 735,127 750,121 765,127"/>
+        </g>
+
+        <!-- Zasnežená krajina -->
+        <path d="M0,185 Q200,165 400,182 T800,175 L800,250 L0,250 Z" fill="url(#snowGround)"/>
+
+        <!-- Zvyšná sobia posádka so saňami v pozadí za Santom (odletí pri 3 klikoch na nos) -->
+        <g id="sleigh-team">
+          <!-- Sane -->
+          <path d="M595,168 L690,168 L705,142 L675,142 L670,155 L615,155 L605,138 L590,138 Z" fill="#9b2226" stroke="#ffd166" stroke-width="2"/>
+          <path d="M582,174 Q645,178 708,172 Q718,169 720,160" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+          <!-- Balíčky na saniach -->
+          <rect x="625" y="138" width="18" height="17" rx="2" fill="#2d6a4f"/>
+          <rect x="646" y="134" width="20" height="21" rx="2" fill="#ffd166"/>
+
+          <!-- Postroj -->
+          <line x1="595" y1="156" x2="430" y2="152" stroke="#ffd166" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+          <!-- Zadný sob v posádke -->
+          <g transform="translate(530, 124)">
+            <rect x="10" y="24" width="4" height="18" fill="#6f4e37"/>
+            <rect x="26" y="24" width="4" height="18" fill="#6f4e37"/>
+            <ellipse cx="20" cy="20" rx="15" ry="9" fill="#8d5b4c"/>
+            <circle cx="8" cy="11" r="7" fill="#8d5b4c"/>
+            <path d="M6,5 L2,-4 M6,2 L10,-3 M10,5 L14,-4" stroke="#d4a373" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="2" cy="12" r="2" fill="#2b1d0e"/>
+          </g>
+
+          <!-- Stredný sob v posádke -->
+          <g transform="translate(475, 126)">
+            <rect x="10" y="24" width="4" height="18" fill="#6f4e37"/>
+            <rect x="26" y="24" width="4" height="18" fill="#6f4e37"/>
+            <ellipse cx="20" cy="20" rx="15" ry="9" fill="#7f4f24"/>
+            <circle cx="8" cy="11" r="7" fill="#7f4f24"/>
+            <path d="M6,5 L2,-4 M10,5 L14,-4" stroke="#d4a373" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="2" cy="12" r="2" fill="#2b1d0e"/>
+          </g>
+
+          <!-- Sobík Niko (vedúci sob s červeným nosom!) -->
+          <g transform="translate(410, 118)">
+            <!-- Nohy -->
+            <rect x="14" y="30" width="5" height="22" rx="2" fill="#582f0e"/>
+            <rect x="34" y="30" width="5" height="22" rx="2" fill="#582f0e"/>
+            <!-- Telo -->
+            <ellipse cx="26" cy="24" rx="19" ry="11" fill="#936639"/>
+            <!-- Šál -->
+            <rect x="11" y="13" width="11" height="6" rx="3" fill="#2d6a4f"/>
+            <!-- Hlava -->
+            <circle cx="11" cy="11" r="9.5" fill="#936639"/>
+            <!-- Uši -->
+            <ellipse cx="17" cy="4" rx="4" ry="2.2" transform="rotate(-25 17 4)" fill="#7f4f24"/>
+            <!-- Parohy -->
+            <path d="M10,2 L6,-9 M7,-4 L2,-6 M14,2 L18,-9 M16,-4 L21,-6" stroke="#e6ccb2" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Oko -->
+            <circle cx="9" cy="9" r="2" fill="#111111"/>
+            <circle cx="8.4" cy="8.4" r="0.7" fill="#ffffff"/>
+            <!-- Klikateľný Rudolfov / Nikov červený nos -->
+            <circle id="rudolph-nose" class="nose-pulse" cx="1.5" cy="12.5" r="4.8" fill="#e63946" stroke="#ffffff" stroke-width="1"/>
+          </g>
+        </g>
+
+        <!-- Vrece plné darčekov vedľa Santovho kresla -->
+        <g transform="translate(260, 128)">
+          <!-- Darčeky trčiace z vreca -->
+          <rect x="14" y="4" width="22" height="20" rx="3" transform="rotate(-12 14 4)" fill="#2d6a4f" stroke="#ffffff" stroke-width="1.5"/>
+          <line x1="24" y1="3" x2="27" y2="22" stroke="#ffd166" stroke-width="3"/>
+          <rect x="36" y="2" width="22" height="22" rx="3" transform="rotate(10 36 2)" fill="#ffd166" stroke="#ffffff" stroke-width="1.5"/>
+          <line x1="47" y1="3" x2="45" y2="23" stroke="#d62828" stroke-width="3"/>
+          <!-- Samotné vrece -->
+          <path d="M10,26 Q4,68 38,68 Q72,68 64,26 Q48,32 37,26 Q24,32 10,26 Z" fill="#8c2f39" stroke="#590d22" stroke-width="2"/>
+          <path d="M14,27 Q37,35 60,27" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <!-- Santovo veľké kreslo -->
+        <g transform="translate(135, 92)">
+          <!-- Operadlo kresla -->
+          <rect x="12" y="10" width="96" height="92" rx="22" fill="#7f1d1d" stroke="#ffd166" stroke-width="3"/>
+          <rect x="22" y="20" width="76" height="72" rx="14" fill="#991b1b"/>
+          <!-- Podrúčky -->
+          <rect x="2" y="58" width="24" height="46" rx="10" fill="#b91c1c" stroke="#ffd166" stroke-width="2"/>
+          <rect x="94" y="58" width="24" height="46" rx="10" fill="#b91c1c" stroke="#ffd166" stroke-width="2"/>
+          <!-- Sedák -->
+          <rect x="16" y="84" width="88" height="22" rx="8" fill="#7f1d1d"/>
+        </g>
+
+        <!-- Santa Claus sediaci na kresle -->
+        <g transform="translate(155, 98)">
+          <!-- Čižmy -->
+          <ellipse cx="26" cy="98" rx="11" ry="6" fill="#1b1b1b"/>
+          <ellipse cx="54" cy="98" rx="11" ry="6" fill="#1b1b1b"/>
+          <!-- Telo / kabát -->
+          <rect x="16" y="42" width="48" height="48" rx="20" fill="#d62828"/>
+          <!-- Opasok -->
+          <rect x="16" y="64" width="48" height="8" fill="#1b1b1b"/>
+          <rect x="34" y="62" width="12" height="12" rx="2" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+          <!-- Hlava -->
+          <circle cx="40" cy="26" r="15" fill="#ffcdb2"/>
+          <!-- Oči -->
+          <circle cx="35" cy="23" r="1.8" fill="#1b1b1b"/>
+          <circle cx="45" cy="23" r="1.8" fill="#1b1b1b"/>
+          <!-- Brada a fúzy -->
+          <path d="M24,28 Q24,52 40,54 Q56,52 56,28 Q48,34 40,31 Q32,34 24,28 Z" fill="#ffffff"/>
+          <!-- Červený nosík -->
+          <circle cx="40" cy="27" r="3" fill="#e63946"/>
+          <!-- Čiapka -->
+          <path d="M24,18 Q40,-4 58,18 Z" fill="#d62828"/>
+          <rect x="23" y="14" width="34" height="7" rx="3.5" fill="#ffffff"/>
+          <circle cx="60" cy="17" r="5" fill="#ffffff"/>
+          <!-- Ruky -->
+          <circle cx="14" cy="58" r="6.5" fill="#ffffff"/>
+          <circle cx="66" cy="58" r="6.5" fill="#ffffff"/>
+        </g>
+
+        <!-- Padajúce snehové vločky v SVG scéne -->
+        <g fill="#ffffff" opacity="0.9">
+          <circle cx="110" cy="48" r="3"/>
+          <circle cx="240" cy="65" r="2.5"/>
+          <circle cx="380" cy="55" r="3.2"/>
+          <circle cx="560" cy="68" r="2.8"/>
+          <circle cx="680" cy="82" r="3"/>
+          <circle cx="145" cy="22" r="2"/>
+          <circle cx="445" cy="30" r="2.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Hlavný herný kontajner -->
+    <main class="game-card">
+      <div id="play-screen">
+        <div class="status-bar">
+          <span class="badge" id="progress-badge">Slovo 1 z 6</span>
+          <span class="badge score-badge" id="score-badge">Skóre: 0 b.</span>
+        </div>
+
+        <div class="story-banner" id="story-banner">
+          🎅 Santa aj sobík Niko potrebujú tvoju pomoc! Poskladaj vianočné slová z premiešaných písmen.
+        </div>
+
+        <div class="slots-label">Tvoje poskladané slovo</div>
+        <div class="word-slots" id="word-slots" aria-label="Miesta pre písmená slova"></div>
+
+        <div class="pool-label">Premiešané písmená (klikni alebo píš na klávesnici)</div>
+        <div class="letter-pool" id="letter-pool" aria-label="Dostupné premiešané písmená"></div>
+
+        <div class="controls-row">
+          <button type="button" class="btn btn-hint" id="btn-hint">💡 Nápoveda (-5 b.)</button>
+          <button type="button" class="btn btn-shuffle" id="btn-shuffle">🔀 Premiešať</button>
+          <button type="button" class="btn btn-clear" id="btn-clear">↩️ Vymazať</button>
+        </div>
+
+        <div class="feedback-box" id="feedback-box" aria-live="polite"></div>
+
+        <div class="keyboard-tip">
+          Tip: Môžeš klikať na písmenká alebo ich rovno písať na klávesnici (Backspace vráti písmeno).
+        </div>
+      </div>
+
+      <!-- Záverečná gratulácia -->
+      <div class="victory-screen" id="victory-screen">
+        <div style="font-size: 3.2rem;">🎄🎅🦌✨</div>
+        <h2 class="victory-title">Zachránil/la si Vianoce!</h2>
+        <div class="victory-score" id="final-score">Tvoje skóre: 0 bodov</div>
+        <p class="victory-desc" id="victory-desc">
+          Všetkých 6 vianočných slov je úspešne poskladaných! Santa Claus si môže spokojne oddýchnuť vo svojom kresle pri vreci plnom darčekov a sobík Niko s celou posádkou sú pripravení vyraziť do zasneženej noci.
+        </p>
+        <button type="button" class="btn btn-primary" id="btn-restart">🔄 Hrať znova</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Presne zadaných 6 vianočných slov
+      const WORDS = [
+        "Stromček",
+        "Darček",
+        "Vianoce",
+        "Perníky",
+        "Snehuliak",
+        "Santa Claus"
+      ];
+
+      // Herný stav uložený výhradne v premenných JS
+      let currentIndex = 0;
+      let score = 0;
+      let poolItems = [];      // { id, char, used }
+      let slotItems = [];      // { targetChar, isSpace, poolId, locked }
+      let isTransitioning = false;
+      let noseClicks = 0;
+      let sleighFlewAway = false;
+
+      // DOM prvky
+      const playScreen = document.getElementById("play-screen");
+      const victoryScreen = document.getElementById("victory-screen");
+      const progressBadge = document.getElementById("progress-badge");
+      const scoreBadge = document.getElementById("score-badge");
+      const wordSlotsEl = document.getElementById("word-slots");
+      const letterPoolEl = document.getElementById("letter-pool");
+      const feedbackBox = document.getElementById("feedback-box");
+      const btnHint = document.getElementById("btn-hint");
+      const btnShuffle = document.getElementById("btn-shuffle");
+      const btnClear = document.getElementById("btn-clear");
+      const btnRestart = document.getElementById("btn-restart");
+      const finalScoreEl = document.getElementById("final-score");
+      const rudolphNose = document.getElementById("rudolph-nose");
+      const sleighTeam = document.getElementById("sleigh-team");
+      const secretToast = document.getElementById("secret-toast");
+
+      // Vytvorenie jemného padajúceho snehu na pozadí
+      function initSnowflakes() {
+        const container = document.getElementById("snow-container");
+        const count = 32;
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement("div");
+          flake.className = "snowflake";
+          const size = (Math.random() * 5 + 3).toFixed(1);
+          flake.style.width = size + "px";
+          flake.style.height = size + "px";
+          flake.style.left = (Math.random() * 100).toFixed(1) + "%";
+          flake.style.animationDuration = (Math.random() * 7 + 6).toFixed(1) + "s";
+          flake.style.animationDelay = (Math.random() * 6).toFixed(1) + "s";
+          flake.style.opacity = (Math.random() * 0.6 + 0.3).toFixed(2);
+          container.appendChild(flake);
+        }
+      }
+
+      // Pomocná funkcia na zamiešanie poľa (Fisher-Yates)
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      // Normalizácia znaku pre písanie na klávesnici (podporuje aj písanie bez diakritiky)
+      function normalizeChar(ch) {
+        return ch
+          .toLocaleLowerCase("sk-SK")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function setFeedback(text, type) {
+        feedbackBox.textContent = text;
+        feedbackBox.className = "feedback-box";
+        if (type) {
+          feedbackBox.classList.add("feedback-" + type);
+        }
+      }
+
+      function updateHeader() {
+        progressBadge.textContent = "Slovo " + (currentIndex + 1) + " z " + WORDS.length;
+        scoreBadge.textContent = "Skóre: " + score + " b.";
+      }
+
+      // Inicializácia aktuálneho slova
+      function setupWord(index) {
+        isTransitioning = false;
+        const word = WORDS[index];
+        const chars = Array.from(word);
+
+        slotItems = chars.map((ch) => ({
+          targetChar: ch,
+          isSpace: ch === " ",
+          poolId: null,
+          locked: false
+        }));
+
+        const nonSpaceChars = chars.filter((ch) => ch !== " ");
+        let scrambled = shuffleArray(nonSpaceChars);
+        // Zabezpečíme, aby premiešané slovo nebolo hneď identické s pôvodným
+        let safety = 0;
+        while (scrambled.join("") === nonSpaceChars.join("") && safety < 10) {
+          scrambled = shuffleArray(nonSpaceChars);
+          safety++;
+        }
+
+        poolItems = scrambled.map((ch, idx) => ({
+          id: idx,
+          char: ch,
+          used: false
+        }));
+
+        setFeedback("", "");
+        updateHeader();
+        renderBoard();
+      }
+
+      // Vykreslenie slotov a ponuky písmen
+      function renderBoard() {
+        wordSlotsEl.innerHTML = "";
+        letterPoolEl.innerHTML = "";
+
+        slotItems.forEach((slot, sIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+
+          if (slot.isSpace) {
+            btn.className = "slot-tile space-slot";
+            btn.disabled = true;
+            btn.setAttribute("aria-hidden", "true");
+            wordSlotsEl.appendChild(btn);
+            return;
+          }
+
+          btn.className = "slot-tile";
+          if (slot.poolId !== null) {
+            const pItem = poolItems.find((p) => p.id === slot.poolId);
+            btn.textContent = pItem ? pItem.char : "";
+            btn.classList.add(slot.locked ? "hinted" : "filled");
+            if (!slot.locked) {
+              btn.title = "Kliknutím vrátiš písmeno späť";
+              btn.addEventListener("click", () => removeLetterFromSlot(sIdx));
+            } else {
+              btn.title = "Odkryté nápovedou";
+            }
+          } else {
+            btn.textContent = "";
+          }
+          wordSlotsEl.appendChild(btn);
+        });
+
+        poolItems.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "letter-tile" + (item.used ? " used" : "");
+          btn.textContent = item.char;
+          btn.disabled = item.used || isTransitioning;
+          btn.addEventListener("click", () => placeLetterFromPool(item.id));
+          letterPoolEl.appendChild(btn);
+        });
+
+        const hasEmptySlot = slotItems.some((s) => !s.isSpace && s.poolId === null);
+        btnHint.disabled = !hasEmptySlot || isTransitioning;
+        btnClear.disabled = isTransitioning;
+        btnShuffle.disabled = isTransitioning;
+      }
+
+      // Vloženie písmena z ponuky do prvého voľného slotu
+      function placeLetterFromPool(poolId) {
+        if (isTransitioning) return;
+        const pItem = poolItems.find((p) => p.id === poolId);
+        if (!pItem || pItem.used) return;
+
+        const targetSlotIndex = slotItems.findIndex((s) => !s.isSpace && s.poolId === null);
+        if (targetSlotIndex === -1) return;
+
+        pItem.used = true;
+        slotItems[targetSlotIndex].poolId = poolId;
+
+        setFeedback("", "");
+        renderBoard();
+        checkIfComplete();
+      }
+
+      // Odstránenie písmena zo slotu späť do ponuky
+      function removeLetterFromSlot(slotIndex) {
+        if (isTransitioning) return;
+        const slot = slotItems[slotIndex];
+        if (!slot || slot.isSpace || slot.locked || slot.poolId === null) return;
+
+        const pItem = poolItems.find((p) => p.id === slot.poolId);
+        if (pItem) {
+          pItem.used = false;
+        }
+        slot.poolId = null;
+        setFeedback("", "");
+        renderBoard();
+      }
+
+      // Odstránenie posledného vloženého (nezamknutého) písmena - pre Backspace
+      function removeLastPlacedLetter() {
+        if (isTransitioning) return;
+        for (let i = slotItems.length - 1; i >= 0; i--) {
+          const slot = slotItems[i];
+          if (!slot.isSpace && !slot.locked && slot.poolId !== null) {
+            removeLetterFromSlot(i);
+            return;
+          }
+        }
+      }
+
+      // Vyčistenie všetkých nezamknutých písmen
+      function clearUnlockedSlots() {
+        if (isTransitioning) return;
+        slotItems.forEach((slot) => {
+          if (!slot.isSpace && !slot.locked && slot.poolId !== null) {
+            const pItem = poolItems.find((p) => p.id === slot.poolId);
+            if (pItem) pItem.used = false;
+            slot.poolId = null;
+          }
+        });
+        setFeedback("", "");
+        renderBoard();
+      }
+
+      // Premiešanie písmen v dolnej ponuke
+      function shufflePool() {
+        if (isTransitioning) return;
+        poolItems = shuffleArray(poolItems);
+        renderBoard();
+      }
+
+      // Tlačidlo Nápoveda – odkryje jedno ešte neobsadené písmeno na správnej pozícii
+      function useHint() {
+        if (isTransitioning) return;
+
+        // Nájdeme prvý slot, ktorý ešte nemá správne písmeno (preferujeme prázdny slot)
+        let targetIdx = slotItems.findIndex((s) => !s.isSpace && s.poolId === null);
+        if (targetIdx === -1) return;
+
+        const neededChar = slotItems[targetIdx].targetChar;
+
+        // Nájdeme nepoužité písmeno v ponuke zodpovedajúce neededChar
+        let matchingPool = poolItems.find((p) => !p.used && p.char === neededChar);
+
+        // Ak už je toto písmeno omylom vložené v inom nezamknutom slote, uvoľníme ho odtiaľ
+        if (!matchingPool) {
+          const wrongSlotIdx = slotItems.findIndex(
+            (s, idx) =>
+              idx !== targetIdx &&
+              !s.isSpace &&
+              !s.locked &&
+              s.poolId !== null &&
+              poolItems.find((p) => p.id === s.poolId)?.char === neededChar
+          );
+          if (wrongSlotIdx !== -1) {
+            const freedId = slotItems[wrongSlotIdx].poolId;
+            slotItems[wrongSlotIdx].poolId = null;
+            matchingPool = poolItems.find((p) => p.id === freedId);
+          }
+        }
+
+        if (!matchingPool) return;
+
+        matchingPool.used = true;
+        slotItems[targetIdx].poolId = matchingPool.id;
+        slotItems[targetIdx].locked = true;
+
+        score = Math.max(0, score - 5);
+        updateHeader();
+        setFeedback("💡 Nápoveda odkryla písmeno „" + neededChar + "“ (-5 bodov).", "info");
+        renderBoard();
+        checkIfComplete();
+      }
+
+      // Kontrola, či sú všetky písmená slova doplnené
+      function checkIfComplete() {
+        const allFilled = slotItems.every((s) => s.isSpace || s.poolId !== null);
+        if (!allFilled) return;
+
+        const builtWord = slotItems
+          .map((s) => {
+            if (s.isSpace) return " ";
+            const p = poolItems.find((item) => item.id === s.poolId);
+            return p ? p.char : "";
+          })
+          .join("");
+
+        const targetWord = WORDS[currentIndex];
+        const domSlots = wordSlotsEl.querySelectorAll(".slot-tile:not(.space-slot)");
+
+        if (builtWord === targetWord) {
+          isTransitioning = true;
+          score += 20;
+          updateHeader();
+          domSlots.forEach((el) => el.classList.add("correct-anim"));
+          setFeedback("✅ Správne! Poskladal/a si slovo „" + targetWord + "“ (+20 bodov).", "success");
+          renderBoard();
+
+          setTimeout(() => {
+            currentIndex++;
+            if (currentIndex < WORDS.length) {
+              setupWord(currentIndex);
+            } else {
+              showVictory();
+            }
+          }, 1250);
+        } else {
+          domSlots.forEach((el) => {
+            el.classList.remove("wrong-anim");
+            void el.offsetWidth;
+            el.classList.add("wrong-anim");
+          });
+          setFeedback("❌ Nesprávne poradie písmen. Skús písmenká prehodiť alebo klikni na Vymazať!", "error");
+        }
+      }
+
+      function showVictory() {
+        playScreen.style.display = "none";
+        victoryScreen.style.display = "block";
+        finalScoreEl.textContent = "Tvoje výsledné skóre: " + score + " bodov";
+      }
+
+      function restartGame() {
+        currentIndex = 0;
+        score = 0;
+        noseClicks = 0;
+        sleighFlewAway = false;
+        sleighTeam.classList.remove("fly-away");
+        secretToast.classList.remove("visible");
+        victoryScreen.style.display = "none";
+        playScreen.style.display = "block";
+        setupWord(0);
+      }
+
+      // Ovládanie klávesnicou (písanie písmen aj Backspace)
+      document.addEventListener("keydown", (e) => {
+        if (victoryScreen.style.display === "block" || isTransitioning) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          removeLastPlacedLetter();
+          return;
+        }
+
+        if (e.key.length === 1 && e.key !== " ") {
+          const typed = e.key.toLocaleLowerCase("sk-SK");
+          // Najprv hľadáme presnú zhodu vrátane diakritiky
+          let match = poolItems.find((p) => !p.used && p.char.toLocaleLowerCase("sk-SK") === typed);
+          // Ak nie je, skúsime zhodu bez diakritiky (pre pohodlnejšie písanie)
+          if (!match) {
+            const normTyped = normalizeChar(e.key);
+            match = poolItems.find((p) => !p.used && normalizeChar(p.char) === normTyped);
+          }
+          if (match) {
+            e.preventDefault();
+            placeLetterFromPool(match.id);
+          }
+        }
+      });
+
+      // Tajné prekvapenie: 3 kliknutia na červený nos odletia soba so saňami
+      rudolphNose.addEventListener("click", () => {
+        if (sleighFlewAway) return;
+        noseClicks++;
+        if (noseClicks < 3) {
+          secretToast.textContent = "🔴 Klik na nos: " + noseClicks + "/3...";
+          secretToast.classList.add("visible");
+          setTimeout(() => {
+            if (!sleighFlewAway) secretToast.classList.remove("visible");
+          }, 1200);
+        } else {
+          sleighFlewAway = true;
+          sleighTeam.classList.add("fly-away");
+          secretToast.textContent = "🛷✨ Sobík odletel so saňami do oblakov!";
+          secretToast.classList.add("visible");
+          setTimeout(() => {
+            secretToast.classList.remove("visible");
+          }, 3500);
+        }
+      });
+
+      // Udalosti tlačidiel
+      btnHint.addEventListener("click", useHint);
+      btnShuffle.addEventListener("click", shufflePool);
+      btnClear.addEventListener("click", clearUnlockedSlots);
+      btnRestart.addEventListener("click", restartGame);
+
+      // Spustenie hry
+      initSnowflakes();
+      setupWord(0);
+    })();
+  </script>
+</body>
+</html>

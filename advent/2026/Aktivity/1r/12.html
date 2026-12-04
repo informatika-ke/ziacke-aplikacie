@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anjelikova vianočná záchrana</title>
+<style>
+:root {
+  --green: #092f25;
+  --light: #e9f7e9;
+  --red: #bd303b;
+  --gold: #ffd779;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--light);
+  background:
+    radial-gradient(circle at 10% 15%,#b82d3b 0 5px,transparent 6px),
+    radial-gradient(circle at 90% 25%,#d83b48 0 6px,transparent 7px),
+    radial-gradient(circle at 80% 85%,#b82d3b 0 5px,transparent 6px),
+    radial-gradient(circle at 15% 80%,#d83b48 0 6px,transparent 7px),
+    linear-gradient(145deg,#061e19,#104d36);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 12px;
+}
+main {
+  width: min(100%,540px);
+  text-align: center;
+}
+h1 {
+  color: var(--gold);
+  font-size: clamp(25px,6vw,36px);
+  margin: 0 0 8px;
+}
+.subtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 auto 12px;
+}
+.angel {
+  font-size: 58px;
+  margin: 5px;
+  animation: float 2s ease-in-out infinite;
+}
+@keyframes float {
+  50% { transform: translateY(-7px); }
+}
+.story {
+  background: #ffffff12;
+  border: 1px solid #ffffff30;
+  padding: 12px;
+  border-radius: 15px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.stat {
+  background: #ffffff18;
+  border: 1px solid #ffffff30;
+  padding: 9px 18px;
+  border-radius: 12px;
+  min-width: 125px;
+}
+.stat strong {
+  color: var(--gold);
+  font-size: 21px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+  margin: 16px auto;
+  max-width: 430px;
+}
+.card {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 2px solid #e9a1a1;
+  border-radius: 14px;
+  background: linear-gradient(145deg,#e64a50,#a9162d);
+  color: white;
+  cursor: pointer;
+  font-size: clamp(28px,8vw,43px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 #6e1524;
+  transition: transform .18s,background .18s;
+  touch-action: manipulation;
+  padding: 0;
+}
+.card.back::before {
+  content: "🎄";
+  font-size: clamp(29px,8vw,42px);
+}
+.card:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.card.open, .card.matched {
+  background: #f5f0d9;
+  color: #183e2c;
+  border-color: var(--gold);
+  box-shadow: 0 4px 0 #b49c64;
+}
+.card.matched {
+  background: #b9e4bd;
+  border-color: #fff;
+  cursor: default;
+}
+.card:disabled {
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.controls {
+  margin: 16px 0;
+}
+.action {
+  min-height: 48px;
+  padding: 11px 26px;
+  background: var(--gold);
+  color: #253b26;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b58c3b;
+}
+.action:hover { background: #ffe8a5; }
+.message {
+  min-height: 55px;
+  margin: 12px 0;
+  padding: 12px;
+  background: #ffffff13;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+.win {
+  display: none;
+  padding: 18px;
+  background: #f8e9b8;
+  color: #23432d;
+  border-radius: 18px;
+  margin-top: 15px;
+  animation: appear .5s ease;
+}
+.win h2 { color: #a32432; }
+.win .big { font-size: 48px; }
+@keyframes appear {
+  from { opacity:0; transform:scale(.9); }
+  to { opacity:1; transform:scale(1); }
+}
+footer {
+  color: #d0e6d5;
+  font-size: 12px;
+  margin-top: 15px;
+}
+@media(max-width:380px) {
+  .board { gap: 7px; }
+  .card { border-radius: 10px; }
+  .stat { min-width: 110px; padding: 8px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="angel" aria-hidden="true">👼</div>
+  <h1>Vianočná záchrana</h1>
+  <p class="subtitle">Anjelikova vianočná výprava 🎄</p>
+
+  <div class="story">
+    🎅 Mikuláš stratil 6 rovnakých darčekov!
+    Anjelik rád pomáha ľuďom a potrebuje tvoju pomoc.
+    Nájdeš všetky ukryté dvojice vianočných symbolov?
+    🎁
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div>Počet pokusov</div>
+      <strong id="moves">0</strong>
+    </div>
+    <div class="stat">
+      <div>Nájdené dvojice</div>
+      <strong id="pairs">0 / 8</strong>
+    </div>
+  </div>
+
+  <div class="board" id="board" aria-label="Vianočné pexeso"></div>
+
+  <div class="message" id="message" aria-live="polite">
+    ✨ Otoč dve kartičky a nájdi rovnaké symboly!
+  </div>
+
+  <div class="controls">
+    <button class="action" id="restart" type="button">
+      🔄 Hrať znova
+    </button>
+  </div>
+
+  <section class="win" id="win" aria-live="polite">
+    <div class="big">🎄🎁👼</div>
+    <h2>Hurá! Dokázal/-a si to!</h2>
+    <p>Si zachránil darčeky na Vianoce!</p>
+    <p id="result"></p>
+    <p>🎅 Mikuláš ti ďakuje za pomoc!</p>
+    <button class="action" id="again" type="button">
+      🎁 Zahrať si znova
+    </button>
+  </section>
+
+  <footer>
+    ❄️ Prajeme ti krásny advent plný radosti! ❄️
+  </footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const symbols = [
+    "🎁", "🕯️", "🎅", "👼",
+    "❄️", "🎄", "🎁❄️", "🕯️🎄"
+  ];
+
+  const board = document.getElementById("board");
+  const movesEl = document.getElementById("moves");
+  const pairsEl = document.getElementById("pairs");
+  const message = document.getElementById("message");
+  const win = document.getElementById("win");
+  const result = document.getElementById("result");
+
+  let cards = [];
+  let first = null;
+  let second = null;
+  let moves = 0;
+  let pairs = 0;
+  let locked = false;
+  let finished = false;
+  let hideTimer = null;
+
+  function shuffle(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] =
+        [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  function updateStats() {
+    movesEl.textContent = moves;
+    pairsEl.textContent = pairs + " / 8";
+  }
+
+  function createCard(symbol, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "card back";
+    button.dataset.symbol = symbol;
+    button.dataset.index = index;
+    button.setAttribute("aria-label", "Zakrytá kartička");
+    button.addEventListener("click", () => flipCard(button));
+    return button;
+  }
+
+  function flipCard(card) {
+    if (
+      locked || finished ||
+      card.classList.contains("open") ||
+      card.classList.contains("matched")
+    ) return;
+
+    card.classList.remove("back");
+    card.classList.add("open");
+    card.textContent = card.dataset.symbol;
+    card.setAttribute(
+      "aria-label",
+      "Odkrytá kartička: " + card.dataset.symbol
+    );
+
+    if (!first) {
+      first = card;
+      message.textContent = "✨ Vyber ešte jednu kartičku!";
+      return;
+    }
+
+    second = card;
+    moves++;
+    updateStats();
+
+    if (first.dataset.symbol === second.dataset.symbol) {
+      first.classList.remove("open");
+      second.classList.remove("open");
+      first.classList.add("matched");
+      second.classList.add("matched");
+
+      first.disabled = true;
+      second.disabled = true;
+
+      pairs++;
+      updateStats();
+
+      first = null;
+      second = null;
+
+      message.textContent = "🎉 Výborne! Našiel/-la si dvojicu!";
+
+      if (pairs === 8) {
+        finishGame();
+      }
+    } else {
+      locked = true;
+      message.textContent = "❄️ Symboly sa nezhodujú. Skús inú dvojicu!";
+
+      hideTimer = setTimeout(() => {
+        [first, second].forEach(card => {
+          card.classList.remove("open");
+          card.classList.add("back");
+          card.textContent = "";
+          card.setAttribute("aria-label", "Zakrytá kartička");
+        });
+
+        first = null;
+        second = null;
+        locked = false;
+        message.textContent = "👼 Pokračuj v hľadaní dvojíc!";
+        hideTimer = null;
+      }, 1000);
+    }
+  }
+
+  function finishGame() {
+    finished = true;
+    message.textContent = "🌟 Našiel/-la si všetky dvojice!";
+    result.textContent =
+      "Podarilo sa ti to na " + moves +
+      (moves === 1 ? " pokus!" :
+       moves >= 2 && moves <= 4 ? " pokusy!" : " pokusov!");
+    win.style.display = "block";
+    win.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function newGame() {
+    if (hideTimer !== null) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+
+    first = null;
+    second = null;
+    moves = 0;
+    pairs = 0;
+    locked = false;
+    finished = false;
+
+    updateStats();
+    win.style.display = "none";
+    message.textContent =
+      "✨ Otoč dve kartičky a nájdi rovnaké symboly!";
+
+    cards = shuffle([...symbols, ...symbols]);
+    board.replaceChildren();
+
+    cards.forEach((symbol, index) => {
+      board.appendChild(createCard(symbol, index));
+    });
+  }
+
+  document.getElementById("restart")
+    .addEventListener("click", newGame);
+
+  document.getElementById("again")
+    .addEventListener("click", newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>

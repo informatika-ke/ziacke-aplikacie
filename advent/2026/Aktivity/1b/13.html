@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočná šifra - 1.B</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #2c3e50;
+            --primary-color: #c0392b;
+            --secondary-color: #27ae60;
+            --accent-color: #f39c12;
+            --card-bg: #fdfefe;
+            --border-color: #bdc3c7;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        html { scrollbar-gutter: stable; }
+
+        #bg-elements {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Padajúce vločky a perníky (pozadie) */
+        .snowflake, .bg-cookie {
+            position: absolute;
+            top: -50px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        .snowflake {
+            color: #bdc3c7;
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .bg-cookie {
+            font-size: 2rem;
+            opacity: 0.6;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .story {
+            font-size: 0.95rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .game-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .progress {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .scrambled-word {
+            font-size: 2rem;
+            letter-spacing: 4px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            text-align: center;
+            word-break: break-all;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 44px;
+            min-width: 44px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: var(--accent-color);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .message {
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 10px 0;
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .error {
+            color: var(--primary-color);
+        }
+
+        .success {
+            color: var(--secondary-color);
+        }
+
+        /* Interaktívny tajný perník */
+        .secret-cookie-container {
+            margin-top: 20px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+
+        .secret-cookie-container:active {
+            transform: scale(0.9);
+        }
+
+        .cookie-icon {
+            font-size: 3.5rem;
+            display: block;
+        }
+
+        .cookie-hint {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+
+        /* Skryté elementy pre prekvapenie */
+        .hidden {
+            display: none !important;
+        }
+
+        .modal {
+            text-align: center;
+        }
+
+        .modal h2 {
+            color: var(--secondary-color);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .santa-popup {
+            font-size: 4rem;
+            margin: 15px 0;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamické pozadie -->
+    <div id="bg-elements"></div>
+
+    <div class="container">
+        <h1>Vianočná šifra 1.B</h1>
+        <div class="story" id="story-text">
+            Deti čakajú vianočné prázdniny. Tešia sa lyžovanie, koláče, no skrátka sa tešia na oddych. Mamky robia koláče, šaláty, polievky a nevedia sa dočkať na pokoj. Sneh krásne padá a perníky krásne voňajú po celom dome. Pomôž nám poskladať pomiešané vianočné slová!
+        </div>
+
+        <div class="game-area" id="game-area">
+            <div class="progress" id="progress">Slovo 1 / 8</div>
+            <div class="scrambled-word" id="scrambled-word">------</div>
+            
+            <div class="input-group">
+                <input type="text" id="user-input" placeholder="Napíš slovo..." autocomplete="off">
+                <button id="submit-btn">Overiť</button>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-secondary" id="hint-btn">Nápoveda</button>
+            </div>
+
+            <div class="message" id="message"></div>
+        </div>
+
+        <!-- Záverečná obrazovka -->
+        <div class="modal hidden" id="end-screen">
+            <h2 id="end-title">Super zvládol si to. Veselé Vianoce od 1.B</h2>
+            <p id="end-score"></p>
+            <button id="restart-btn">Hrať znova</button>
+        </div>
+
+        <!-- Tajný perník -->
+        <div class="secret-cookie-container" id="secret-cookie" title="Klikni na perník!">
+            <span class="cookie-icon">🍪</span>
+            <div class="cookie-hint" id="cookie-counter">ťukni 3-krát</div>
+        </div>
+    </div>
+
+    <script>
+        // Zoznam presne zadaných slov
+        const words = [
+            "perníky", 
+            "sneh", 
+            "vianočné prázdniny", 
+            "šalát", 
+            "lyžovanie", 
+            "koláče", 
+            "pokoj", 
+            "mikuláš"
+        ];
+
+        let currentIndex = 0;
+        let currentWord = "";
+        let scrambledCurrent = "";
+        let hintLevel = 0;
+        let score = 0;
+        let cookieClicks = 0;
+        let locked = false;
+
+        // DOM prvky
+        const scrambledWordEl = document.getElementById("scrambled-word");
+        const userInputEl = document.getElementById("user-input");
+        const submitBtn = document.getElementById("submit-btn");
+        const hintBtn = document.getElementById("hint-btn");
+        const messageEl = document.getElementById("message");
+        const progressEl = document.getElementById("progress");
+        const gameAreaEl = document.getElementById("game-area");
+        const endScreenEl = document.getElementById("end-screen");
+        const endScoreEl = document.getElementById("end-score");
+        const restartBtn = document.getElementById("restart-btn");
+        const secretCookieEl = document.getElementById("secret-cookie");
+        const cookieCounterEl = document.getElementById("cookie-counter");
+        const bgElementsEl = document.getElementById("bg-elements");
+
+        // Generovanie pomalších padajúcich vločiek a perníkov
+        function createBgElements() {
+            const symbols = ['❄️', '❅', '❆', '🍪'];
+            for (let i = 0; i < 15; i++) {
+                const el = document.createElement('div');
+                const isCookie = Math.random() > 0.7;
+                el.className = isCookie ? 'bg-cookie' : 'snowflake';
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 8 + 8) + 's'; // Pomalšie animácie (8 až 16 sekúnd)
+                el.style.animationDelay = (Math.random() * 5) + 's';
+                bgElementsEl.appendChild(el);
+            }
+        }
+
+        // Zamiešanie písmen slova (zachováva medzery pre viacslovné výrazy)
+        function scrambleWord(word) {
+            return word.split(' ').map(part => {
+                let arr = part.split('');
+                let scrambled;
+                do {
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        let j = Math.floor(Math.random() * (i + 1));
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                    scrambled = arr.join('');
+                } while (scrambled === part && part.length > 1);
+                return scrambled;
+            }).join(' ');
+        }
+
+        function loadWord() {
+            if (currentIndex < words.length) {
+                currentWord = words[currentIndex];
+                scrambledCurrent = scrambleWord(currentWord);
+                scrambledWordEl.innerText = scrambledCurrent;
+                progressEl.innerText = `Slovo ${currentIndex + 1} / ${words.length}`;
+                userInputEl.value = "";
+                messageEl.innerText = "";
+                hintLevel = 0;
+                locked = false;
+                userInputEl.focus();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function checkWord() {
+            if (locked) return;
+            const userVal = userInputEl.value.trim().toLowerCase();
+            if (userVal === "") {
+                messageEl.innerText = "Prosím, napíš slovo.";
+                messageEl.className = "message error";
+                return;
+            }
+
+            if (userVal === currentWord.toLowerCase()) {
+                messageEl.innerText = "Správne! Super!";
+                messageEl.className = "message success";
+                locked = true;
+                score++;
+                currentIndex++;
+                setTimeout(loadWord, 1200);
+            } else {
+                messageEl.innerText = "Skús to znovu, nesedí to.";
+                messageEl.className = "message error";
+            }
+        }
+
+        // Tlačidlo Nápoveda - odkryje písmená postupne
+        function giveHint() {
+            hintLevel++;
+            if (hintLevel <= currentWord.length) {
+                // Ukáž prvých hintLevel písmen zo správneho slova
+                let revealed = currentWord.substring(0, hintLevel);
+                // Zvyšok doplň bodkami/pomlčkami
+                let rest = currentWord.substring(hintLevel).replace(/[a-záéíóúýäôčďĺľňŕšťž]/g, '_');
+                scrambledWordEl.innerText = revealed + rest;
+                messageEl.innerText = `Nápoveda: Odhalených ${hintLevel} písmen(o/á).`;
+                messageEl.className = "message";
+            } else {
+                messageEl.innerText = `Celé slovo je: ${currentWord}`;
+                messageEl.className = "message";
+            }
+        }
+
+        function showEndScreen() {
+            gameAreaEl.classList.add("hidden");
+            endScreenEl.classList.remove("hidden");
+            endScoreEl.innerText = `Tvoje skóre: ${score} / ${words.length}`;
+            secretCookieEl.classList.add("hidden");
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            score = 0;
+            endScreenEl.classList.add("hidden");
+            gameAreaEl.classList.remove("hidden");
+            secretCookieEl.classList.remove("hidden");
+            cookieClicks = 0;
+            cookieCounterEl.innerText = "ťukni 3-krát";
+            loadWord();
+        }
+
+        // Tajné prekvapenie: 3-krát klik na perník -> Mikuláš so sladkosťami
+        secretCookieEl.addEventListener("click", () => {
+            cookieClicks++;
+            if (cookieClicks < 3) {
+                cookieCounterEl.innerText = `ešte ${3 - cookieClicks}x`;
+            } else if (cookieClicks === 3) {
+                secretCookieEl.innerHTML = `
+                    <div class="santa-popup">🎅🎁</div>
+                    <div style="font-weight: bold; color: #c0392b; margin-top: 5px;">Tajné prekvapenie! Mikuláš ti prináša sladkosti! 🍬🍫</div>
+                `;
+            }
+        });
+
+        // Event listenery pre ovládanie
+        submitBtn.addEventListener("click", checkWord);
+        hintBtn.addEventListener("click", giveHint);
+        userInputEl.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                checkWord();
+            }
+        });
+        restartBtn.addEventListener("click", restartGame);
+
+        // Inicializácia hry pri štarte
+        createBgElements();
+        loadWord();
+    </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ľoľoľoľo - Detektív Max a zabudnutý trezor</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .game-container {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 480px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Laboratórne pozadie / Svetlá efekt */
+        .game-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), var(--success), var(--danger));
+            animation: pulse-light 3s infinite alternate;
+        }
+
+        @keyframes pulse-light {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Scéna / Grafika s emoji */
+        .scene {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .graphics-row {
+            font-size: 2.2rem;
+            letter-spacing: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detective-box {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Informácie o hre */
+        .status-panel {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .status-item span {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Hlasová bublina / Hlášky */
+        .message-box {
+            min-height: 3rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px dashed var(--accent-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1.25rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        /* Formulár na zadávanie */
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            height: 48px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        button {
+            height: 48px;
+            padding: 0 1.25rem;
+            background-color: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-restart {
+            width: 100%;
+            background-color: var(--success);
+            color: #fff;
+            display: none;
+            margin-top: 0.5rem;
+        }
+
+        .btn-restart:hover {
+            background-color: #059669;
+        }
+
+        /* História tipov */
+        .history {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            min-height: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🔐 Detektív Max</h1>
+        <div class="subtitle">Adventná výzva: Uhádni kód od trezoru (1 – 50)</div>
+
+        <div class="scene">
+            <div class="graphics-row" title="Tajomné laboratórium, trezor, svetlá a detektív">
+                🧪 🔦 🗄️ 🟢
+            </div>
+            <div class="detective-box">
+                "Hmm, aké číslo to len mohlo byť... Pomôž mi to zistiť!" – Detektív Max
+            </div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-item">Pokusy: <span id="attempts-left">7</span> / 7</div>
+            <div class="status-item">Rozsah: <span>1 – 50</span></div>
+        </div>
+
+        <div id="message-box" class="message-box">
+            Zadaj svoj prvý tip a skús odomknúť trezor!
+        </div>
+
+        <div id="game-controls">
+            <div class="input-group">
+                <input type="number" id="user-input" min="1" max="50" placeholder="Zadaj číslo..." autofocus>
+                <button id="submit-btn" onclick="checkGuess()">Hádaj</button>
+            </div>
+        </div>
+
+        <button id="restart-btn" class="btn-restart" onclick="initGame()">Hrať znova</button>
+
+        <div class="history" id="history-box">Zatiaľ žiadne tipy.</div>
+    </div>
+
+    <script>
+        let secretNumber;
+        let attemptsLeft;
+        let gameOver;
+        let guessedHistory;
+
+        const inputEl = document.getElementById('user-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const messageBox = document.getElementById('message-box');
+        const attemptsLeftEl = document.getElementById('attempts-left');
+        const historyBox = document.getElementById('history-box');
+        const gameControls = document.getElementById('game-controls');
+
+        function initGame() {
+            secretNumber = Math.floor(Math.random() * 50) + 1;
+            attemptsLeft = 7;
+            gameOver = false;
+            guessedHistory = [];
+
+            attemptsLeftEl.textContent = attemptsLeft;
+            messageBox.textContent = "Zadaj svoj prvý tip a skús odomknúť trezor!";
+            messageBox.style.color = "var(--text-color)";
+            historyBox.textContent = "Zatiaľ žiadne tipy.";
+            
+            inputEl.value = "";
+            inputEl.disabled = false;
+            submitBtn.disabled = false;
+            gameControls.style.display = "block";
+            restartBtn.style.display = "none";
+            inputEl.focus();
+        }
+
+        function checkGuess() {
+            if (gameOver) return;
+
+            const val = inputEl.value.trim();
+            const guess = parseInt(val, 10);
+
+            // Ošetrenie nesprávnych vstupov
+            if (val === "" || isNaN(guess)) {
+                messageBox.textContent = "Zadaj platné celé číslo!";
+                messageBox.style.color = "var(--danger)";
+                return;
+            }
+
+            if (guess < 1 || guess > 50) {
+                messageBox.textContent = "Číslo musí byť v rozsahu od 1 do 50!";
+                messageBox.style.color = "var(--danger)";
+                return;
+            }
+
+            // Kontrola duplicitných tipov v rámci jednej hry
+            if (guessedHistory.includes(guess)) {
+                messageBox.textContent = "Toto číslo si už skúšal/-a! Skúšaj iné.";
+                messageBox.style.color = "var(--danger)";
+                return;
+            }
+
+            guessedHistory.push(guess);
+            attemptsLeft--;
+            attemptsLeftEl.textContent = attemptsLeft;
+
+            historyBox.textContent = "Predchádzajúce tipy: " + guessedHistory.join(", ");
+
+            if (guess === secretNumber) {
+                // Výhra - Presná hláška podľa zadania
+                const usedAttempts = 7 - attemptsLeft;
+                messageBox.innerHTML = `🎉 Trafil si: no vidziš bratu!<br>Trezor odomknutý za ${usedAttempts} pokus/-ov!`;
+                messageBox.style.color = "var(--success)";
+                endGame(true);
+            } else if (guess < secretNumber) {
+                // Príliš malé - Presná hláška podľa zadania
+                messageBox.textContent = "Primalo: už ši bľižej";
+                messageBox.style.color = "var(--accent-color)";
+                checkGameOverCondition();
+            } else {
+                // Priveľa - Presná hláška podľa zadania
+                messageBox.textContent = "Priveľa: kus nižej";
+                messageBox.style.color = "var(--accent-color)";
+                checkGameOverCondition();
+            }
+
+            inputEl.value = "";
+            inputEl.focus();
+        }
+
+        function checkGameOverCondition() {
+            if (attemptsLeft <= 0) {
+                messageBox.innerHTML = `❌ Minuli sa ti pokusy! Správne číslo bolo <b>${secretNumber}</b>.`;
+                messageBox.style.color = "var(--danger)";
+                endGame(false);
+            }
+        }
+
+        function endGame(won) {
+            gameOver = true;
+            inputEl.disabled = true;
+            submitBtn.disabled = true;
+            gameControls.style.display = "none";
+            restartBtn.style.display = "block";
+            restartBtn.focus();
+        }
+
+        // Podpora pre stlačenie klávesy Enter
+        inputEl.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkGuess();
+            }
+        });
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

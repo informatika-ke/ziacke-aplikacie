@@ -92,6 +92,8 @@ console.log('Server: odovzdanie, schválenie, vydanie');
 process.env.ADVENT_TAJNY_KLUC = KLUC;
 process.env.ADVENT_UCITEL_HESLO = 'ucitelske-heslo';
 process.env.ADVENT_KODY = '1a=sneh,1c=hviezda';
+import('node:os').then(() => {});
+process.env.ADVENT_AKTIVITY_DIR = (await import('node:path')).join((await import('node:os')).tmpdir(), 'advent-test-prazdny-' + process.pid); // žiadne aktivity z repozitára
 
 // pamäťové úložisko namiesto Vercel Blob
 const { uloziste } = await import('../lib/uloziste.js');
@@ -262,6 +264,25 @@ await test('zmazanie zverejnenej aktivity', async () => {
   const f = new FormData(); f.set('akcia', 'zmazat'); f.set('trieda', '1c'); f.set('den', '7');
   assert.equal((await akcia.POST(new Request('https://x.sk/api/ucitel-akcia/', { method: 'POST', body: f, headers: h }))).status, 303);
   assert.equal(vydane.size, 0);
+});
+
+await test('aktivita z repozitára má prednosť pred úložiskom a nedá sa prepísať', async () => {
+  const fs = await import('node:fs'), path = await import('node:path');
+  const d = process.env.ADVENT_AKTIVITY_DIR;
+  fs.mkdirSync(path.join(d, '1c'), { recursive: true });
+  fs.writeFileSync(path.join(d, '1c', '09.html'), '<!doctype html><title>Z repa</title>');
+  vydane.set('1c-9', { html: '<title>Z bloba</title>', meta: {} });
+  const h = await ucitelCookie();
+  const r = await aktivita.GET(get('/api/advent-aktivita/?trieda=1c&den=9&datum=2026-12-24', h));
+  assert.match(await r.text(), /Z repa/);
+  assert.equal((await aktivita.GET(get('/api/advent-aktivita/?trieda=1c&den=9'))).status, 404); // zamknuté dni stráži server aj pre repo
+  vydane.set('1c-10', { html: '<title>Len blob</title>', meta: {} }); // chýbajúci deň ide z úložiska
+  assert.match(await (await aktivita.GET(get('/api/advent-aktivita/?trieda=1c&den=10&datum=2026-12-24', h))).text(), /Len blob/);
+  const p = new FormData(); p.set('akcia', 'zmazat'); p.set('trieda', '1c'); p.set('den', '9');
+  assert.equal((await akcia.POST(new Request('https://x.sk/api/ucitel-akcia/', { method: 'POST', body: p, headers: h }))).status, 409);
+  const zoz = await (await data.GET(get('/api/ucitel-data/', h))).json();
+  assert.equal(zoz.vydane.filter((v) => v.trieda === '1c' && v.den === 9).length, 1);
+  assert.equal(zoz.vydane.find((v) => v.den === 9).zrepa, true);
 });
 
 console.log(`\nHotovo: ${ok} testov prešlo${process.exitCode ? ', niektoré zlyhali' : ''}.`);

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mikulášova Vianočná Jazda</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --text-color: #f8fafc;
+            --danger-color: #ef4444;
+            --success-color: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--panel-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+
+        .header {
+            padding: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-bottom: 2px solid #334155;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 15px;
+            background-color: #0f172a;
+            font-weight: bold;
+            font-size: 1rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .play-area {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #0f172a 100%);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .game-object {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .game-object:active {
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        .footer-panel {
+            padding: 20px;
+            text-align: center;
+            background-color: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            min-height: 48px;
+            min-width: 150px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: #7dd3fc;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            text-align: center;
+            height: 350px;
+            gap: 15px;
+        }
+
+        .screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .screen p {
+            font-size: 1rem;
+            color: #cbd5e1;
+            max-width: 300px;
+            line-height: 1.4;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .instructions {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="header">
+            <h1>🎅 Mikulášova Vianočná Jazda</h1>
+            <p>Priprav sane na cestu plnú ozdôb!</p>
+        </div>
+
+        <div id="stats-bar" class="stats-bar hidden">
+            <div class="stat-item">⭐ Skóre: <span id="score">0</span>/15</div>
+            <div class="stat-item">⏳ Čas: <span id="timer">30</span>s</div>
+        </div>
+
+        <!-- Úvodná obrazovka -->
+        <div id="start-screen" class="screen">
+            <h2>Vitajte, Mikuláš!</h2>
+            <p>Chytaj sladkosti a vianočné dobroty 🎁, no vyhýbaj sa čiernemu uhliu ⬛! Získaj 15 bodov za 30 sekúnd.</p>
+            <button class="btn" onclick="startGame()">Spustiť hru</button>
+        </div>
+
+        <!-- Herná plocha -->
+        <div id="game-area" class="play-area hidden">
+            <div id="target" class="game-object" onclick="handleTargetClick()">🎁</div>
+            <div id="bad-target" class="game-object hidden" onclick="handleBadClick()">⬛</div>
+        </div>
+
+        <!-- Obrazovka výsledku -->
+        <div id="result-screen" class="screen hidden">
+            <h2 id="result-title">Výsledok</h2>
+            <p id="result-message">Správa...</p>
+            <button class="btn" onclick="startGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameArea = document.getElementById('game-area');
+        const resultScreen = document.getElementById('result-screen');
+        const statsBar = document.getElementById('stats-bar');
+        
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const target = document.getElementById('target');
+        const badTarget = document.getElementById('bad-target');
+        
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval = null;
+        let badTargetTimeout = null;
+
+        const goodItems = ['🎁', '🍬', '🍫', '🍪', '⭐', '🍭'];
+        const badItems = ['⬛', '🪵', '💨'];
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeLeft;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            statsBar.classList.remove('hidden');
+
+            moveTarget();
+            moveBadTarget();
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function getRandomPosition(element) {
+            const areaWidth = gameArea.clientWidth;
+            const areaHeight = gameArea.clientHeight;
+            const padding = 40;
+
+            const x = Math.floor(Math.random() * (areaWidth - padding * 2)) + padding;
+            const y = Math.floor(Math.random() * (areaHeight - padding * 2)) + padding;
+
+            return { x, y };
+        }
+
+        function moveTarget() {
+            const pos = getRandomPosition(target);
+            target.style.left = `${pos.x}px`;
+            target.style.top = `${pos.y}px`;
+            
+            // Zmena emoji pre pestrosť
+            const randomItem = goodItems[Math.floor(Math.random() * goodItems.length)];
+            target.textContent = randomItem;
+        }
+
+        function moveBadTarget() {
+            if (Math.random() > 0.4) {
+                badTarget.classList.add('hidden');
+                badTargetTimeout = setTimeout(moveBadTarget, 2000);
+                return;
+            }
+
+            const pos = getRandomPosition(badTarget);
+            badTarget.style.left = `${pos.x}px`;
+            badTarget.style.top = `${pos.y}px`;
+            
+            const randomBad = badItems[Math.floor(Math.random() * badItems.length)];
+            badTarget.textContent = randomBad;
+            
+            badTarget.classList.remove('hidden');
+
+            badTargetTimeout = setTimeout(() => {
+                badTarget.classList.add('hidden');
+                badTargetTimeout = setTimeout(moveBadTarget, 1500);
+            }, 1500);
+        }
+
+        function handleTargetClick() {
+            score++;
+            scoreDisplay.textContent = score;
+
+            if (score >= 15) {
+                endGame(true);
+            } else {
+                moveTarget();
+            }
+        }
+
+        function handleBadClick() {
+            score = Math.max(0, score - 2);
+            scoreDisplay.textContent = score;
+            badTarget.classList.add('hidden');
+        }
+
+        function endGame(isWin) {
+            clearInterval(gameInterval);
+            clearTimeout(badTargetTimeout);
+
+            gameArea.classList.add('hidden');
+            statsBar.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            if (isWin) {
+                resultTitle.textContent = "Úspech! 🎉";
+                resultMessage.textContent = "Zvládol si to, Mikuláš môže ísť na cestu! Veľa ozdôb a šťastnú cestu!";
+            } else {
+                resultTitle.textContent = "Čas vypršal! ⌛";
+                resultMessage.textContent = `Získal si ${score} bodov. Skús to znova a priprav sane načas!`;
+            }
+        }
+    </script>
+</body>
+</html>

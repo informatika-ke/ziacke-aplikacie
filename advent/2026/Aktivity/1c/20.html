@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pavuk David zistuje, kto sa ho boji</title>
+    <style>
+        :root {
+            --bg-color: #132e1b;
+            --card-bg: #1c3f27;
+            --accent-green: #2ecc71;
+            --light-green: #a3e4d7;
+            --text-color: #ffffff;
+            --danger-color: #e74c3c;
+            --hover-green: #27ae60;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background-color: var(--card-bg);
+            border: 3px solid var(--accent-green);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .mascot {
+            font-size: 3.5rem;
+            animation: bounce 2s infinite ease-in-out;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: var(--light-green);
+            margin-bottom: 5px;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #bdc3c7;
+            margin-bottom: 15px;
+        }
+
+        .question-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            border-left: 5px solid var(--accent-green);
+            text-align: left;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:hover {
+            background-color: var(--hover-green);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+            min-height: 30px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .feedback.error {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #ff6b6b;
+            border: 1px solid var(--danger-color);
+        }
+
+        .feedback.success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Win screen animation & styles */
+        .win-screen {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .secret-box {
+            background: #112618;
+            border: 2px dashed var(--light-green);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--light-green);
+            letter-spacing: 2px;
+        }
+
+        /* Snowflakes background animation */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #ffffff;
+            font-size: 1rem;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(500px) rotate(360deg); opacity: 0.2; }
+        }
+
+        .confetti-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="gameContainer">
+        <!-- Snow effect elements generator can go here -->
+        
+        <div id="quizScreen">
+            <div class="header">
+                <div class="mascot">🕷️</div>
+                <h1>Pavuk David zisťuje pravdu</h1>
+                <div class="progress" id="progressText">Hádanka 1 z 3</div>
+            </div>
+
+            <div class="question-box" id="questionText">
+                Načítavam hádanku...
+            </div>
+
+            <div class="options-container" id="optionsContainer">
+                <!-- Dynamické tlačidlá možností -->
+            </div>
+
+            <div class="feedback" id="feedbackMsg"></div>
+        </div>
+
+        <div id="winScreen" class="hidden win-screen">
+            <div class="mascot">🎉🕷️🎄</div>
+            <h1>Gratulácia, stredoškolák!</h1>
+            <p style="margin: 15px 0; line-height: 1.5;">
+                Pavuk David prešiel celú triedu a zistil, že sa ho nikto nebojí... lebo všetci radšej riešia vianočné hádanky!
+            </p>
+            <p>Tvoje tajné heslo do adventného kalendára:</p>
+            <div class="secret-box" id="secretPassword">peder</div>
+            <button class="option-btn" onclick="restartGame()" style="width: 100%; margin-top: 10px;">Hrať znova 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Ktorý vianočný stromček v prváckej triede vyvoláva u pavúka Davida najväčší strach, lebo sa bojí, že ho omylom vysajeme?",
+                options: [
+                    "Ten najmenší plastový v kúte",
+                    "Jedlička plná blikajúcich reťazí a ihličia",
+                    "Metla opretá v 1. ročníku o katedru"
+                ],
+                correct: 1,
+                hint: "Nie je to metla ani plast, hľadaj ihličie a svetielka!"
+            },
+            {
+                q: "Čo spraví pavuk David, keď celá trieda zistí, že si na Vianoce pod lavicou skrýva zásoby medovníkov?",
+                options: [
+                    "Schová sa za tabuľu a tvári sa ako umelecká bodka",
+                    "Začne spievať koledy ôsmim nohami naraz",
+                    "Ponúkne učiteľovi najväčší kúsok za pokoj"
+                ],
+                correct: 0,
+                hint: "Skúša sa dokonale zamaskovať priamo na stene!"
+            },
+            {
+                q: "Prečo má pavuk David na Vianoce obutú malú čiapcku a sveter namiesto pančúch?",
+                options: [
+                    "Lebo má osem nôh a klasické ponožky by mu padali",
+                    "Lebo ho mama-pavučica poslala na vianočné fotenie",
+                    "Lebo v učebni 1. ročníka riadne fúka od okna"
+                ],
+                correct: 2,
+                hint: "V starej škole na chodbe občas riadne mrzne..."
+            }
+        ];
+
+        let currentQuestion = 0;
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progressText').innerText = `Hádanka ${currentQuestion + 1} z ${questions.length}`;
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('feedbackMsg').innerText = '';
+            document.getElementById('feedbackMsg').className = 'feedback';
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const q = questions[currentQuestion];
+            const feedback = document.getElementById('feedbackMsg');
+
+            if (selectedIndex === q.correct) {
+                feedback.innerText = "Správne! David poskakuje od radosti! 🕷️✨";
+                feedback.className = "feedback success";
+                
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        showWinScreen();
+                    }
+                }, 1000);
+            } else {
+                feedback.innerText = `Skús to znova! Nápoveda: ${q.hint}`;
+                feedback.className = "feedback error";
+            }
+        }
+
+        function showWinScreen() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('winScreen').classList.remove('hidden');
+            createConfetti();
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            document.getElementById('winScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('winScreen');
+            for (let i = 0; i < 20; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = ['✨', '🎄', '❄️', '🕷️'][Math.floor(Math.random() * 4)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.top = -20 + 'px';
+                flake.style.fontSize = (Math.random() * 1.5 + 0.8) + 'rem';
+                flake.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                flake.style.animationDelay = (Math.random() * 0.5) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // Inicializácia hry po načítaní
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>

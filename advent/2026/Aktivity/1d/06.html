@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočná záchranná misia 🎄</title>
+<style>
+:root {
+  --green: #164c36;
+  --dark: #0c2920;
+  --light: #f4fff5;
+  --gold: #ffe7a0;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--light);
+  background: radial-gradient(ellipse at top, #306b4b, #123b2b 65%, #081f19);
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.flake {
+  position: absolute;
+  top: -20px;
+  color: white;
+  opacity: .85;
+  animation: fall linear infinite;
+  text-shadow: 0 0 5px white;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+header {
+  padding: 22px 12px 8px;
+}
+
+h1 {
+  font-size: clamp(27px, 5vw, 43px);
+  margin: 5px 0;
+  color: #fff4c8;
+  text-shadow: 0 3px 12px #0008;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: #e0f5e5;
+  margin: 8px auto;
+  max-width: 550px;
+}
+
+.panel {
+  width: min(94%, 650px);
+  margin: 15px auto;
+  padding: 15px;
+  border: 1px solid #ffffff35;
+  border-radius: 20px;
+  background: #ffffff12;
+  box-shadow: 0 8px 25px #001b1280;
+}
+
+.counter {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.progress {
+  height: 13px;
+  background: #071d15;
+  border-radius: 20px;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid #ffffff30;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #9bea9d, #fff0a6);
+  transition: width .3s;
+}
+
+.story {
+  line-height: 1.6;
+  font-size: 14px;
+  color: #e8f8eb;
+}
+
+.game {
+  position: relative;
+  width: min(95%, 520px);
+  min-height: 490px;
+  margin: 12px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: default;
+}
+
+.tree {
+  position: relative;
+  width: 330px;
+  height: 440px;
+  max-width: 90vw;
+}
+
+.tree-top {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 53px;
+  z-index: 2;
+  filter: drop-shadow(0 0 10px #ffe89a);
+}
+
+.branch {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #287c4c, #0c432c);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 5px 5px #001b14);
+}
+
+.branch.one {
+  top: 52px;
+  width: 155px;
+  height: 150px;
+}
+.branch.two {
+  top: 105px;
+  width: 235px;
+  height: 190px;
+}
+.branch.three {
+  top: 174px;
+  width: 320px;
+  height: 210px;
+}
+
+.trunk {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 75px;
+  background: linear-gradient(90deg, #60371e, #a66a38, #60371e);
+  border-radius: 5px;
+}
+
+.ornament {
+  position: absolute;
+  z-index: 4;
+  width: 39px;
+  height: 39px;
+  border: 2px solid #ffffff75;
+  border-radius: 50%;
+  background: #183c2b;
+  color: #b6d4c0;
+  font-size: 23px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform .2s, filter .2s, background .2s;
+  box-shadow: 0 3px 8px #001b1480;
+  touch-action: manipulation;
+}
+
+.ornament:hover {
+  transform: scale(1.18);
+  filter: brightness(1.3);
+}
+
+.ornament:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.ornament.lit {
+  background: #fff2b0;
+  border-color: white;
+  color: #fff;
+  box-shadow: 0 0 12px 5px #fff4a5, 0 0 25px #ffdf65;
+  animation: glow 1.5s infinite alternate;
+}
+
+.ornament.lit.star {
+  background: #fff;
+  color: #d4a82c;
+  box-shadow: 0 0 15px 6px white;
+}
+
+@keyframes glow {
+  to { filter: brightness(1.4); }
+}
+
+.elf {
+  position: absolute;
+  bottom: 42px;
+  right: -4px;
+  font-size: 64px;
+  z-index: 6;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity .3s;
+  animation: bounce 1.6s infinite ease-in-out;
+  filter: drop-shadow(0 5px 5px #001b15);
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.elf.jump {
+  animation: jump .45s ease;
+}
+
+@keyframes jump {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-55px) rotate(15deg); }
+}
+
+.elf.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift {
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 65px;
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift.drop {
+  animation: giftDrop 1.5s ease-in forwards;
+}
+
+@keyframes giftDrop {
+  0% { top: -100px; opacity: 0; transform: translateX(-50%) rotate(-25deg); }
+  70% { top: 280px; opacity: 1; }
+  85% { top: 245px; }
+  100% { top: 280px; opacity: 1; transform: translateX(-50%) rotate(15deg); }
+}
+
+.message {
+  display: none;
+  margin: 15px auto;
+  padding: 20px;
+  width: min(92%, 500px);
+  border: 2px solid #ffe6a0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #205d3b, #123b2b);
+  box-shadow: 0 0 25px #fce49c55;
+  animation: appear .7s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.message h2 {
+  color: #fff0a8;
+  font-size: 27px;
+}
+
+.message p { line-height: 1.6; }
+
+button.restart {
+  margin: 12px;
+  padding: 13px 25px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 30px;
+  background: #ffe7a0;
+  color: #17432e;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #0004;
+}
+
+button.restart:hover {
+  background: white;
+  transform: scale(1.04);
+}
+
+.hint {
+  color: #d6eedb;
+  font-size: 13px;
+  margin: 10px;
+}
+
+footer {
+  padding: 15px;
+  font-size: 12px;
+  color: #c5dfcc;
+}
+
+@media(max-width: 380px) {
+  .tree { transform: scale(.88); transform-origin: center; }
+  .game { min-height: 420px; }
+  .elf { right: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<header>
+  <h1>🎄 Vianočná záchranná misia 🎄</h1>
+  <p class="subtitle">Pomôž elfovi Jozefovi zachrániť Vianoce!</p>
+</header>
+
+<section class="panel">
+  <div class="counter">
+    ✨ Rozsvietené ozdoby: <span id="score">0</span> / 20
+  </div>
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+  <p class="story">
+    Musíte nájsť dekorácie pre stromček , stratili sa v továrne .
+    Aby Vianoce sa začali dobre .
+    Pomôž elfovi Jozefovi nájsť všetky ozdoby a rozžiariť stromček!
+  </p>
+</section>
+
+<div class="game" id="game">
+  <div class="tree" id="tree">
+    <div class="tree-top">⭐</div>
+    <div class="branch one"></div>
+    <div class="branch two"></div>
+    <div class="branch three"></div>
+    <div class="trunk"></div>
+
+    <div class="gift" id="gift">🎁</div>
+
+    <div class="elf" id="elf" title="Klikni na elfa Jozefa!">🧝</div>
+  </div>
+</div>
+
+<p class="hint" id="hint">
+  💡 Klikaj na ozdoby a rozsvieť všetkých 20 svetielok!
+  Skús tiež kliknúť na elfa Jozefa.
+</p>
+
+<section class="message" id="success">
+  <h2>🎉 Dokázal si to :D 🎉</h2>
+  <p>
+    Všetky ozdoby sú na svojom mieste a stromček nádherne žiari!
+    <br><br>
+    Vďaka tebe sa Vianoce môžu začať!
+    <br>
+    Prajeme ti krásne, pokojné a veselé Vianoce! 🎄❄️
+  </p>
+  <div style="font-size:45px">🎁 ⭐ 🎅 ⭐ 🎁</div>
+  <button class="restart" onclick="restartGame()">🔄 Hrať znova</button>
+</section>
+
+<footer>
+  ❄️ Vianočná továreň – špeciálna misia elfa Jozefa ❄️
+</footer>
+
+<script>
+const positions = [
+  [50, 17], [35, 23], [65, 23],
+  [25, 34], [44, 32], [57, 35], [75, 35],
+  [17, 48], [35, 46], [52, 47], [68, 47], [84, 49],
+  [10, 62], [27, 62], [43, 61], [60, 62],
+  [77, 62], [90, 64], [34, 76], [64, 76]
+];
+
+const decorations = [
+  "🔴","⭐","🟡","🔵","⭐",
+  "🟣","🔴","⭐","🟢","🟡",
+  "⭐","🔵","🔴","⭐","🟣",
+  "🟡","🟢","⭐","🔵","🔴"
+];
+
+let lit = new Set();
+let elfClicks = 0;
+let finished = false;
+let giftShown = false;
+
+const tree = document.getElementById("tree");
+const score = document.getElementById("score");
+const progress = document.getElementById("progress");
+const elf = document.getElementById("elf");
+const gift = document.getElementById("gift");
+const hint = document.getElementById("hint");
+const success = document.getElementById("success");
+
+function createOrnaments() {
+  positions.forEach((pos, i) => {
+    const btn = document.createElement("button");
+    btn.className = "ornament";
+    btn.type = "button";
+    btn.style.left = pos[0] + "%";
+    btn.style.top = pos[1] + "%";
+    btn.textContent = "·";
+    btn.setAttribute("aria-label", "Rozsvietiť ozdobu " + (i + 1));
+    btn.dataset.index = i;
+
+    if (decorations[i] === "⭐") {
+      btn.classList.add("star");
+    }
+
+    btn.addEventListener("click", () => {
+      if (finished || lit.has(i)) return;
+
+      lit.add(i);
+      btn.classList.add("lit");
+      btn.textContent = decorations[i];
+      btn.disabled = true;
+      btn.setAttribute("aria-label", "Ozdoba " + (i + 1) + " svieti");
+
+      updateScore();
+      jumpElf();
+
+      if (lit.size === 20) {
+        finishGame();
+      }
+    });
+
+    tree.appendChild(btn);
+  });
+}
+
+function updateScore() {
+  score.textContent = lit.size;
+  progress.style.width = (lit.size / 20 * 100) + "%";
+}
+
+function jumpElf() {
+  elf.classList.remove("jump");
+  void elf.offsetWidth;
+  elf.classList.add("jump");
+}
+
+elf.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  if (finished || giftShown) return;
+
+  elfClicks++;
+  jumpElf();
+
+  if (elfClicks < 5) {
+    hint.textContent = "🧝 Jozef sa usmieva! Ešte " +
+      (5 - elfClicks) + " kliknutí na elfa a čaká ťa prekvapenie!";
+    elf.classList.add("gone");
+
+    setTimeout(() => {
+      if (!giftShown) elf.classList.remove("gone");
+    }, 700);
+  } else {
+    giftShown = true;
+    elf.classList.add("gone");
+    gift.classList.add("drop");
+    hint.textContent = "🎁 Jéj! Tajný darček od elfa Jozefa!";
+  }
+});
+
+document.getElementById("game").addEventListener("click", (event) => {
+  if (!event.target.closest(".ornament") &&
+      !event.target.closest(".elf")) {
+    jumpElf();
+  }
+});
+
+function finishGame() {
+  finished = true;
+  success.style.display = "block";
+  hint.textContent = "🏆 Misia splnená! Stromček je rozžiarený!";
+  success.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function restartGame() {
+  lit.clear();
+  elfClicks = 0;
+  finished = false;
+  giftShown = false;
+
+  document.querySelectorAll(".ornament").forEach(btn => btn.remove());
+
+  elf.classList.remove("gone", "jump");
+  gift.classList.remove("drop");
+
+  success.style.display = "none";
+  hint.textContent = "💡 Klikaj na ozdoby a rozsvieť všetkých 20 svetielok! Skús tiež kliknúť na elfa Jozefa!";
+
+  updateScore();
+  createOrnaments();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Snehové vločky
+function createSnow() {
+  const snow = document.getElementById("snow");
+  const symbols = ["❄", "❅", "❆", "·"];
+
+  for (let i = 0; i < 55; i++) {
+    const flake = document.createElement("span");
+    flake.className = "flake";
+    flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (8 + Math.random() * 13) + "px";
+    flake.style.animationDuration = (5 + Math.random() * 9) + "s";
+    flake.style.animationDelay = (-Math.random() * 12) + "s";
+    snow.appendChild(flake);
+  }
+}
+
+createSnow();
+createOrnaments();
+</script>
+</body>
+</html>

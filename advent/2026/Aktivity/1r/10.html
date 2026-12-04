@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mikimu darčeky - Adventný kalendár</title>
+    <style>
+        :root {
+            --primary-red: #d42426;
+            --dark-red: #a0181a;
+            --primary-green: #1b5e20;
+            --light-green: #2e7d32;
+            --snow-white: #ffffff;
+            --bg-color: #0f251e;
+            --card-bg: #16382e;
+            --text-color: #f1f8f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Padajúci sneh */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            background: var(--snow-white);
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); }
+            50% { transform: translateY(50vh) translateX(20px); }
+            100% { transform: translateY(105vh) translateX(-20px); }
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 4px solid var(--primary-red);
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            color: #ffcc00;
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px var(--dark-red);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            color: #c8e6c9;
+        }
+
+        /* Scéna s Mikim a stromčekom */
+        .scene {
+            background: linear-gradient(to bottom, #0a1813, #132e25);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 2px dashed var(--light-green);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            position: relative;
+        }
+
+        .characters {
+            font-size: 3rem;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Animácia tancovania pre Mikuláša */
+        @keyframes dance {
+            0% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(-10deg) translateY(-10px); }
+            50% { transform: rotate(0deg) translateY(0); }
+            75% { transform: rotate(10deg) translateY(-10px); }
+            100% { transform: rotate(0deg) translateY(0); }
+        }
+
+        .miki {
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+
+        .miki.dancing {
+            animation: dance 0.5s infinite ease-in-out;
+        }
+
+        .miki:hover {
+            transform: scale(1.1);
+        }
+
+        .game-info {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            justify-content: center;
+        }
+
+        input[type="number"] {
+            width: 120px;
+            height: 48px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-radius: 12px;
+            border: 2px solid var(--light-green);
+            background-color: #fff;
+            color: #000;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #ffcc00;
+            box-shadow: 0 0 8px rgba(255,204,0,0.5);
+        }
+
+        button.action-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 20px;
+            height: 48px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--dark-red);
+            transition: all 0.1s ease;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        button.action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--dark-red);
+        }
+
+        .message-box {
+            min-height: 50px;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .msg-normal { color: #ffcc00; }
+        .msg-error { color: #ff6b6b; background-color: rgba(255,0,0,0.1); }
+        .msg-success { color: #69f0ae; background-color: rgba(0,255,0,0.1); }
+
+        .stats {
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            color: #b0bec5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .restart-container {
+            margin-top: 10px;
+        }
+
+        .restart-btn {
+            background-color: var(--primary-green);
+            box-shadow: 0 4px 0 var(--light-green);
+            width: 100%;
+        }
+
+        .restart-btn:active {
+            box-shadow: 0 1px 0 var(--light-green);
+        }
+
+        .hint-click {
+            font-size: 0.75rem;
+            color: #80cbc4;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Generovanie snehu pomocou JS -->
+    <div id="snow-container"></div>
+
+    <div class="container">
+        <h1>UHÁDNEŠ?</h1>
+        <div class="subtitle">Pomôž nájsť Mikimu všetky darčečky</div>
+
+        <!-- Scéna: Stromček a Miki -->
+        <div class="scene">
+            <div class="characters">
+                <span id="miki" class="miki" title="Klikni ma!" onclick="danceMiki()">🎅</span>
+                <span>🎄</span>
+            </div>
+            <div class="hint-click">(Klikni na Mikuláša pre tajné prekvapenie!)</div>
+        </div>
+
+        <!-- Herná plocha -->
+        <div id="game-area">
+            <div class="game-info">Myslím si celé číslo od 1 do 50.</div>
+            
+            <div class="input-group">
+                <input type="number" id="user-guess" min="1" max="50" placeholder="?">
+                <button class="action-btn" onclick="checkGuess()">Hádaj</button>
+            </div>
+
+            <div id="message" class="message-box msg-normal">Zadaj svoj tip a poď na to!</div>
+            <div class="stats" id="stats-text">Zostávajúce pokusy: 7</div>
+        </div>
+
+        <!-- Záverečná obrazovka / Reštart -->
+        <div id="end-area" class="hidden">
+            <div id="end-message" class="message-box msg-success"></div>
+            <div class="restart-container">
+                <button class="action-btn restart-btn" onclick="resetGame()">Hrať znova</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generovanie padajúceho snehu
+        const snowContainer = document.getElementById('snow-container');
+        for (let i = 0; i < 35; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.style.left = `${Math.random() * 100}vw`;
+            snowflake.style.top = `-${Math.random() * 20}px`;
+            const size = Math.random() * 5 + 3;
+            snowflake.style.width = `${size}px`;
+            snowflake.style.height = `${size}px`;
+            snowflake.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            snowflake.style.animationDelay = `${Math.random() * 5}s`;
+            snowContainer.appendChild(snowflake);
+        }
+
+        // Herná logická štruktúra
+        let secretNumber = Math.floor(Math.random() * 50) + 1;
+        let attemptsLeft = 7;
+        let gameOver = false;
+
+        const guessInput = document.getElementById('user-guess');
+        const messageBox = document.getElementById('message');
+        const statsText = document.getElementById('stats-text');
+        const gameArea = document.getElementById('game-area');
+        const endArea = document.getElementById('end-area');
+        const endMessage = document.getElementById('end-message');
+        const mikiElement = document.getElementById('miki');
+
+        // Podpora pre stlačenie klávesy Enter
+        guessInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        function checkGuess() {
+            if (gameOver) return;
+
+            const valStr = guessInput.value.trim();
+            
+            // Ošetrenie nesprávnych vstupov (prázdne, text, mimo rozsahu)
+            if (valStr === '' || isNaN(valStr)) {
+                showMessage('Zadaj prosím platné číslo!', 'msg-error');
+                return;
+            }
+
+            const guess = parseInt(valStr, 10);
+
+            if (guess < 1 || guess > 50) {
+                showMessage('Číslo musí byť v rozsahu od 1 do 50!', 'msg-error');
+                return;
+            }
+
+            attemptsLeft--;
+
+            if (guess === secretNumber) {
+                // Výhra
+                gameOver = true;
+                const usedAttempts = 7 - attemptsLeft;
+                gameArea.classList.add('hidden');
+                endArea.classList.remove('hidden');
+                endMessage.innerHTML = `Šikulka, našiel si všetky dááárečky!<br><span style="font-size: 0.9rem; color: #fff;">(Uhádol si za ${usedAttempts} ${usedAttempts === 1 ? 'pokus' : usedAttempts < 5 ? 'pokusy' : 'pokusov'}.)</span>`;
+                mikiElement.classList.add('dancing');
+            } else if (attemptsLeft <= 0) {
+                // Prehra
+                gameOver = true;
+                gameArea.classList.add('hidden');
+                endArea.classList.remove('hidden');
+                endMessage.innerHTML = `Minuli sa ti pokusy! Hľadané číslo bolo ${secretNumber}.`;
+            } else {
+                // Nápovedy s presne vyžiadanými hláškami
+                if (guess > secretNumber) {
+                    showMessage('Priveľa: noo až tak nee', 'msg-normal');
+                } else {
+                    showMessage('Primálo: len kus viac', 'msg-normal');
+                }
+                statsText.innerText = `Zostávajúce pokusy: ${attemptsLeft}`;
+                guessInput.value = '';
+                guessInput.focus();
+            }
+        }
+
+        function showMessage(text, className) {
+            messageBox.innerText = text;
+            messageBox.className = 'message-box ' + className;
+        }
+
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 50) + 1;
+            attemptsLeft = 7;
+            gameOver = false;
+            guessInput.value = '';
+            statsText.innerText = `Zostávajúce pokusy: 7`;
+            showMessage('Zadaj svoj tip a poď na to!', 'msg-normal');
+            endArea.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            mikiElement.classList.remove('dancing');
+        }
+
+        // Tajné prekvapenie - tancovanie Mikuláša
+        let danceTimeout;
+        function danceMiki() {
+            mikiElement.classList.add('dancing');
+            // Malá hláška pri kliknutí
+            showMessage('Trafí: noo vidziš šikulka (tancujem!)', 'msg-success');
+            
+            clearTimeout(danceTimeout);
+            danceTimeout = setTimeout(() => {
+                if (!gameOver) {
+                    mikiElement.classList.remove('dancing');
+                    showMessage('Zadaj svoj tip a poď na to!', 'msg-normal');
+                }
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vianočné Svetielka</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #fca5a5;
+            margin-bottom: 5px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        p.instructions {
+            color: #cbd5e1;
+            text-align: center;
+            max-width: 400px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .counter {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #1e293b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+        }
+        .tree-container {
+            position: relative;
+            width: 300px;
+            height: 380px;
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .trunk {
+            width: 40px;
+            height: 50px;
+            background: #78350f;
+            position: absolute;
+            bottom: 0;
+        }
+        .star-top {
+            font-size: 2.5rem;
+            position: absolute;
+            top: 10px;
+            z-index: 10;
+        }
+        .lights-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        .light-item {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            transform: translate(-50%, -50%);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .light-item.lit {
+            background: rgba(250, 204, 21, 0.9);
+            border: 2px solid #facc15;
+            box-shadow: 0 0 15px #facc15;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 320px;
+            border: 2px solid #facc15;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-content h2 {
+            color: #facc15;
+            margin-top: 0;
+        }
+        .btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            min-height: 44px;
+            min-width: 44px;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #047857;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Vianočný Stromček</h1>
+    <p class="instructions">Klikni na všetkých 20 svetielok na stromčeku, aby sa úplne rozsvietil a priniesol vianočnú náladu!</p>
+    
+    <div class="counter" id="counter">Rozsvietené: 0 / 20</div>
+
+    <div class="tree-container">
+        <div class="star-top">⭐</div>
+        <div class="trunk"></div>
+        <div class="lights-grid" id="lightsGrid"></div>
+    </div>
+
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2>Krásne Vianoce! 🎄</h2>
+            <p>Úspešne si rozsvietil/a všetky svetielka! Prajeme ti príjemné prežitie vianočných sviatkov, veľa oddychu a úspešne zvládnutý školský rok.</p>
+            <button class="btn" onclick="resetGame()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const totalLights = 20;
+        let litCount = 0;
+
+        // Pozície svetielok v percentách [top, left] pre stromček
+        const positions = [
+            [20, 50],
+            [28, 45], [28, 55],
+            [36, 40], [36, 50], [36, 60],
+            [44, 35], [44, 45], [44, 55], [44, 65],
+            [52, 30], [52, 40], [52, 50], [52, 60], [52, 70],
+            [62, 25], [62, 38], [62, 50], [62, 62], [62, 75]
+        ];
+
+        function initGame() {
+            const grid = document.getElementById('lightsGrid');
+            grid.innerHTML = '';
+            litCount = 0;
+            updateCounter();
+            document.getElementById('winModal').style.display = 'none';
+
+            positions.forEach((pos) => {
+                const light = document.createElement('div');
+                light.className = 'light-item';
+                light.style.top = pos[0] + '%';
+                light.style.left = pos[1] + '%';
+                light.textContent = '⚪';
+                light.dataset.lit = 'false';
+
+                light.addEventListener('click', () => {
+                    if (light.dataset.lit === 'false') {
+                        light.dataset.lit = 'true';
+                        light.classList.add('lit');
+                        light.textContent = '💡';
+                        litCount++;
+                        updateCounter();
+
+                        if (litCount === totalLights) {
+                            setTimeout(() => {
+                                document.getElementById('winModal').style.display = 'flex';
+                            }, 300);
+                        }
+                    }
+                });
+
+                grid.appendChild(light);
+            });
+        }
+
+        function updateCounter() {
+            document.getElementById('counter').textContent = `Rozsvietené: ${litCount} / ${totalLights}`;
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

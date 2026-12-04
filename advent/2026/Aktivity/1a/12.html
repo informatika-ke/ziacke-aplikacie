@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zvonkohra učiva</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --accent-silver: #94a3b8;
+            --border-color: #334155;
+            
+            --btn-red: #ef4444;
+            --btn-red-glow: #f87171;
+            --btn-gold: #eab308;
+            --btn-gold-glow: #facc15;
+            --btn-blue: #3b82f6;
+            --btn-blue-glow: #60a5fa;
+            --btn-green: #22c55e;
+            --btn-green-glow: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #60a5fa;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            font-size: 0.875rem;
+            color: var(--accent-silver);
+        }
+
+        /* Mascot Box */
+        .mascot-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            width: 100%;
+        }
+
+        .mascot-avatar {
+            font-size: 2.5rem;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .mascot-speech {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Status & Score Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        /* Game Board / Bells Grid */
+        .bells-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1;
+        }
+
+        .bell-btn {
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: transform 0.1s ease, filter 0.1s ease, box-shadow 0.1s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 44px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .bell-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Bell Specific Colors & States */
+        #bell-0 { background-color: #b91c1c; }
+        #bell-0.active, #bell-0:hover { background-color: var(--btn-red); box-shadow: 0 0 20px var(--btn-red-glow); }
+
+        #bell-1 { background-color: #a16207; }
+        #bell-1.active, #bell-1:hover { background-color: var(--btn-gold); box-shadow: 0 0 20px var(--btn-gold-glow); }
+
+        #bell-2 { background-color: #1d4ed8; }
+        #bell-2.active, #bell-2:hover { background-color: var(--btn-blue); box-shadow: 0 0 20px var(--btn-blue-glow); }
+
+        #bell-3 { background-color: #15803d; }
+        #bell-3.active, #bell-3:hover { background-color: var(--btn-green); box-shadow: 0 0 20px var(--btn-green-glow); }
+
+        .bell-icon {
+            font-size: 2rem;
+        }
+
+        /* Controls / Buttons */
+        .action-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            min-height: 44px;
+            width: 100%;
+        }
+
+        .action-btn:hover {
+            background-color: #2563eb;
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .action-btn:disabled {
+            background-color: var(--border-color);
+            color: var(--accent-silver);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hidden Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Screen States */
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            gap: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Zvonkohra učiva</h1>
+            <div class="subtitle">Pomôž zvončekom nájsť ich hlasy</div>
+        </header>
+
+        <!-- Mascot Container -->
+        <div class="mascot-box">
+            <div class="mascot-avatar">🦊🔔</div>
+            <div class="mascot-speech" id="mascot-text">
+                Ahoj! Ja som strážca Leo. Zvončeky sa pomiešali počas opakovania. Sleduj svetelné poradie a zopakuj ho kliknutím na zvončeky!
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <button class="action-btn" id="start-btn">Začať hru</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen hidden">
+            <div class="status-bar">
+                <span id="round-label">Kolo: 1 / 9</span>
+                <span id="turn-label">Sleduj poradie...</span>
+            </div>
+
+            <div class="bells-grid">
+                <button class="bell-btn" id="bell-0" data-index="0" disabled>
+                    <span class="bell-icon">🔔</span>
+                    <span>Cing</span>
+                </button>
+                <button class="bell-btn" id="bell-1" data-index="1" disabled>
+                    <span class="bell-icon">🔔</span>
+                    <span>Lumi</span>
+                </button>
+                <button class="bell-btn" id="bell-2" data-index="2" disabled>
+                    <span class="bell-icon">🔔</span>
+                    <span>Mráz</span>
+                </button>
+                <button class="bell-btn" id="bell-3" data-index="3" disabled>
+                    <span class="bell-icon">🔔</span>
+                    <span>Mach</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="screen hidden">
+            <div id="final-message" style="text-align: center; line-height: 1.5; font-size: 0.95rem;"></div>
+            <button class="action-btn" id="restart-btn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const bellsData = [
+            { id: 0, name: "Cing", color: "červený" },
+            { id: 1, name: "Lumi", color: "zlatý" },
+            { id: 2, name: "Mráz", color: "modrý" },
+            { id: 3, name: "Mach", color: "zelený" }
+        ];
+
+        let sequence = [];
+        let playerSequence = [];
+        let currentRound = 1;
+        const maxRounds = 9;
+        let isPlayingSequence = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const bellButtons = document.querySelectorAll('.bell-btn');
+        
+        const roundLabel = document.getElementById('round-label');
+        const turnLabel = document.getElementById('turn-label');
+        const mascotText = document.getElementById('mascot-text');
+        const finalMessage = document.getElementById('final-message');
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        bellButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isPlayingSequence) return;
+                const index = parseInt(btn.getAttribute('data-index'));
+                handlePlayerInput(index);
+            });
+        });
+
+        function startGame() {
+            sequence = [];
+            currentRound = 1;
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            mascotText.textContent = "Skvelé! Sleduj pozorne, ktorý zvonček zaznie ako prvý.";
+            nextRound();
+        }
+
+        function nextRound() {
+            playerSequence = [];
+            roundLabel.textContent = `Kolo: ${currentRound} / ${maxRounds}`;
+            turnLabel.textContent = "Sleduj poradie...";
+            setBellsEnabled(false);
+
+            // Pridaj nový krok do sekvencie
+            const randomBell = Math.floor(Math.random() * 4);
+            sequence.push(randomBell);
+
+            // Prehraj sekvenciu po malom omeškaní
+            setTimeout(playSequence, 800);
+        }
+
+        function playSequence() {
+            isPlayingSequence = true;
+            let i = 0;
+
+            const interval = setInterval(() => {
+                if (i < sequence.length) {
+                    flashBell(sequence[i]);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    isPlayingSequence = false;
+                    turnLabel.textContent = "Tvoj ťah - zopakuj poradie!";
+                    mascotText.textContent = `Kolo ${currentRound}: Teraz je to na tebe, ukáž, čo v tebe je!`;
+                    setBellsEnabled(true);
+                }
+            }, 700);
+        }
+
+        function flashBell(index) {
+            const btn = document.getElementById(`bell-${index}`);
+            btn.classList.add('active');
+            setTimeout(() => {
+                btn.classList.remove('active');
+            }, 350);
+        }
+
+        function handlePlayerInput(index) {
+            flashBell(index);
+            playerSequence.push(index);
+
+            const currentIndex = playerSequence.length - 1;
+
+            // Kontrola či hráč stlačil správne tlačidlo v poradí
+            if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                // Chyba
+                endGame(false);
+                return;
+            }
+
+            // Kontrola či dokončil aktuálne kolo
+            if (playerSequence.length === sequence.length) {
+                setBellsEnabled(false);
+                if (currentRound === maxRounds) {
+                    endGame(true);
+                } else {
+                    currentRound++;
+                    mascotText.textContent = "Výborne! Zvončeky pekne ladia, poďme na ďalšie kolo.";
+                    setTimeout(nextRound, 1200);
+                }
+            }
+        }
+
+        function setBellsEnabled(enabled) {
+            bellButtons.forEach(btn => {
+                btn.disabled = !enabled;
+            });
+        }
+
+        function endGame(won) {
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+
+            if (won) {
+                mascotText.textContent = "Uf, to bolo majstrovské! Zvládol si to na výbornú.";
+                finalMessage.innerHTML = `
+                    <p style="color: #4ade80; font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem;">🎉 Skvelá práca!</p>
+                    <p>Všetky štyri zvončeky znova znejú naplno a učivo máš pevne v rukách. Pripravený na ďalšie kolo?</p>
+                `;
+            } else {
+                mascotText.textContent = "Nevadí, aj majster tesár sa niekedy utne. Dôležité je nevzdávať sa!";
+                finalMessage.innerHTML = `
+                    <p style="color: #f87171; font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem;">Hra skončila v kole ${currentRound} z ${maxRounds}.</p>
+                    <p>Nabudúce skús viac sledovať rytmus a sústrediť sa na vizuálne prepojenie zvončekov Cing, Lumi, Mráz a Mach. Skús to znova!</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kies nad Jupiterom</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #050a1c;
+      color: #f1f5ff;
+      overflow-x: hidden;
+    }
+
+    /* Vesmírne pozadie a Jupiter */
+    #sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse at 30% 20%, #10205a 0%, #050a1c 60%, #000 100%);
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.7;
+    }
+
+    #jupiter {
+      position: absolute;
+      top: 4%;
+      right: -40px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: repeating-linear-gradient(
+        180deg,
+        #d9822b 0 14px,
+        #a8591f 14px 24px,
+        #e7b27a 24px 32px,
+        #8c4a1a 32px 44px
+      );
+      box-shadow: inset -22px -12px 30px rgba(0, 0, 0, 0.65), 0 0 40px rgba(217, 130, 43, 0.35);
+    }
+
+    #spot {
+      position: absolute;
+      top: 62%;
+      left: 55%;
+      width: 34px;
+      height: 18px;
+      border-radius: 50%;
+      background: #b53a1c;
+      opacity: 0.85;
+    }
+
+    #eyes {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      transform: translateX(-50%) scale(0.5);
+      opacity: 0.25;
+      transition: all 0.8s ease;
+      font-size: 34px;
+      text-shadow: 0 0 14px #f00, 0 0 30px #f00;
+      filter: drop-shadow(0 0 8px #f22);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Tajné tlačidlo */
+    #secret {
+      position: fixed;
+      top: 6px;
+      left: 6px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: none;
+      color: #fff;
+      opacity: 0.25;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #secret:hover, #secret:focus {
+      opacity: 0.8;
+    }
+
+    /* Hlavný obsah a karty */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 56px 16px 150px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin: 0.2em 0;
+      text-align: center;
+      color: #ffd9a6;
+    }
+
+    .card {
+      background: rgba(10, 18, 50, 0.88);
+      border: 1px solid #2c4a9a;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .bar {
+      flex: 1;
+      height: 14px;
+      background: #1b2447;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #3a4d96;
+    }
+
+    #oxygen-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #3ac7ff, #7cf0c4);
+      transition: width 0.5s ease, background 0.5s ease;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      line-height: 1.4;
+      margin: 10px 0 14px;
+      font-weight: 600;
+    }
+
+    .answer-btn {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin: 8px 0;
+      padding: 12px 14px;
+      font: inherit;
+      font-size: 1rem;
+      text-align: left;
+      color: #f1f5ff;
+      background: #16245e;
+      border: 2px solid #3a55b8;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      background: #1f3382;
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-btn.correct {
+      background: #14663a;
+      border-color: #5be38f;
+    }
+
+    .answer-btn.wrong {
+      background: #7a1620;
+      border-color: #ff6b6b;
+    }
+
+    #feedback {
+      min-height: 1.6em;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 12px 22px;
+      font: inherit;
+      font-weight: 700;
+      color: #1a0d00;
+      background: #ff9a3c;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #ffb066;
+    }
+
+    .mascot {
+      font-size: 3rem;
+      text-align: center;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .mission-banner {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #3a55b8;
+      box-shadow: 0 0 16px rgba(255, 154, 60, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .ora {
+      color: #9fd6ff;
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    /* Kajuta so svetlami */
+    #cabin {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 110px;
+      z-index: 1;
+      background: linear-gradient(#5a6272, #2e3340);
+      border-top: 4px solid #8b93a5;
+    }
+
+    #lights {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 16px 10px;
+    }
+
+    .light {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2a2f3a;
+      border: 2px solid #111;
+      transition: all 0.4s ease;
+    }
+
+    .light.on {
+      background: #ffe66b;
+      box-shadow: 0 0 14px #ffe66b, 0 0 28px #ffb400;
+    }
+
+    #cabin small {
+      display: block;
+      text-align: center;
+      color: #c9d0e0;
+      font-size: 0.8rem;
+    }
+
+    /* Modálne okno denníka */
+    #log-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #log-modal .card {
+      max-width: 420px;
+      border-color: #ff9a3c;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      #jupiter {
+        width: 100px;
+        height: 100px;
+        right: -25px;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+      .question {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vesmírne pozadie -->
+  <div id="sky">
+    <div id="jupiter"><div id="spot"></div></div>
+    <div id="eyes">👁️ 👁️</div>
+  </div>
+
+  <!-- Tajný denník -->
+  <button id="secret" aria-label="Malá hviezda">✦</button>
+  <div id="log-modal">
+    <div class="card center">
+      <div class="mascot">📜</div>
+      <p><b>Lodný denník – 3. november 2026</b></p>
+      <p>„Niekto to ešte stále sleduje…"</p>
+      <button class="btn" id="close-log">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Hlavná herná plocha -->
+  <main>
+    <h1>🪐 Kies nad Jupiterom</h1>
+
+    <!-- Úvodná obrazovka -->
+    <section class="card" id="start-screen">
+      <div class="center">
+        <img class="mission-banner" src="https://static.wikia.nocookie.net/the-whole-multiverse/images/9/9b/2011_Jupiter_Incident.png/revision/latest?cb=20261130022739" alt="2011 Jupiter Incident">
+      </div>
+      <p class="center"><b>Rok 2011.</b> Päť astronautov NASA letelo k Jupiteru. Na obežnej dráhe sa k nim priblížili tajomné bytosti, Kies, a posádku postupne zničili. Prežil len kapitán Case.</p>
+      <p>Pomôž mu prejsť opusteným plavidlom, nájsť lodné denníky a zistiť, čo sa naozaj stalo. Správna odpoveď rozsvieti svetlo na palube. Zlá odpoveď spotrebuje kyslík a Kies sa priblížia.</p>
+      <p class="ora">🤖 ORA: „Vitaj na palube… Kyslík ti vydrží len chvíľu."</p>
+      <div class="center"><button class="btn" id="start-btn">Spustiť misiu 🚀</button></div>
+    </section>
+
+    <!-- Herná obrazovka -->
+    <section class="card hidden" id="game-screen">
+      <div class="hud">
+        <span id="question-num">1/9</span>
+        <span>🫧 Kyslík</span>
+        <div class="bar"><div id="oxygen-bar"></div></div>
+        <span id="oxygen-text">100%</span>
+      </div>
+      <div class="question" id="question-text"></div>
+      <div id="options-container"></div>
+      <div id="feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Záverečná obrazovka -->
+    <section class="card hidden center" id="end-screen">
+      <div class="mascot" id="end-mascot">🧑‍🚀</div>
+      <h2 id="end-title"></h2>
+      <p id="end-score"></p>
+      <p id="end-result"></p>
+      <button class="btn" id="restart-btn">Hrať znova</button>
+    </section>
+  </main>
+
+  <!-- Spodná lišta kajuty -->
+  <footer id="cabin">
+    <div id="lights"></div>
+    <small>🧑‍🚀 Kajuta lode · každé svetlo = jedna správna odpoveď</small>
+  </footer>
+
+  <script>
+    (() => {
+      // Otázky: [Otázka, Správna odpoveď, Nesprávna 1, Nesprávna 2]
+      const QUESTIONS = [
+        ["Koľko astronautov bolo v misii Jupiter Incident?", "5", "4", "7"],
+        ["Kto prežil útok Kies?", "Kapitán Case", "Inžinierka Nova", "Pilot Speedy"],
+        ["Ako sa volali tvory, ktoré napadli posádku?", "Kies", "Kiwi", "Kosmici"],
+        ["Ktorý rok sa misia odohrala?", "2011", "2026", "1999"],
+        ["Pri ktorej planéte zmizlo spojenie s NASA?", "Jupiter", "Mars", "Saturn"],
+        ["Čo má hráč zhromaždiť, aby odhalil pravdu?", "Zápisy z lodného denníka", "Kamene z Jupitera", "Vesmírne cukríky"],
+        ["Ako sa volá palubný počítač lode?", "ORA", "HAL", "ALEX"],
+        ["Ktorá planéta je najväčšia v slnečnej sústave?", "Jupiter", "Zem", "Venuša"],
+        ["Ktorý sviatok slávime 24. decembra?", "Štedrý deň", "Nový rok", "Veľká noc"]
+      ];
+
+      const TOTAL_QUESTIONS = QUESTIONS.length;
+      const OXYGEN_DAMAGE = 20;
+
+      const $ = (id) => document.getElementById(id);
+
+      let questionOrder = [];
+      let currentIdx = 0;
+      let oxygen = 100;
+      let score = 0;
+      let isLocked = false;
+      let audioCtx = null;
+
+      function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function playSound(freq, duration, type = "sine") {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.value = 0.05;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function initSky() {
+        const sky = $("sky");
+        for (let i = 0; i < 70; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.opacity = 0.3 + Math.random() * 0.6;
+          sky.insertBefore(star, sky.firstChild);
+        }
+      }
+
+      function initLights() {
+        const lightsContainer = $("lights");
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+          const light = document.createElement("div");
+          light.className = "light";
+          lightsContainer.appendChild(light);
+        }
+      }
+
+      function showScreen(screenId) {
+        ["start-screen", "game-screen", "end-screen"].forEach((id) => {
+          $(id).classList.toggle("hidden", id !== screenId);
+        });
+      }
+
+      function updateHUD() {
+        const oxBar = $("oxygen-bar");
+        oxBar.style.width = `${oxygen}%`;
+        $("oxygen-text").textContent = `${oxygen}%`;
+        oxBar.style.background = oxygen <= 40
+          ? "linear-gradient(90deg, #ff5b5b, #ff9a3c)"
+          : "linear-gradient(90deg, #3ac7ff, #7cf0c4)";
+
+        const eyes = $("eyes");
+        const scale = 0.5 + ((100 - oxygen) / 100) * 2.2;
+        eyes.style.transform = `translateX(-50%) scale(${scale})`;
+        eyes.style.opacity = 0.25 + ((100 - oxygen) / 100) * 0.75;
+      }
+
+      function updateLights() {
+        const lights = $("lights").children;
+        for (let i = 0; i < lights.length; i++) {
+          lights[i].classList.toggle("on", i < score);
+        }
+      }
+
+      function renderQuestion() {
+        isLocked = false;
+        const currentQ = QUESTIONS[questionOrder[currentIdx]];
+        const [questionText, correctAnswer, ...wrongAnswers] = currentQ;
+
+        $("question-num").textContent = `${currentIdx + 1}/${TOTAL_QUESTIONS}`;
+        $("question-text").textContent = questionText;
+        $("feedback").textContent = "";
+
+        const optionsBox = $("options-container");
+        optionsBox.innerHTML = "";
+
+        const shuffledOptions = shuffle([correctAnswer, ...wrongAnswers]);
+        shuffledOptions.forEach((optionText) => {
+          const btn = document.createElement("button");
+          btn.className = "answer-btn";
+          btn.type = "button";
+          btn.textContent = optionText;
+          btn.onclick = () => handleAnswer(btn, optionText, correctAnswer);
+          optionsBox.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedBtn, selectedText, correctAnswer) {
+        if (isLocked) return;
+        isLocked = true;
+
+        const allBtns = $("options-container").children;
+        for (let btn of allBtns) {
+          btn.disabled = true;
+          if (btn.textContent === correctAnswer) {
+            btn.classList.add("correct");
+          }
+        }
+
+        const feedback = $("feedback");
+        if (selectedText === correctAnswer) {
+          score++;
+          feedback.textContent = "✅ Správne! Na palube sa rozsvietilo svetlo.";
+          feedback.style.color = "#7cf0a8";
+          playSound(660, 0.15);
+          setTimeout(() => playSound(880, 0.2), 150);
+        } else {
+          selectedBtn.classList.add("wrong");
+          oxygen = Math.max(0, oxygen - OXYGEN_DAMAGE);
+          feedback.textContent = `❌ Zle. Správne je: ${correctAnswer}. Kies sa približujú…`;
+          feedback.style.color = "#ff9a9a";
+          playSound(120, 0.4, "sawtooth");
+        }
+
+        updateLights();
+        updateHUD();
+        setTimeout(nextStep, 1500);
+      }
+
+      function nextStep() {
+        currentIdx++;
+        if (oxygen <= 0 || currentIdx >= TOTAL_QUESTIONS) {
+          endGame();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function endGame() {
+        showScreen("end-screen");
+        const isWin = oxygen > 0;
+
+        $("end-mascot").textContent = isWin ? "🚀" : "👁️";
+        $("end-title").textContent = isWin ? "Misia splnená!" : "Koniec signálu";
+        $("end-score").textContent = `Skóre: ${score} z ${TOTAL_QUESTIONS} · Kyslík: ${oxygen}%`;
+
+        if (isWin) {
+          let rank = "Hodnotenie: Prežil si o vlások 😅";
+          if (score === TOTAL_QUESTIONS) rank = "Hodnotenie: Veliteľ misie 🏅";
+          else if (score >= TOTAL_QUESTIONS - 3) rank = "Hodnotenie: Skúsený astronaut ⭐";
+
+          $("end-result").textContent = `Case sa dostal domov. NASA o misii mlčí, ale ty teraz poznáš pravdu. Kies zostali na Jupiteri… zatiaľ. 🚀 ${rank}`;
+        } else {
+          $("end-result").textContent = "Spojenie sa preťalo. Posledný signál: „Kies sú už tu…“";
+        }
+
+        playSound(isWin ? 523 : 90, 0.5, isWin ? "sine" : "sawtooth");
+      }
+
+      function startGame() {
+        questionOrder = shuffle(QUESTIONS.map((_, i) => i));
+        currentIdx = 0;
+        oxygen = 100;
+        score = 0;
+        isLocked = false;
+
+        updateLights();
+        updateHUD();
+        showScreen("game-screen");
+        renderQuestion();
+      }
+
+      $("start-btn").onclick = startGame;
+      $("restart-btn").onclick = startGame;
+      $("secret").onclick = () => ($("log-modal").style.display = "flex");
+      $("close-log").onclick = () => ($("log-modal").style.display = "none");
+
+      initSky();
+      initLights();
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>

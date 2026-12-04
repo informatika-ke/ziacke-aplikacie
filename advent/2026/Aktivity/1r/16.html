@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>bimbum - Adventná hra</title>
+    <style>
+        :root {
+            --bg-color: #120a2a;
+            --panel-bg: rgba(30, 15, 60, 0.85);
+            --accent-purple: #9b51e0;
+            --accent-fire: #ff5500;
+            --text-color: #f0e6ff;
+            --neon-glow: 0 0 15px rgba(155, 81, 224, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Magické pozadie s ohňami a padajúcimi hviezdami */
+        .sky-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            background: radial-gradient(circle at center, #23114a 0%, #0d061c 100%);
+        }
+
+        .star {
+            position: absolute;
+            background: #7986cb;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) translateX(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) translateX(-50px);
+                opacity: 0;
+            }
+        }
+
+        .fire-particle {
+            position: absolute;
+            bottom: 0;
+            background: radial-gradient(circle, #ff9900, #ff3300);
+            border-radius: 50%;
+            animation: riseUp ease-out infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-80vh) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        /* Hlavný kontajner */
+        .game-container {
+            width: 95%;
+            max-width: 750px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-purple);
+            border-radius: 20px;
+            box-shadow: var(--neon-glow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #ff77ff;
+            text-shadow: 0 0 10px #ff00ff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Aréna s postavami */
+        .arena {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(10, 5, 25, 0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(155, 81, 224, 0.3);
+            position: relative;
+        }
+
+        .character-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 30%;
+            text-align: center;
+        }
+
+        .avatar {
+            font-size: 4rem;
+            transition: transform 0.3s;
+            cursor: pointer;
+            filter: drop-shadow(0 0 8px rgba(255,100,0,0.6));
+        }
+
+        .avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .char-name {
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+
+        .hp-bar {
+            width: 80%;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: #ff3333;
+            width: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .middle-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 35%;
+        }
+
+        .mascot {
+            font-size: 2.5rem;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .mascot-text {
+            font-size: 0.75rem;
+            color: #ffbbff;
+            background: rgba(0,0,0,0.4);
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin-top: 4px;
+            text-align: center;
+            min-height: 28px;
+        }
+
+        /* Titulky / Dialógové okno dole v aréne alebo pod ňou */
+        .dialogue-box {
+            width: 100%;
+            background: rgba(15, 5, 30, 0.9);
+            border: 1px dashed var(--accent-fire);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 1.05rem;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 10px rgba(255,85,0,0.2);
+        }
+
+        /* Ovládacie prvky hry */
+        .controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            height: 48px;
+            background: rgba(20, 10, 35, 0.9);
+            border: 2px solid var(--accent-purple);
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-fire);
+            box-shadow: 0 0 10px rgba(255,85,0,0.5);
+        }
+
+        button.action-btn {
+            height: 48px;
+            padding: 0 24px;
+            background: linear-gradient(135deg, var(--accent-fire), #ff0055);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255,85,0,0.4);
+            transition: transform 0.1s, filter 0.2s;
+        }
+
+        button.action-btn:active {
+            transform: scale(0.95);
+        }
+
+        button.action-btn:hover {
+            filter: brightness(1.2);
+        }
+
+        .stats-info {
+            font-size: 0.9rem;
+            color: #bfa1ff;
+            margin-bottom: 10px;
+        }
+
+        /* Skryté/overlay prekvapenie - mimon */
+        #minion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .minion-dancing {
+            font-size: 6rem;
+            animation: danceAround 1s infinite alternate ease-in-out;
+        }
+
+        @keyframes danceAround {
+            0% { transform: rotate(-20deg) scale(1); }
+            100% { transform: rotate(20deg) scale(1.2); }
+        }
+
+        .close-minion {
+            margin-top: 20px;
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Ohnivá guľa animácia */
+        .fireball {
+            position: absolute;
+            font-size: 2rem;
+            animation: shootFire 0.6s linear forwards;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes shootFire {
+            0% { left: 20%; opacity: 1; transform: scale(0.5); }
+            100% { left: 75%; opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Reset / Restart tlačidlo pre koniec hry */
+        .restart-btn {
+            display: none;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #00b0ff, #7986cb);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sky-bg" id="skyBg"></div>
+
+    <div class="game-container">
+        <h1>Bimbum 🎮</h1>
+        
+        <div class="arena" id="arena">
+            <!-- Eduard (Hráč / Hlavná postava) -->
+            <div class="character-box">
+                <div class="avatar" id="eduardAvatar" title="Eduard - Oheň a sila">🔥🗿</div>
+                <div class="char-name">Eduard</div>
+                <div class="hp-bar"><div class="hp-fill" id="eduardHp"></div></div>
+            </div>
+
+            <!-- Maskot / Nigor -->
+            <div class="middle-info">
+                <div class="mascot" id="mascot" title="Klikni na Grinchovo oko pre tajomstvo!">🐒</div>
+                <div class="mascot-text" id="mascotText">Nigor: Priprav sa, botko!</div>
+            </div>
+
+            <!-- Grinch -->
+            <div class="character-box">
+                <div class="avatar" id="grinchAvatar" title="Grinch (klikni na oko!)">🦹‍♂️</div>
+                <div class="char-name">Grinch</div>
+                <div class="hp-bar"><div class="hp-fill" id="grinchHp"></div></div>
+            </div>
+        </div>
+
+        <!-- Titulky -->
+        <div class="dialogue-box" id="dialogueBox">
+            Myslím si celé číslo od 1 do 20. Poďme na to! Tipni si prvé číslo.
+        </div>
+
+        <div class="stats-info" id="statsInfo">Pokusy: 0</div>
+
+        <!-- Ovládanie -->
+        <div class="controls" id="controlsArea">
+            <input type="number" id="guessInput" min="1" max="20" placeholder="1 - 20">
+            <button class="action-btn" id="guessBtn" onclick="makeGuess()">Tipnúť</button>
+        </div>
+
+        <button class="action-btn restart-btn" id="restartBtn" onclick="initGame()">Hrať znova</button>
+    </div>
+
+    <!-- Tajné prekvapenie Mimoň -->
+    <div id="minion-overlay" onclick="closeMinion()">
+        <div class="minion-dancing">🍌🩲🕺</div>
+        <div style="color: yellow; font-size: 1.5rem; margin-top: 10px; font-weight: bold;">Tajný Mimoň v trenkách!</div>
+        <button class="close-minion">Zavrieť</button>
+    </div>
+
+    <script>
+        // Generovanie pozadia (hviezdy a ohne)
+        const skyBg = document.getElementById('skyBg');
+        for (let i = 0; i < 25; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = (2 + Math.random() * 3) + 's';
+            star.style.animationDelay = (Math.random() * 2) + 's';
+            skyBg.appendChild(star);
+        }
+
+        for (let i = 0; i < 15; i++) {
+            const fire = document.createElement('div');
+            fire.className = 'fire-particle';
+            fire.style.left = Math.random() * 100 + '%';
+            fire.style.width = (4 + Math.random() * 6) + 'px';
+            fire.style.height = fire.style.width;
+            fire.style.animationDuration = (3 + Math.random() * 3) + 's';
+            fire.style.animationDelay = (Math.random() * 4) + 's';
+            skyBg.appendChild(fire);
+        }
+
+        // Herná logika
+        let secretNumber = 0;
+        let attempts = 0;
+        let gameOver = false;
+        let grinchLife = 100;
+
+        const dialogueBox = document.getElementById('dialogueBox');
+        const guessInput = document.getElementById('guessInput');
+        const statsInfo = document.getElementById('statsInfo');
+        const guessBtn = document.getElementById('guessBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const controlsArea = document.getElementById('controlsArea');
+        const grinchHp = document.getElementById('grinchHp');
+        const eduardHp = document.getElementById('eduardHp');
+        const mascotText = document.getElementById('mascotText');
+
+        const mascotRemarks = [
+            "Nigor: Dnes ti to moc nepáli...",
+            "Nigor: To bolo úplne vedľa, bot.",
+            "Nigor: Grinch sa na tvojich pokusoch smeje!",
+            "Nigor: Vieš vôbec počítať do 20?",
+            "Nigor: Eduard maká, ale ty zatial slabo."
+        ];
+
+        function initGame() {
+            secretNumber = Math.floor(Math.random() * 20) + 1;
+            attempts = 0;
+            grinchLife = 100;
+            gameOver = false;
+            
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessBtn.disabled = false;
+            restartBtn.style.display = 'none';
+            controlsArea.style.display = 'flex';
+            
+            grinchHp.style.width = '100%';
+            eduardHp.style.width = '100%';
+            
+            dialogueBox.innerHTML = "Eduard je pripravený! Myslím si číslo od 1 do 20. Zadaj svoj prvý tip.";
+            statsInfo.innerHTML = "Pokusy: 0";
+            mascotText.innerHTML = "Nigor: Priprav sa, botko!";
+        }
+
+        function makeGuess() {
+            if (gameOver) return;
+
+            const val = guessInput.value.trim();
+            
+            // Ošetrenie nesprávnych vstupov
+            if (val === "" || isNaN(val)) {
+                dialogueBox.innerHTML = "⚠️ Zadaj platné celé číslo!";
+                mascotText.innerHTML = "Nigor: Nevieš písať čísla, či čo?";
+                return;
+            }
+
+            const guess = parseInt(val, 10);
+
+            if (guess < 1 || guess > 20) {
+                dialogueBox.innerHTML = "⚠️ Číslo musí byť v rozsahu od 1 do 20!";
+                mascotText.innerHTML = "Nigor: Mimo rozsahu, úplný noob!";
+                return;
+            }
+
+            attempts++;
+            statsInfo.innerHTML = "Pokusy: " + attempts;
+            guessInput.value = '';
+            guessInput.focus();
+
+            // Uberanie života Grinchovi pri každom tipe (damage)
+            grinchLife = Math.max(0, grinchLife - 15);
+            grinchHp.style.width = grinchLife + '%';
+
+            if (guess === secretNumber) {
+                // Výhra
+                gameOver = true;
+                dialogueBox.innerHTML = "🔥 Roztocil si to bejby! Vyhra: rosekal si Grincha si baller😎";
+                mascotText.innerHTML = "Nigor: No tak dobre, dneska si to dal.";
+                grinchHp.style.width = '0%';
+                
+                // Eduardova božia sila - ohnivá guľa na Grincha
+                throwFireball();
+
+                controlsArea.style.display = 'none';
+                restartBtn.style.display = 'block';
+            } else if (guess < secretNumber) {
+                // Príliš málo
+                dialogueBox.innerHTML = "Tipol si malo ty bot. Skús väčšie číslo!";
+                mascotText.innerHTML = mascotRemarks[Math.floor(Math.random() * mascotRemarks.length)];
+            } else {
+                // Príliš veľa
+                dialogueBox.innerHTML = "Prestrelil si to noobko. Skús menšie číslo!";
+                mascotText.innerHTML = mascotRemarks[Math.floor(Math.random() * mascotRemarks.length)];
+            }
+        }
+
+        // Enter klávesa pre odoslanie
+        guessInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                makeGuess();
+            }
+        });
+
+        // Ohnivá guľa animácia pri výhre
+        function throwFireball() {
+            const arena = document.getElementById('arena');
+            const fb = document.createElement('div');
+            fb.className = 'fireball';
+            fb.innerHTML = '🔥';
+            fb.style.top = '40%';
+            arena.appendChild(fb);
+            setTimeout(() => {
+                fb.remove();
+            }, 600);
+        }
+
+        // Tajné prekvapenie kliknutím na Grinchovo oko / avatara
+        const grinchAvatar = document.getElementById('grinchAvatar');
+        const minionOverlay = document.getElementById('minion-overlay');
+
+        grinchAvatar.addEventListener('click', () => {
+            minionOverlay.style.display = 'flex';
+        });
+
+        function closeMinion() {
+            minionOverlay.style.display = 'none';
+        }
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

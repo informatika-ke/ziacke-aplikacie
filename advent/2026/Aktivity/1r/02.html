@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nájdi ma - Vianočné pexeso</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.85);
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --card-back: linear-gradient(135deg, #1e3a8a, #0284c7);
+            --card-back-border: #93c5fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 15px;
+        }
+
+        /* Padajúci sneh */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: #ffffff;
+            font-size: 1rem;
+            user-select: none;
+            z-index: 1000;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) translateX(20px);
+                opacity: 0.2;
+            }
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .story {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(147, 197, 253, 0.2);
+        }
+
+        /* Mriežka pexesa (16 kartičiek = 4x4) */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            aspect-ratio: 1;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background-color: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.4s ease;
+            transform-style: preserve-3d;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        /* Zadná strana: svetlomodrá so striebornou vločkou */
+        .card-back {
+            background: var(--card-back);
+            border: 2px solid var(--card-back-border);
+            color: #ffffff;
+            font-size: 1.8rem;
+        }
+
+        /* Predná strana (odhalený symbol) */
+        .card-front {
+            background: #ffffff;
+            color: #0f172a;
+            transform: rotateY(180deg);
+            font-size: 2rem;
+            border: 2px solid var(--accent-color);
+        }
+
+        .card.matched .card-front {
+            background: #d1fae5;
+            border-color: #34d399;
+        }
+
+        /* Tlačidlo */
+        .btn {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 44px;
+            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #7dd3fc;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Modálne okno výhry */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-color);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            animation: scaleUp 0.3s ease;
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); }
+            to { transform: scale(1); }
+        }
+
+        .modal-content h2 {
+            color: #34d399;
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            color: #e2e8f0;
+        }
+
+        /* Responzivita pre menšie obrazovky */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 12px;
+            }
+            h1 {
+                font-size: 1.3rem;
+            }
+            .story {
+                font-size: 0.8rem;
+            }
+            .grid {
+                gap: 8px;
+            }
+            .card-back {
+                font-size: 1.4rem;
+            }
+            .card-front {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <header>
+            <h1>🎄 Nájdi ma</h1>
+            <p class="story">Santa stratil svojich pomocníkov, potrebuje ich nájsť čo najskôr a zachrániť Vianoce!</p>
+        </header>
+
+        <div class="stats">
+            <span id="pairs-count">Nájdené páry: 0 / 8</span>
+            <span id="tries-count">Pokusy: 0</span>
+        </div>
+
+        <div class="grid" id="game-grid"></div>
+
+        <button class="btn" id="restart-btn" style="display: none;">Hrať znova</button>
+    </div>
+
+    <!-- Výherné okno -->
+    <div class="modal" id="win-modal">
+        <div class="modal-content">
+            <h2>Zachránil si Vianoce! Gratulent</h2>
+            <p id="final-stats"></p>
+            <button class="btn" id="modal-restart-btn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        // 12 dostupných symbolov zo zadania, vyberieme 8 pre pexeso
+        const availableSymbols = ['🎅', '🤶', '🧑‍🎄', '🎁', '❄️', '⛄', '🦌', '🔔', '🕯️', '🌟', '🧦', '🎄'];
+        
+        const gridElement = document.getElementById('game-grid');
+        const pairsCountElement = document.getElementById('pairs-count');
+        const triesCountElement = document.getElementById('tries-count');
+        const restartBtn = document.getElementById('restart-btn');
+        const winModal = document.getElementById('win-modal');
+        const finalStatsElement = document.getElementById('final-stats');
+        const modalRestartBtn = document.getElementById('modal-restart-btn');
+
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let tries = 0;
+        let isLocked = false;
+        let gameStarted = false;
+
+        // Funkcia na zamiešanie poľa
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Inicializácia hry
+        function initGame() {
+            gridElement.innerHTML = '';
+            winModal.classList.remove('show');
+            restartBtn.style.display = 'block';
+            flippedCards = [];
+            matchedPairs = 0;
+            tries = 0;
+            isLocked = false;
+            gameStarted = false;
+            updateStats();
+
+            // Vyber 8 náhodných symbolov a sprav z nich páry (16 kartičiek)
+            const shuffledSymbols = shuffle([...availableSymbols]).slice(0, 8);
+            const gameSymbols = shuffle([...shuffledSymbols, ...shuffledSymbols]);
+
+            gameSymbols.forEach((symbol, index) => {
+                const card = document.createElement('button');
+                card.classList.add('card');
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-back">❄️</div>
+                        <div class="card-front">${symbol}</div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => flipCard(card));
+                gridElement.appendChild(card);
+            });
+        }
+
+        // Otočenie kartičky
+        function flipCard(card) {
+            if (isLocked) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                tries++;
+                updateStats();
+                checkMatch();
+            }
+        }
+
+        // Kontrola zhody
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const match = card1.dataset.symbol === card2.dataset.symbol;
+
+            if (match) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                flippedCards = [];
+                updateStats();
+
+                // Tajné prekvapenie: padajúci sneh po správnej dvojici
+                createSnowEffect();
+
+                if (matchedPairs === 8) {
+                    endGame();
+                }
+            } else {
+                isLocked = true;
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                    isLocked = false;
+                }, 1000); // Pauza 1 sekunda pred zakrytím rozdielnych kariet
+            }
+        }
+
+        // Aktualizácia štatistík
+        function updateStats() {
+            pairsCountElement.textContent = `Nájdené páry: ${matchedPairs} / 8`;
+            triesCountElement.textContent = `Pokusy: ${tries}`;
+        }
+
+        // Ukončenie hry / Výhra
+        function endGame() {
+            finalStatsElement.textContent = `Dokončil si hru na ${tries} pokusov.`;
+            winModal.classList.add('show');
+            startContinuousSnow();
+        }
+
+        // Efekt padajúceho snehu pri správnej dvojici
+        function createSnowEffect() {
+            for (let i = 0; i < 15; i++) {
+                createSingleSnowflake();
+            }
+        }
+
+        function createSingleSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.textContent = '❄';
+            snowflake.style.left = Math.random() * window.innerWidth + 'px';
+            snowflake.style.top = '-10px';
+            snowflake.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+            
+            const duration = Math.random() * 2 + 1.5;
+            snowflake.style.animation = `fall ${duration}s linear forwards`;
+            
+            document.body.appendChild(snowflake);
+            setTimeout(() => snowflake.remove(), duration * 1000);
+        }
+
+        // Snehové vločky pri výhre
+        function startContinuousSnow() {
+            const snowInterval = setInterval(() => {
+                if (!winModal.classList.contains('show')) {
+                    clearInterval(snowInterval);
+                    return;
+                }
+                createSingleSnowflake();
+            }, 200);
+        }
+
+        // Event listenery na tlačidlá
+        restartBtn.addEventListener('click', initGame);
+        modalRestartBtn.addEventListener('click', initGame);
+
+        // Spustenie hry pri načítaní
+        initGame();
+    </script>
+</body>
+</html>

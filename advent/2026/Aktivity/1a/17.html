@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uhádni číslo pre myš</title>
+  <style>
+    :root {
+      --bg-apricot: #ffdfc2;
+      --bg-apricot-dark: #f7c59f;
+      --card-bg: #fffaf5;
+      --text-main: #2d1e17;
+      --text-muted: #5c4337;
+      --accent-red: #c62828;
+      --accent-red-hover: #a61c1c;
+      --accent-green: #2e7d32;
+      --accent-gold: #f59e0b;
+      --border-soft: #e6c2a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #ffe9d6 0%, var(--bg-apricot) 60%, var(--bg-apricot-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Preblikávajúce vianočné žlté svetielka na pozadí */
+    .lights-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .light-bulb {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffe600;
+      box-shadow: 0 0 12px 4px rgba(255, 230, 0, 0.8), 0 0 24px 8px rgba(255, 196, 0, 0.45);
+      animation: twinkle 2.4s infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0.35; transform: scale(0.9); }
+    }
+
+    /* Hlavný kontajner hry */
+    .game-card {
+      position: relative;
+      z-index: 2;
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-soft);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(92, 67, 55, 0.16);
+      max-width: 540px;
+      width: 100%;
+      padding: 24px 22px 28px;
+      text-align: center;
+      margin-bottom: 130px; /* Priestor pre maskota na mobiloch */
+    }
+
+    @media (min-width: 860px) {
+      .game-card {
+        margin-bottom: 20px;
+      }
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      color: var(--accent-red);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .story-box {
+      background: #fff1e3;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      border: 1px solid #f0d2b8;
+    }
+
+    /* Ukazovateľ postupu 3 čísel */
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f2e0d0;
+      border: 2px solid #d4b094;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .step-badge.active {
+      background: #ffe082;
+      border-color: var(--accent-gold);
+      color: var(--text-main);
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .step-badge.done {
+      background: var(--accent-green);
+      border-color: #1b5e20;
+      color: #ffffff;
+    }
+
+    /* Vianočný veniec s číslom */
+    .wreath-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wreath-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+    }
+
+    .secret-number {
+      position: absolute;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--accent-red);
+      background: #fffaf5;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--accent-gold);
+      user-select: none;
+    }
+
+    /* Stav pokusov */
+    .attempts-info {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .attempts-hearts {
+      display: inline-block;
+      margin-left: 6px;
+      letter-spacing: 3px;
+    }
+
+    /* Ovládacie prvky */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"] {
+      width: 130px;
+      min-height: 48px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #c99e7d;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.18);
+    }
+
+    button {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-red-hover);
+    }
+
+    .btn-primary:disabled {
+      background-color: #b8a398;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #1b5e20;
+    }
+
+    /* Hlášky a nápovedy */
+    .message-box {
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f7ece1;
+      color: var(--text-main);
+      border: 1px solid #e3cbb6;
+      line-height: 1.4;
+    }
+
+    .msg-high {
+      background: #ffebee;
+      border-color: #ef9a9a;
+      color: #9b1c1c;
+    }
+
+    .msg-low {
+      background: #e3f2fd;
+      border-color: #90caf9;
+      color: #0d47a1;
+    }
+
+    .msg-win {
+      background: #e8f5e9;
+      border-color: #a5d6a7;
+      color: #1b5e20;
+    }
+
+    .msg-error {
+      background: #fff3e0;
+      border-color: #ffcc80;
+      color: #b25000;
+    }
+
+    /* Tajné prekvapenie - perník */
+    .gingerbread-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      background: linear-gradient(135deg, #fff8e1, #ffecb3);
+      border: 2px dashed #d97706;
+      border-radius: 14px;
+      color: #78350f;
+      font-weight: 700;
+      animation: popIn 0.45s ease;
+    }
+
+    .gingerbread-banner.visible {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Záverečná karta */
+    .final-celebration {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #e8f5e9;
+      border: 2px solid var(--accent-green);
+      border-radius: 16px;
+      color: #1b5e20;
+    }
+
+    .final-celebration h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .history-line {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Maskot v pravom dolnom rohu: biela myš s červenou čiapkou a brmbolcom mieša červený hrnček s bielymi bodkami a pariacou sa čokoládou */
+    .mascot-corner {
+      position: fixed;
+      right: 12px;
+      bottom: 8px;
+      width: 175px;
+      height: 165px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    @media (min-width: 600px) {
+      .mascot-corner {
+        width: 220px;
+        height: 205px;
+        right: 20px;
+        bottom: 14px;
+      }
+    }
+
+    .steam {
+      animation: rise 2.6s infinite ease-in-out;
+      transform-origin: center;
+    }
+
+    .steam-2 {
+      animation-delay: 0.9s;
+    }
+
+    .steam-3 {
+      animation-delay: 1.7s;
+    }
+
+    @keyframes rise {
+      0% { opacity: 0; transform: translateY(4px) scale(0.95); }
+      50% { opacity: 0.85; transform: translateY(-6px) scale(1.03); }
+      100% { opacity: 0; transform: translateY(-15px) scale(1.08); }
+    }
+
+    .spoon-stir {
+      animation: stir 2s infinite ease-in-out;
+      transform-origin: 125px 125px;
+    }
+
+    @keyframes stir {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(7deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preblikávajúce vianočné žlté svetielka -->
+  <div class="lights-container" id="lightsContainer" aria-hidden="true"></div>
+
+  <!-- Hlavná herná karta -->
+  <main class="game-card">
+    <h1>🎄 Uhádni číslo pre myš 🐭</h1>
+    <div class="story-box">
+      Treba uhádnuť <strong>3-krát za sebou</strong> číslo (od <strong>1 do 50</strong>) ukrývajúce sa pod vianočným vencom. Na jedno číslo máš <strong>7 pokusov</strong>. Musíš pre myš 3-krát za sebou uhádnuť číslo, aby mohla upiecť vianočný koláč!
+    </div>
+
+    <!-- Postup 1 až 3 -->
+    <div class="progress-bar" id="progressBar" aria-label="Postup hádania">
+      <div class="step-badge active" id="step-1">1</div>
+      <div class="step-badge" id="step-2">2</div>
+      <div class="step-badge" id="step-3">3</div>
+    </div>
+
+    <!-- Vianočný veniec -->
+    <div class="wreath-wrapper">
+      <svg class="wreath-svg" viewBox="0 0 140 140" aria-hidden="true">
+        <!-- veniec -->
+        <circle cx="70" cy="70" r="48" fill="none" stroke="#1b5e20" stroke-width="26"/>
+        <circle cx="70" cy="70" r="48" fill="none" stroke="#2e7d32" stroke-width="18" stroke-dasharray="7 4"/>
+        <circle cx="70" cy="70" r="48" fill="none" stroke="#43a047" stroke-width="8" stroke-dasharray="3 6"/>
+        <!-- červené bobuľky -->
+        <g fill="#d32f2f" stroke="#8e0000" stroke-width="1">
+          <circle cx="70" cy="22" r="4"/><circle cx="104" cy="36" r="4"/><circle cx="118" cy="70" r="4"/>
+          <circle cx="104" cy="104" r="4"/><circle cx="36" cy="104" r="4"/><circle cx="22" cy="70" r="4"/>
+          <circle cx="36" cy="36" r="4"/>
+        </g>
+        <!-- mašľa -->
+        <g transform="translate(70 120)">
+          <path d="M0 0 L-20 -9 L-20 11 Z" fill="#c62828"/>
+          <path d="M0 0 L20 -9 L20 11 Z" fill="#c62828"/>
+          <path d="M-4 8 L-12 24 L-5 21 Z" fill="#a61c1c"/>
+          <path d="M4 8 L12 24 L5 21 Z" fill="#a61c1c"/>
+          <circle cx="0" cy="1" r="5" fill="#e53935"/>
+        </g>
+      </svg>
+      <div class="secret-number" id="secretNumber">?</div>
+    </div>
+
+    <div class="attempts-info">
+      Pokusy: <span class="attempts-hearts" id="attemptsHearts"></span>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="guessInput" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="1–50" autocomplete="off" aria-label="Tvoj tip">
+      <button class="btn-primary" id="guessBtn" type="button">Hádaj</button>
+    </div>
+
+    <div class="message-box" id="messageBox" role="status" aria-live="polite">Napíš číslo od 1 do 50 a stlač Hádaj.</div>
+
+    <button class="btn-secondary" id="nextBtn" type="button" style="display:none;">Ďalšie číslo ➜</button>
+
+    <div class="gingerbread-banner" id="gingerbreadBanner">
+      <span style="font-size:1.8rem;">🍪</span>
+      <span>Tajné prekvapenie: uhádla si na prvý pokus! Myš ti dáva voňavý perník!</span>
+    </div>
+
+    <div class="final-celebration" id="finalCelebration">
+      <h2>🎉 Hotovo! Koláč sa pečie! 🎂</h2>
+      <p>Uhádla si všetky 3 čísla za sebou. Myš ti ďakuje a pozýva ťa na vianočný koláč!</p>
+      <button class="btn-secondary" id="restartWinBtn" type="button">Hrať znova</button>
+    </div>
+
+    <div class="history-line" id="historyLine"></div>
+  </main>
+
+  <!-- Maskot: myš s čiapkou mieša horúcu čokoládu -->
+  <div class="mascot-corner" aria-hidden="true">
+    <svg viewBox="0 0 220 205" width="100%" height="100%">
+      <!-- chvost -->
+      <path d="M40 150 C10 150 8 115 28 108" fill="none" stroke="#f4b6b6" stroke-width="5" stroke-linecap="round"/>
+      <!-- telo -->
+      <ellipse cx="85" cy="150" rx="48" ry="42" fill="#ffffff" stroke="#cfcfcf" stroke-width="2"/>
+      <!-- uši -->
+      <circle cx="52" cy="72" r="20" fill="#ffffff" stroke="#cfcfcf" stroke-width="2"/>
+      <circle cx="52" cy="72" r="12" fill="#f9c6c6"/>
+      <circle cx="118" cy="72" r="20" fill="#ffffff" stroke="#cfcfcf" stroke-width="2"/>
+      <circle cx="118" cy="72" r="12" fill="#f9c6c6"/>
+      <!-- hlava -->
+      <ellipse cx="85" cy="92" rx="38" ry="34" fill="#ffffff" stroke="#cfcfcf" stroke-width="2"/>
+      <!-- čiapka -->
+      <path d="M50 74 Q85 20 120 74 Q85 64 50 74 Z" fill="#d32f2f" stroke="#8e0000" stroke-width="2"/>
+      <rect x="48" y="70" width="74" height="12" rx="6" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+      <circle cx="88" cy="30" r="9" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+      <!-- oči, nos, ústa -->
+      <circle cx="70" cy="96" r="4" fill="#2d1e17"/>
+      <circle cx="100" cy="96" r="4" fill="#2d1e17"/>
+      <circle cx="85" cy="108" r="5" fill="#f08a8a"/>
+      <path d="M77 116 Q85 123 93 116" fill="none" stroke="#2d1e17" stroke-width="2" stroke-linecap="round"/>
+      <!-- fúzy -->
+      <g stroke="#9e9e9e" stroke-width="1.2" stroke-linecap="round">
+        <path d="M62 108 L40 103"/><path d="M62 112 L40 115"/>
+        <path d="M108 108 L130 103"/><path d="M108 112 L130 115"/>
+      </g>
+      <!-- para -->
+      <g fill="none" stroke="#bdbdbd" stroke-width="4" stroke-linecap="round">
+        <path class="steam" d="M140 110 Q134 100 141 92"/>
+        <path class="steam steam-2" d="M158 110 Q152 100 159 92"/>
+        <path class="steam steam-3" d="M176 110 Q170 100 177 92"/>
+      </g>
+      <!-- lyžica -->
+      <g class="spoon-stir">
+        <rect x="123" y="82" width="5" height="58" rx="2.5" fill="#8d6e63" transform="rotate(8 125 125)"/>
+      </g>
+      <!-- hrnček -->
+      <path d="M130 124 H190 V160 Q190 184 160 184 Q130 184 130 160 Z" fill="#d32f2f" stroke="#8e0000" stroke-width="2"/>
+      <path d="M190 134 Q210 134 210 152 Q210 168 188 166" fill="none" stroke="#d32f2f" stroke-width="6"/>
+      <ellipse cx="160" cy="124" rx="30" ry="6" fill="#5d3a29"/>
+      <g fill="#ffffff">
+        <circle cx="145" cy="146" r="3"/><circle cx="160" cy="156" r="3"/><circle cx="175" cy="146" r="3"/>
+        <circle cx="152" cy="168" r="3"/><circle cx="168" cy="168" r="3"/>
+      </g>
+      <!-- labky -->
+      <circle cx="122" cy="140" r="9" fill="#ffffff" stroke="#cfcfcf" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      var TOTAL_ROUNDS = 3;
+      var MAX_ATTEMPTS = 7;
+      var MIN = 1, MAX = 50;
+
+      var round, attempts, secret, firstTry, roundOver, gameOver, history;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var input = $('guessInput');
+      var guessBtn = $('guessBtn');
+      var nextBtn = $('nextBtn');
+      var msg = $('messageBox');
+      var secretEl = $('secretNumber');
+      var heartsEl = $('attemptsHearts');
+      var banner = $('gingerbreadBanner');
+      var finalBox = $('finalCelebration');
+      var historyEl = $('historyLine');
+
+      // Svetielka na pozadí
+      (function makeLights() {
+        var box = $('lightsContainer');
+        for (var i = 0; i < 28; i++) {
+          var b = document.createElement('div');
+          b.className = 'light-bulb';
+          b.style.left = (Math.random() * 98) + '%';
+          b.style.top = (Math.random() * 96) + '%';
+          b.style.animationDelay = (Math.random() * 2.4).toFixed(2) + 's';
+          b.style.animationDuration = (1.8 + Math.random() * 1.8).toFixed(2) + 's';
+          box.appendChild(b);
+        }
+      })();
+
+      function randomSecret() {
+        return Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+      }
+
+      function setMessage(text, cls) {
+        msg.textContent = text;
+        msg.className = 'message-box' + (cls ? ' ' + cls : '');
+      }
+
+      function renderHearts() {
+        var s = '';
+        for (var i = 0; i < MAX_ATTEMPTS; i++) s += i < attempts ? '❤️' : '🖤';
+        heartsEl.textContent = s;
+      }
+
+      function renderSteps() {
+        for (var i = 1; i <= TOTAL_ROUNDS; i++) {
+          var el = $('step-' + i);
+          el.className = 'step-badge';
+          if (i < round || (i === round && roundOver && !gameOver)) el.classList.add('done');
+          else if (i === round) el.classList.add('active');
+        }
+      }
+
+      function setInputEnabled(on) {
+        input.disabled = !on;
+        guessBtn.disabled = !on;
+      }
+
+      function startRound() {
+        attempts = MAX_ATTEMPTS;
+        secret = randomSecret();
+        firstTry = true;
+        roundOver = false;
+        secretEl.textContent = '?';
+        banner.classList.remove('visible');
+        nextBtn.style.display = 'none';
+        input.value = '';
+        setInputEnabled(true);
+        renderHearts();
+        renderSteps();
+        setMessage('Číslo ' + round + ' z ' + TOTAL_ROUNDS + ': napíš číslo od ' + MIN + ' do ' + MAX + '.');
+        input.focus();
+      }
+
+      function newGame() {
+        round = 1;
+        gameOver = false;
+        history = [];
+        finalBox.style.display = 'none';
+        historyEl.textContent = '';
+        startRound();
+      }
+
+      function renderHistory() {
+        historyEl.textContent = history.length ? 'Tvoje tipy v tomto kole: ' + history.join(', ') : '';
+      }
+
+      var roundGuesses = [];
+
+      function guess() {
+        if (roundOver || gameOver) return;
+
+        var raw = input.value.trim();
+        if (!/^\d+$/.test(raw)) {
+          setMessage('Zadaj celé číslo od ' + MIN + ' do ' + MAX + '.', 'msg-error');
+          input.focus();
+          return;
+        }
+        var n = parseInt(raw, 10);
+        if (n < MIN || n > MAX) {
+          setMessage('Číslo musí byť od ' + MIN + ' do ' + MAX + '.', 'msg-error');
+          input.focus();
+          return;
+        }
+
+        roundGuesses.push(n);
+        history = roundGuesses;
+        renderHistory();
+
+        if (n === secret) {
+          roundOver = true;
+          secretEl.textContent = secret;
+          setInputEnabled(false);
+          renderSteps();
+          if (firstTry) banner.classList.add('visible');
+
+          if (round === TOTAL_ROUNDS) {
+            setMessage('Správne! Číslo bolo ' + secret + '. 🎉', 'msg-win');
+            finalBox.style.display = 'block';
+            nextBtn.style.display = 'none';
+          } else {
+            setMessage('Správne! Číslo bolo ' + secret + '. 🎉 Pokračuj ďalej!', 'msg-win');
+            nextBtn.style.display = 'inline-block';
+            nextBtn.focus();
+          }
+          return;
+        }
+
+        firstTry = false;
+        attempts--;
+        renderHearts();
+
+        if (attempts <= 0) {
+          roundOver = true;
+          gameOver = true;
+          secretEl.textContent = secret;
+          setInputEnabled(false);
+          setMessage('Škoda, pokusy sa minuli. Číslo bolo ' + secret + '. Začni znova od 1. čísla.', 'msg-high');
+          nextBtn.textContent = 'Skúsiť znova ↻';
+          nextBtn.style.display = 'inline-block';
+          nextBtn.focus();
+          return;
+        }
+
+        if (n > secret) {
+          setMessage('Príliš veľa! Skús menšie číslo. ⬇️', 'msg-high');
+        } else {
+          setMessage('Príliš málo! Skús väčšie číslo. ⬆️', 'msg-low');
+        }
+        input.value = '';
+        input.focus();
+      }
+
+      nextBtn.addEventListener('click', function () {
+        if (gameOver) {
+          nextBtn.textContent = 'Ďalšie číslo ➜';
+          roundGuesses = [];
+          newGame();
+        } else {
+          round++;
+          roundGuesses = [];
+          historyEl.textContent = '';
+          startRound();
+        }
+      });
+
+      $('restartWinBtn').addEventListener('click', function () {
+        roundGuesses = [];
+        newGame();
+      });
+
+      guessBtn.addEventListener('click', guess);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); guess(); }
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Matematický tipák 🎲</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 1rem;
+    font-family: system-ui, sans-serif;
+    background: #7a2a1e; /* teplá červená základ */
+    color: #e8d2a6; /* jemná zlatá farba textu */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    user-select: none;
+  }
+  main {
+    background: #a83f26; /* trochu svetlejšia červená */
+    border-radius: 1rem;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 
+      0 0 10px #c49c44, 
+      0 0 20px #c49c44 inset;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.7rem;
+    margin-bottom: 0.2rem;
+  }
+  .subtitle {
+    font-size: 1rem;
+    margin: 0.2rem 0 1.2rem 0;
+    font-weight: 600;
+  }
+  .mascot {
+    font-size: 3rem;
+    margin-bottom: 0.8rem;
+  }
+
+  label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+  }
+  input[type="number"] {
+    width: 100%;
+    font-size: 1.3rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 0.5rem;
+    border: none;
+    outline: none;
+    -moz-appearance: textfield;
+    background: #c96e4a;
+    color: #3a0d00;
+    font-weight: 700;
+    text-align: center;
+    box-shadow:
+      inset 0 0 8px #923a20;
+    margin-bottom: 1rem;
+  }
+  input[type=number]::-webkit-inner-spin-button, 
+  input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none; 
+    margin: 0; 
+  }
+
+  button {
+    background: #b5311b;
+    border: 3px solid #c49c44;
+    color: #e8d2a6;
+    font-size: 1.4rem;
+    font-weight: 700;
+    padding: 0.75rem 1.3rem;
+    border-radius: 0.7rem;
+    cursor: pointer;
+    box-shadow:
+      0 5px 0 #7e2210,
+      inset 0 2px 6px #e8d2a6;
+    width: 100%;
+    max-width: none;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  button:hover,
+  button:focus {
+    background: #e33b21;
+    outline: none;
+  }
+  button:active {
+    box-shadow:
+      inset 0 3px 5px #7e2210;
+    transform: translateY(1px);
+  }
+
+  .message {
+    min-height: 72px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1.3rem;
+    line-height: 1.3;
+    user-select: text;
+  }
+  .attempts {
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .footer-note {
+    margin-top: 1.8rem;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #dabc6a;
+  }
+
+  /* Responsive and touch-friendly */
+  @media (max-width: 480px) {
+    body {
+      padding: 0.8rem;
+    }
+    main {
+      padding: 1rem;
+    }
+    button {
+      font-size: 1.2rem;
+      padding: 0.7rem 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+<main role="main" aria-label="Hra Hádaj číslo - zima a matematika">
+  <h1>Matematický tipák 🎲</h1>
+  <div class="subtitle">Píšeme písomku z matiky</div>
+  <div class="mascot" aria-label="Maskot - pravítko emoji">📐</div>
+  <label for="guessInput">Zadaj číslo od 1 do 50:</label>
+  <input type="number" id="guessInput" min="1" max="50" autocomplete="off" inputmode="numeric" aria-describedby="message" aria-required="true" />
+  <button id="guessBtn" type="button">Tipni číslo</button>
+  <div class="message" id="message" aria-live="polite"></div>
+  <div class="attempts" id="attempts"></div>
+  <button id="restartBtn" type="button" style="display:none;">Hrať znova</button>
+  <div class="footer-note">Záverečná správa: napísal si test z matematiky</div>
+</main>
+
+<script>
+(() => {
+  const maxAttempts = 7;
+  const minNum = 1;
+  const maxNum = 50;
+  const messages = {
+    privela: "privela:tolko bodov z matiky nemam",
+    primalo: "primalo:ja mam viac bodov z matiky",
+    trafil: "trafil:presne tolko mam bodov z matiky",
+    invalid: `Prosím, zadaj celé číslo od ${minNum} do ${maxNum}.`,
+    empty: "Nebolo zadané žiadne číslo, skús znova.",
+    start: "Myslím si číslo od 1 do 50. Máš 7 pokusov. Skús ho uhádnuť!",
+    win: (count) => `🎉 ${messages.trafil} 🎉 Uhádol si to v ${count}. pokuse!`,
+    lose: (num) => `🧊 Skončili ti pokusy. Správne číslo bolo ${num}.`,
+    higher: () => messages.primalo,
+    lower: () => messages.privela,
+  };
+
+  const input = document.getElementById("guessInput");
+  const guessBtn = document.getElementById("guessBtn");
+  const messageDiv = document.getElementById("message");
+  const attemptsDiv = document.getElementById("attempts");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let targetNumber;
+  let attemptsLeft;
+  let gameOver;
+
+  function startGame() {
+    targetNumber = Math.floor(Math.random() * maxNum) + 1;
+    attemptsLeft = maxAttempts;
+    gameOver = false;
+    messageDiv.textContent = messages.start;
+    attemptsDiv.textContent = `Zostávajúce pokusy: ${attemptsLeft}`;
+    input.value = "";
+    input.disabled = false;
+    guessBtn.disabled = false;
+    restartBtn.style.display = "none";
+    input.focus();
+  }
+
+  function isValidNumber(value) {
+    if (value === "") return false;
+    if (!/^\d+$/.test(value)) return false;
+    const num = Number(value);
+    if (num < minNum || num > maxNum) return false;
+    return true;
+  }
+
+  function handleGuess() {
+    if (gameOver) return;
+    const guessStr = input.value.trim();
+    if (guessStr === "") {
+      messageDiv.textContent = messages.empty;
+      input.value = "";
+      input.focus();
+      return;
+    }
+    if (!isValidNumber(guessStr)) {
+      messageDiv.textContent = messages.invalid;
+      input.value = "";
+      input.focus();
+      return;
+    }
+
+    const guess = Number(guessStr);
+
+    attemptsLeft--;
+
+    if (guess === targetNumber) {
+      messageDiv.textContent = messages.win(maxAttempts - attemptsLeft);
+      attemptsDiv.textContent = "";
+      endGame();
+    } else {
+      if (attemptsLeft === 0) {
+        messageDiv.textContent = messages.lose(targetNumber);
+        attemptsDiv.textContent = "";
+        endGame();
+      } else {
+        if (guess < targetNumber) {
+          // môže byť viac pokusov, hráč má málo
+          messageDiv.textContent = messages.higher();
+        } else {
+          // hráč má veľa, musí skúsiť nižšie
+          messageDiv.textContent = messages.lower();
+        }
+        attemptsDiv.textContent = `Zostávajúce pokusy: ${attemptsLeft}`;
+        input.value = "";
+        input.focus();
+      }
+    }
+  }
+
+  function endGame() {
+    gameOver = true;
+    input.disabled = true;
+    guessBtn.disabled = true;
+    restartBtn.style.display = "block";
+    restartBtn.focus();
+  }
+
+  guessBtn.addEventListener("click", handleGuess);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleGuess();
+    }
+  });
+  restartBtn.addEventListener("click", startGame);
+
+  startGame();
+})();
+</script>
+</body>
+</html>

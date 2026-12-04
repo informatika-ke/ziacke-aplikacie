@@ -71,16 +71,8 @@ footer{text-align:center;color:var(--muted);padding-top:16px;font-size:.88rem}
   <span class="pill">1 aktivita = 1 HTML súbor · bez internetu · bez ukladania</span>
 </header>
 
-<section class="panel" aria-labelledby="h1s">
-  <h2 id="h1s">1. Kam patrí tvoja aktivita?</h2>
-  <div class="fields" style="margin-top:0">
-    <label class="f">Trieda<select id="trieda"></select></label>
-    <label class="f">Deň v kalendári<select id="den"></select></label>
-  </div>
-</section>
-
 <section class="panel" aria-labelledby="h2s">
-  <h2 id="h2s">2. Vyber typ aktivity</h2>
+  <h2 id="h2s">1. Vyber typ aktivity</h2>
   <p>Typ určuje, ako sa hra hrá. Všetko ostatné (obsah, príbeh, vzhľad) vymyslíš ty v ďalšom kroku.</p>
   <div id="typy" class="grid"></div>
   <div class="fields">
@@ -90,7 +82,7 @@ footer{text-align:center;color:var(--muted);padding-top:16px;font-size:.88rem}
 </section>
 
 <section class="panel" aria-labelledby="h3s">
-  <h2 id="h3s">3. Pridaj svoju tvorivosť 🎨</h2>
+  <h2 id="h3s">2. Pridaj svoju tvorivosť 🎨</h2>
   <p>Toto je najdôležitejšia časť. Napíš čo najkonkrétnejšie. Čo nevyplníš, to si AI vymyslí sama, ale hra potom nebude celkom tvoja.</p>
   <h3>Špeciálne pre tvoju aktivitu</h3>
   <div id="poliaTyp" class="fields" style="margin-top:8px"></div>
@@ -100,7 +92,7 @@ footer{text-align:center;color:var(--muted);padding-top:16px;font-size:.88rem}
 </section>
 
 <section class="panel" aria-labelledby="h4s">
-  <h2 id="h4s">4. Skopíruj prompt pre AI</h2>
+  <h2 id="h4s">3. Skopíruj prompt pre AI</h2>
   <p>Vlož ho do ChatGPT, Claude, Gemini alebo iného AI asistenta. Technické pravidlá na konci nemaž, bez nich hra v kalendári nemusí fungovať.</p>
   <div class="tabs" role="tablist" aria-label="Druh promptu">
     <button class="tab" role="tab" id="tab-tvorba" aria-selected="true" type="button">① Vytvor hru</button>
@@ -112,13 +104,13 @@ footer{text-align:center;color:var(--muted);padding-top:16px;font-size:.88rem}
 </section>
 
 <section class="panel" aria-labelledby="h5s">
-  <h2 id="h5s">5. Prečo také pravidlá?</h2>
+  <h2 id="h5s">4. Prečo také pravidlá?</h2>
   <p>Tvoja hra beží v kalendári v <strong>izolovanom okne</strong> (kvôli bezpečnosti). Preto platia tieto pravidlá. Prompt ich už obsahuje:</p>
   <div class="rules" id="rules"></div>
 </section>
 
 <section class="panel" aria-labelledby="h6s">
-  <h2 id="h6s">6. Ulož a otestuj</h2>
+  <h2 id="h6s">5. Ulož a otestuj</h2>
   <div class="steps">
     <div class="step"><span class="num">01 · Vygeneruj</span><p>Pošli prompt AI. Chceš kompletný kód, ktorý začína <code>&lt;!doctype html&gt;</code> a končí <code>&lt;/html&gt;</code>.</p></div>
     <div class="step"><span class="num">02 · Ulož</span><p>Skopíruj kód do Poznámkového bloku alebo VS Code a ulož ho ako <code>index.html</code> v kódovaní UTF-8. V Poznámkovom bloku zvoľ typ „Všetky súbory“.</p></div>
@@ -128,14 +120,13 @@ footer{text-align:center;color:var(--muted);padding-top:16px;font-size:.88rem}
 </section>
 
 <section class="panel" aria-labelledby="h7s">
-  <h2 id="h7s">7. Odovzdaj a zavolaj učiteľku</h2>
+  <h2 id="h7s">6. Odovzdaj a zavolaj učiteľku</h2>
   <ol>
     <li>Otvor stránku <strong><a href="../odovzdat/">Odovzdať aktivitu</a></strong>.</li>
     <li>Vyber svoju triedu a deň, zadaj <strong>kód triedy</strong> (povie ti ho učiteľka), svoje meno a priezvisko a nahraj <strong>jeden súbor <code>index.html</code></strong> (najviac 300 kB).</li>
     <li>Dostaneš <strong>kontrolný kód</strong> a prípadné upozornenia. Oprav ich a nahraj súbor znova.</li>
     <li><strong>Zavolaj učiteľku</strong> a povedz jej kontrolný kód. Aktivitu skontroluje a zverejní.</li>
   </ol>
-  <div class="note" id="umiestnenie"></div>
   <p>Pred odovzdaním skontroluj:</p>
   <div class="checklist">
     <label><input type="checkbox"> Súbor je jeden a volá sa presne <code>index.html</code>, nie <code>index.html.txt</code>.</label>
@@ -168,7 +159,6 @@ const RULES = [
   { t: 'Úplný kód', p: 'Pošli celý kód v jednom bloku, od začiatku do konca. Nevynechávaj časti a nepíš „…zvyšok kódu“. Pred odpoveďou si skontroluj, či kód spĺňa všetky tieto požiadavky.', w: '' },
 ];
 
-const TRIEDY = ['1.A', '1.B', '1.C', '1.D', '1.G', '1.R'];
 const $ = (id) => document.getElementById(id);
 const nar = (a) => a[+$('narocnost').value];
 
@@ -311,7 +301,6 @@ function tvorivost() {
 function vykresli() {
   $('prompt').textContent = zostavPrompt();
   tvorivost();
-  $('umiestnenie').textContent = `Pri odovzdávaní vyber triedu ${$('trieda').value} a deň ${$('den').value}. Kód triedy ti povie učiteľka.`;
   $('tabHint').textContent = mod === 'tvorba'
     ? 'Tip: keď AI vráti kód, otestuj ho. Nepáči sa ti niečo? Napíš AI, čo zmeniť. Nefunguje niečo alebo si nie si istý/á pravidlami? Prepni sa na záložku ② a pošli AI svoj kód na kontrolu.'
     : 'Tip: za text „MOJ KÓD“ vlož celý svoj súbor a pošli AI. Dostaneš zoznam problémov a opravený súbor.';
@@ -333,15 +322,13 @@ function vykresliTypy() {
 }
 
 function nastav() {
-  TRIEDY.forEach((t) => $('trieda').add(new Option(t, t)));
-  for (let i = 1; i <= 24; i++) $('den').add(new Option(`${i}. december`, String(i)));
   RULES.forEach((r, i) => {
     const d = document.createElement('div'); d.className = 'rule';
     const b = document.createElement('b'); b.textContent = `${i + 1}. ${r.t}`;
     d.append(b, document.createElement('br'), document.createTextNode(r.w || r.p));
     $('rules').appendChild(d);
   });
-  ['trieda', 'den', 'narocnost', 'nazov'].forEach((id) => $(id).addEventListener('input', () => { $('status').textContent = ''; vykresli(); }));
+  ['narocnost', 'nazov'].forEach((id) => $(id).addEventListener('input', () => { $('status').textContent = ''; vykresli(); }));
   [['tab-tvorba', 'tvorba'], ['tab-kontrola', 'kontrola']].forEach(([id, m]) => $(id).addEventListener('click', () => {
     mod = m;
     $('tab-tvorba').setAttribute('aria-selected', String(m === 'tvorba'));

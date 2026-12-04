@@ -1,18 +1,152 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basketbalová galéria</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#050a18;--card:#12234a;--line:#1f4fa3;--blue:#4da3ff;--green:#22c55e;--text:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#050a18,#0b1a3a) fixed;color:var(--text);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px}
+.view{animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{text-align:center;margin:26px 0 36px}
+.hero h1{font-size:clamp(1.9rem,7vw,3.6rem);color:var(--blue);letter-spacing:2px}
+.hero p{font-size:1.25rem;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s;position:relative}
+.card:hover{transform:translateY(-8px) scale(1.02);border-color:var(--blue);box-shadow:0 10px 25px rgba(77,163,255,.35)}
+.pic{height:190px;display:flex;align-items:center;justify-content:center;font-size:5rem}
+.big .pic{height:230px;font-size:6rem}
+.card .txt{padding:16px}
+.card h3{color:var(--blue);margin-bottom:6px}
+.card p{font-size:.95rem;line-height:1.4}
+.btn{background:var(--green);color:#fff;border:0;border-radius:30px;padding:12px 22px;font-size:1rem;font-weight:bold;cursor:pointer;transition:.2s}
+.btn:hover{background:#16a34a;transform:scale(1.07)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h2{color:var(--blue);margin-bottom:18px;font-size:1.8rem}
+.detail{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.detail .pic{height:280px;font-size:9rem}
+.detail .txt{padding:24px}
+.detail p{line-height:1.7;font-size:1.1rem;margin-bottom:18px}
+.heart{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);border:0;border-radius:50%;width:40px;height:40px;font-size:1.3rem;cursor:pointer;transition:.2s}
+.heart:hover{transform:scale(1.2)}
+.fav{background:transparent;border:2px solid var(--blue)}
+.fav.on{background:#e11d48;border-color:#e11d48}
+footer{text-align:center;padding:22px;color:#8aa4cf}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<div id="root"></div>
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="htm.umd.js"></script>
+<script>
+const { useState } = React;
+const html = htm.bind(React.createElement);
+
+// Dáta: 3 kategórie po 4 položky. Obrázok = emoji na farebnom pozadí.
+const categories = [
+  { id: "players", name: "Basketbalisti", icon: "⛹️", color: ["#1f4fa3", "#0b1a3a"], items: [
+    { name: "LeBron James", icon: "👑", short: "Najlepší strelec histórie NBA.",
+      long: "LeBron James sa narodil v roku 1984 v Akrone (Ohio). V roku 2003 ho ako jedničku draftu vybrali Cleveland Cavaliers. Je štvornásobným majstrom NBA (Miami Heat, Cleveland, Lakers) a v roku 2023 sa stal najlepším strelcom v histórii ligy." },
+    { name: "Stephen Curry", icon: "🎯", short: "Majster trojbodových hodov.",
+      long: "Stephen Curry (nar. 1988) hrá celú kariéru za Golden State Warriors. Je štvornásobným majstrom NBA a dvakrát bol vyhlásený za MVP. Má najviac premenených trojok v histórii NBA a zmenil štýl moderného basketbalu." },
+    { name: "Michael Jordan", icon: "🐐", short: "Šesťnásobný majster s Chicagom.",
+      long: "Michael Jordan hral za Chicago Bulls v rokoch 1984 až 1998 a šesťkrát s nimi získal titul. Päťkrát bol MVP ligy a nosil číslo 23. Mnohí ho považujú za najlepšieho hráča všetkých čias. Značka Air Jordan je známa po celom svete." },
+    { name: "Luka Dončić", icon: "🇸🇮", short: "Slovinská hviezda s prehľadom.",
+      long: "Luka Dončić sa narodil v roku 1999 v Ľubľane. Už ako tínedžer hral za Real Madrid a v roku 2017 doviedol Slovinsko k titulu majstra Európy. V NBA hral za Dallas Mavericks a v roku 2025 prestúpil do Los Angeles Lakers." }
+  ]},
+  { id: "teams", name: "Basketbalové tímy", icon: "🏆", color: ["#7c3aed", "#1e1b4b"], items: [
+    { name: "Los Angeles Lakers", icon: "💜", short: "Fialovo-zlatý tím so 17 titulmi.",
+      long: "Lakers vznikli v roku 1947 v Minneapolise a od roku 1960 hrajú v Los Angeles. Získali 17 titulov NBA. Hrali za nich Magic Johnson, Kareem Abdul-Jabbar, Shaquille O'Neal či Kobe Bryant." },
+    { name: "Golden State Warriors", icon: "🌉", short: "Tím Stephena Curryho.",
+      long: "Warriors vznikli v roku 1946 vo Philadelphii a dnes hrajú v San Franciscu v Chase Center. Majú 7 titulov, z toho štyri v ére Stephena Curryho (2015, 2017, 2018, 2022). Preslávili sa rýchlou hrou a trojkami." },
+    { name: "Chicago Bulls", icon: "🐂", short: "Šesť titulov v 90. rokoch.",
+      long: "Bulls vznikli v roku 1966 a hrajú v United Center. V 90. rokoch vyhrali šesť titulov vďaka Michaelovi Jordanovi, Scottiemu Pippenovi a trénerovi Philovi Jacksonovi. Sezóna 1995/96 (72 výhier, 10 prehier) patrí k najlepším v histórii." },
+    { name: "Boston Celtics", icon: "☘️", short: "Najviac titulov v NBA.",
+      long: "Celtics vznikli v roku 1946 a hrajú v TD Garden. Majú 18 titulov NBA, čo je najviac zo všetkých tímov. V rokoch 1959 až 1966 vyhrali ôsmykrát po sebe. Ich farby sú zelená a biela." }
+  ]},
+  { id: "equipment", name: "Basketbalové vybavenie", icon: "👟", color: ["#ea580c", "#431407"], items: [
+    { name: "Basketbalová lopta", icon: "🏀", short: "Oranžová lopta s čiernymi líniami.",
+      long: "Oficiálna lopta pre mužov má veľkosť 7, obvod približne 75 cm a hmotnosť okolo 600 g. Ženy hrajú s loptou veľkosti 6. Povrch má drobné výstupky pre lepší úchop." },
+    { name: "Basketbalové tenisky", icon: "👟", short: "Obuv pre skoky a rýchle zmeny smeru.",
+      long: "Basketbalové tenisky majú tlmenú podrážku, ktorá znižuje nápor pri doskoku, a vysoký strih, ktorý pomáha stabilizovať členok. Slávnym modelom sú Air Jordan 1 z roku 1985." },
+    { name: "Basketbalový dres", icon: "🎽", short: "Ľahký dres bez rukávov s číslom.",
+      long: "Dres sa šije z ľahkej priedušnej látky, ktorá odvádza pot. Nemá rukávy, aby sa hráč mohol voľne hýbať. Na chrbte má meno a číslo hráča. Tímy majú zvyčajne svetlý a tmavý dres." },
+    { name: "Basketbalový kôš", icon: "🥅", short: "Obruč vo výške 3,05 metra.",
+      long: "Obruč je vo výške 3,05 m nad zemou a má vnútorný priemer 45,7 cm. Je pripevnená na doske s rozmermi približne 1,80 × 1,05 m. Sieťka pod obručou spomalí loptu po úspešnom hode." }
+  ]}
+];
+
+const bg = (c) => ({ background: `linear-gradient(135deg, ${c[0]}, ${c[1]})` });
+
+function Card({ title, text, icon, color, big, onClick, heart }) {
+  return html`<div class=${"card" + (big ? " big" : "")} onClick=${onClick}>
+    <div class="pic" style=${bg(color)}>${icon}</div>
+    <div class="txt"><h3>${title}</h3><p>${text}</p></div>
+    ${heart}
+  </div>`;
+}
+
+function App() {
+  const [screen, setScreen] = useState("home");   // home | gallery | detail
+  const [cat, setCat] = useState(null);
+  const [item, setItem] = useState(null);
+  const [favs, setFavs] = useState([]);
+
+  const toggleFav = (name) =>
+    setFavs(favs.includes(name) ? favs.filter((n) => n !== name) : [...favs, name]);
+  const go = (s) => { setScreen(s); window.scrollTo(0, 0); };
+
+  const homeBtn = html`<button class="btn" onClick=${() => go("home")}>🏠 DOMOV</button>`;
+
+  return html`<div class="wrap">
+    ${screen === "home" && html`<div class="view">
+      <div class="hero"><h1>🏀 BASKETBALOVÁ GALÉRIA 🏀</h1><p>Spoznaj svet basketbalu!</p></div>
+      <div class="grid">
+        ${categories.map((c) => html`<${Card} key=${c.id} big=${true} title=${c.icon + " " + c.name}
+          text="Klikni a pozri si galériu ➜" icon=${c.icon} color=${c.color}
+          onClick=${() => { setCat(c); go("gallery"); }} />`)}
+      </div>
+      ${favs.length > 0 && html`<p style=${{ textAlign: "center", marginTop: 28 }}>❤️ Obľúbené: ${favs.join(", ")}</p>`}
+    </div>`}
+
+    ${screen === "gallery" && html`<div class="view">
+      <div class="bar">${homeBtn}</div>
+      <h2>${cat.icon} ${cat.name}</h2>
+      <div class="grid">
+        ${cat.items.map((it) => html`<${Card} key=${it.name} title=${it.name} text=${it.short}
+          icon=${it.icon} color=${cat.color}
+          onClick=${() => { setItem(it); go("detail"); }}
+          heart=${html`<button class="heart" title="Obľúbené"
+            onClick=${(e) => { e.stopPropagation(); toggleFav(it.name); }}>${favs.includes(it.name) ? "❤️" : "🤍"}</button>`} />`)}
+      </div>
+    </div>`}
+
+    ${screen === "detail" && html`<div class="view">
+      <div class="bar">
+        <button class="btn" onClick=${() => go("gallery")}>⬅ SPÄŤ</button>
+        ${homeBtn}
+      </div>
+      <div class="detail">
+        <div class="pic" style=${bg(cat.color)}>${item.icon}</div>
+        <div class="txt">
+          <h2>${item.name}</h2>
+          <p>${item.long}</p>
+          <button class=${"btn fav" + (favs.includes(item.name) ? " on" : "")} onClick=${() => toggleFav(item.name)}>
+            ${favs.includes(item.name) ? "❤️ V obľúbených" : "🤍 Pridať do obľúbených"}
+          </button>
+        </div>
+      </div>
+    </div>`}
+  </div>
+  <footer>🏀 Školský projekt – Basketbalová galéria</footer>`;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
 </body>
 </html>

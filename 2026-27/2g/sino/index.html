@@ -1,18 +1,561 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitZone</title>
+<link rel="stylesheet" href="tailwind.css">
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{background:#0B0B0D;color:#fff;margin:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.fz-in{animation:fzin .35s ease both}
+@keyframes fzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes ring{to{transform:scale(1.9);opacity:0}}
+.pop{animation:pop .6s ease both}.ring{animation:ring 1.6s ease-out infinite}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #F02D35;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<div id="root"></div>
+<script>
+"use strict";
+const { useState, useEffect, useMemo } = React;
+const MUSCLES = ['Hrudník', 'Chrbát', 'Nohy', 'Ramená', 'Biceps', 'Triceps', 'Brucho'];
+const EX = [
+    { id: 'bench', name: 'Bench press', muscle: 'Hrudník', desc: 'Tlak činky v ľahu na lavičke. Základ sily hrudníka.' },
+    { id: 'dbpress', name: 'Tlaky s jednoručkami', muscle: 'Hrudník', desc: 'Väčší rozsah pohybu a vyváženie oboch strán.' },
+    { id: 'fly', name: 'Rozpažovanie s jednoručkami', muscle: 'Hrudník', desc: 'Izolácia hrudníka s miernym ohnutím lakťov.' },
+    { id: 'pulldown', name: 'Sťahovanie hornej kladky', muscle: 'Chrbát', desc: 'Vertikálny ťah na široký chrbát.' },
+    { id: 'bbrow', name: 'Príťahy veľkej činky', muscle: 'Chrbát', desc: 'Predklon, ťah činky k pásu. Hrúbka chrbta.' },
+    { id: 'cablerow', name: 'Veslovanie na kladke', muscle: 'Chrbát', desc: 'Horizontálny ťah v sede, stiahnuté lopatky.' },
+    { id: 'squat', name: 'Drepy s činkou', muscle: 'Nohy', desc: 'Kráľ cvikov na stehná a zadok.' },
+    { id: 'legpress', name: 'Leg press', muscle: 'Nohy', desc: 'Tlak nôh na stroji, bezpečný pri veľkej záťaži.' },
+    { id: 'legext', name: 'Predkopávanie', muscle: 'Nohy', desc: 'Izolácia prednej strany stehien.' },
+    { id: 'ohp', name: 'Tlaky nad hlavu', muscle: 'Ramená', desc: 'Tlak činky alebo jednoručiek nad hlavu.' },
+    { id: 'lat', name: 'Upažovanie s jednoručkami', muscle: 'Ramená', desc: 'Šírka ramien, bočná hlava deltoidov.' },
+    { id: 'facepull', name: 'Face pulls', muscle: 'Ramená', desc: 'Zadné delty a zdravie ramien, ťah lana k tvári.' },
+    { id: 'bbcurl', name: 'Bicepsový zdvih s veľkou činkou', muscle: 'Biceps', desc: 'Klasický zdvih bez švihu z trupu.' },
+    { id: 'hammer', name: 'Kladivové zdvihy', muscle: 'Biceps', desc: 'Neutrálny úchop, biceps a predlaktie.' },
+    { id: 'pushdown', name: 'Sťahovanie kladky na triceps', muscle: 'Triceps', desc: 'Extenzia lakťov na hornej kladke.' },
+    { id: 'triext', name: 'Tricepsové extenzie', muscle: 'Triceps', desc: 'Extenzia nad hlavou alebo v ľahu.' },
+    { id: 'crunch', name: 'Skracovačky', muscle: 'Brucho', desc: 'Základný cvik na priame brušné svaly.' },
+    { id: 'legraise', name: 'Zdvihy nôh vo visu', muscle: 'Brucho', desc: 'Spodná časť brucha, kontrolovaný pohyb.' },
+    { id: 'plank', name: 'Plank s kotúčom', muscle: 'Brucho', desc: 'Stabilita trupu, počet opakovaní = sekundy/10.' },
+];
+const exById = (id) => EX.find(e => e.id === id);
+const GOALS = ['Naberanie svalov', 'Naberanie sily', 'Chudnutie', 'Kondícia'];
+const KEY = 'fitzone.v1';
+const DEF = { workouts: [], profile: { nick: '', weight: '', goal: GOALS[0], units: 'kg' } };
+function load() {
+    try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw)
+            return DEF;
+        const p = JSON.parse(raw);
+        const ws = (Array.isArray(p === null || p === void 0 ? void 0 : p.workouts) ? p.workouts : []).filter((w) => w && typeof w.id === 'number' && typeof w.date === 'number' && Array.isArray(w.exs)).map((w) => ({
+            id: w.id, date: w.date, name: String(w.name || 'Tréning'), dur: Number(w.dur) || 0,
+            exs: w.exs.filter((e) => e && Array.isArray(e.sets)).map((e) => ({ ex: String(e.ex), sets: e.sets.filter((s) => s && s.w >= 0 && s.r > 0).map((s) => ({ w: +s.w, r: +s.r })) }))
+        }));
+        const pr = (p === null || p === void 0 ? void 0 : p.profile) || {};
+        return { workouts: ws, profile: { nick: String(pr.nick || ''), weight: String(pr.weight || ''), goal: GOALS.includes(pr.goal) ? pr.goal : GOALS[0], units: pr.units === 'lb' ? 'lb' : 'kg' } };
+    }
+    catch {
+        return DEF;
+    }
+}
+function save(d) { try {
+    localStorage.setItem(KEY, JSON.stringify(d));
+}
+catch { } }
+const validSet = (s) => s.done && parseFloat(s.w) > 0 && parseInt(s.r) > 0;
+function calc(exs) {
+    let sets = 0, reps = 0, vol = 0, count = 0;
+    exs.forEach(e => { const v = e.sets.filter(validSet); if (v.length)
+        count++; v.forEach(s => { sets++; reps += parseInt(s.r); vol += parseFloat(s.w) * parseInt(s.r); }); });
+    return { sets, reps, vol, count };
+}
+function calcW(w) {
+    let sets = 0, reps = 0, vol = 0;
+    w.exs.forEach(e => e.sets.forEach(s => { sets++; reps += s.r; vol += s.w * s.r; }));
+    return { sets, reps, vol, count: w.exs.filter(e => e.sets.length).length };
+}
+const nf = (n) => Math.round(n * 10) / 10;
+const fmtN = (n) => nf(n).toLocaleString('sk-SK');
+const fmtDur = (s) => s < 60 ? s + ' s' : Math.round(s / 60) + ' min';
+const fmtDate = (t) => new Date(t).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const uid = () => Date.now() + Math.random();
+const P = {
+    home: 'M3 10.5 12 3l9 7.5V21H3z', dumb: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12',
+    hist: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', chart: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+    gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
+    plus: 'M12 5v14M5 12h14', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', check: 'M5 12l5 5L20 7',
+    x: 'M6 6l12 12M18 6 6 18', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',
+    play: 'M7 4l13 8-13 8z', clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'
+};
+const Icon = ({ n, s = 20, c = '' }) => (React.createElement("svg", { width: s, height: s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: c, "aria-hidden": "true" },
+    React.createElement("path", { d: P[n] })));
+const Logo = ({ size = 'text-2xl' }) => React.createElement("span", { className: `font-black italic tracking-tight ${size}` },
+    "FIT",
+    React.createElement("span", { className: "text-red" }, "ZONE"));
+const Card = ({ children, c = '' }) => React.createElement("div", { className: `bg-card rounded-2xl border border-white/5 ${c}` }, children);
+const Btn = ({ children, onClick, v = 'red', c = '', label }) => (React.createElement("button", { onClick: onClick, "aria-label": label, className: `rounded-xl font-extrabold tracking-wide px-5 py-3 transition active:scale-95 flex items-center justify-center gap-2 ${v === 'red' ? 'bg-red text-white hover:brightness-110' : v === 'ghost' ? 'bg-white/5 text-white hover:bg-white/10' : 'bg-transparent text-mute hover:text-white'} ${c}` }, children));
+const Stat = ({ label, value, unit }) => (React.createElement("div", { className: "bg-ink/60 rounded-xl p-3" },
+    React.createElement("div", { className: "text-mute text-xs" }, label),
+    React.createElement("div", { className: "text-xl sm:text-2xl font-black" },
+        value,
+        React.createElement("span", { className: "text-sm text-mute font-semibold ml-1" }, unit))));
+const Empty = ({ text }) => React.createElement(Card, { c: "p-8 text-center text-mute" },
+    React.createElement(Icon, { n: "dumb", s: 36, c: "mx-auto mb-3 text-red" }),
+    text);
+function Confirm({ text, onYes, onNo }) {
+    return React.createElement("div", { role: "dialog", "aria-modal": "true", className: "fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" },
+        React.createElement(Card, { c: "p-6 max-w-sm w-full fz-in" },
+            React.createElement("p", { className: "font-bold mb-5" }, text),
+            React.createElement("div", { className: "flex gap-3" },
+                React.createElement(Btn, { v: "ghost", onClick: onNo, c: "flex-1" }, "Zru\u0161i\u0165"),
+                React.createElement(Btn, { onClick: onYes, c: "flex-1" }, "Potvrdi\u0165"))));
+}
+function Home({ data, go, active }) {
+    const tot = data.workouts.reduce((a, w) => { const c = calcW(w); return { n: a.n + 1, s: a.s + c.sets, v: a.v + c.vol }; }, { n: 0, s: 0, v: 0 });
+    const last = data.workouts[0];
+    const u = data.profile.units;
+    return React.createElement("div", { className: "space-y-6 fz-in" },
+        React.createElement("div", { className: "relative overflow-hidden rounded-3xl border border-white/5", style: { background: 'radial-gradient(circle at 80% 20%,#F02D3555,transparent 55%),linear-gradient(135deg,#171719,#0B0B0D)' } },
+            React.createElement("svg", { className: "absolute right-[-30px] bottom-[-20px] w-72 sm:w-96 opacity-90", viewBox: "0 0 300 120", fill: "none", "aria-hidden": "true" },
+                React.createElement("rect", { x: "20", y: "52", width: "260", height: "14", rx: "7", fill: "#A1A1AA" }),
+                React.createElement("rect", { x: "48", y: "14", width: "26", height: "90", rx: "8", fill: "#F02D35" }),
+                React.createElement("rect", { x: "78", y: "26", width: "18", height: "66", rx: "6", fill: "#fff" }),
+                React.createElement("rect", { x: "226", y: "14", width: "26", height: "90", rx: "8", fill: "#F02D35" }),
+                React.createElement("rect", { x: "204", y: "26", width: "18", height: "66", rx: "6", fill: "#fff" })),
+            React.createElement("div", { className: "relative p-6 sm:p-10 max-w-xl" },
+                React.createElement("div", { className: "md:hidden mb-4" },
+                    React.createElement(Logo, null)),
+                React.createElement("div", { className: "text-mute text-xs font-bold tracking-widest" }, "YOUR WORKOUT. YOUR PROGRESS."),
+                React.createElement("h1", { className: "text-4xl sm:text-5xl font-black italic leading-tight mt-3" },
+                    data.profile.nick ? `${data.profile.nick}, p` : 'P',
+                    "ripraven\u00FD na \u010Fal\u0161\u00ED tr\u00E9ning?"),
+                React.createElement(Btn, { c: "mt-6 text-lg", onClick: () => go(active ? 'active' : 'select'), label: "Spusti\u0165 tr\u00E9ning" },
+                    React.createElement(Icon, { n: "play" }),
+                    active ? 'POKRAČOVAŤ V TRÉNINGU' : 'SPUSTIŤ TRÉNING'))),
+        React.createElement("section", null,
+            React.createElement("h2", { className: "font-black text-xl mb-3" }, "Svalov\u00E9 partie"),
+            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-3" }, MUSCLES.map(m => React.createElement("button", { key: m, onClick: () => go('list', m), className: "bg-card rounded-2xl p-4 text-left border border-white/5 hover:border-red transition active:scale-95" },
+                React.createElement(Icon, { n: "dumb", c: "text-red mb-2" }),
+                React.createElement("div", { className: "font-bold" }, m),
+                React.createElement("div", { className: "text-mute text-xs" },
+                    EX.filter(e => e.muscle === m).length,
+                    " cvikov"))))),
+        React.createElement("section", null,
+            React.createElement("h2", { className: "font-black text-xl mb-3" }, "Tvoj pokrok"),
+            React.createElement("div", { className: "grid grid-cols-3 gap-3" },
+                React.createElement(Card, { c: "p-4" },
+                    React.createElement(Stat, { label: "Tr\u00E9ningy", value: tot.n })),
+                React.createElement(Card, { c: "p-4" },
+                    React.createElement(Stat, { label: "S\u00E9rie", value: tot.s })),
+                React.createElement(Card, { c: "p-4" },
+                    React.createElement(Stat, { label: "Objem", value: fmtN(tot.v), unit: u })))),
+        React.createElement("section", null,
+            React.createElement("h2", { className: "font-black text-xl mb-3" }, "Posledn\u00FD tr\u00E9ning"),
+            last ? React.createElement(Card, { c: "p-5" },
+                React.createElement("div", { className: "flex justify-between items-start" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "font-bold" }, last.name),
+                        React.createElement("div", { className: "text-mute text-sm" }, fmtDate(last.date))),
+                    React.createElement(Icon, { n: "flame", c: "text-red" })),
+                React.createElement("div", { className: "grid grid-cols-3 gap-2 mt-3" },
+                    React.createElement(Stat, { label: "S\u00E9rie", value: calcW(last).sets }),
+                    React.createElement(Stat, { label: "Objem", value: fmtN(calcW(last).vol), unit: u }),
+                    React.createElement(Stat, { label: "Trvanie", value: fmtDur(last.dur) })))
+                : React.createElement(Empty, { text: "Zatia\u013E si neodcvi\u010Dil \u017Eiadny tr\u00E9ning." })));
+}
+function Select({ go }) {
+    return React.createElement("div", { className: "fz-in" },
+        React.createElement("h1", { className: "text-3xl font-black italic mb-1" }, "Vyber svalov\u00FA partiu"),
+        React.createElement("p", { className: "text-mute mb-5" }, "Potom si vyberie\u0161 cvik."),
+        React.createElement("div", { className: "grid grid-cols-2 lg:grid-cols-3 gap-3" }, MUSCLES.map(m => React.createElement("button", { key: m, onClick: () => go('list', m), className: "bg-card rounded-2xl p-5 text-left border border-white/5 hover:border-red transition active:scale-95 min-h-[110px]" },
+            React.createElement("div", { className: "w-10 h-10 rounded-xl bg-red/15 text-red flex items-center justify-center mb-3" },
+                React.createElement(Icon, { n: "dumb" })),
+            React.createElement("div", { className: "font-extrabold text-lg" }, m),
+            React.createElement("div", { className: "text-mute text-sm" },
+                EX.filter(e => e.muscle === m).length,
+                " dostupn\u00E9 cviky")))));
+}
+function ExList({ m, pick, back }) {
+    return React.createElement("div", { className: "fz-in" },
+        React.createElement("button", { onClick: back, className: "text-mute flex items-center gap-1 mb-3" },
+            React.createElement(Icon, { n: "left" }),
+            "Sp\u00E4\u0165"),
+        React.createElement("h1", { className: "text-3xl font-black italic mb-5" }, m),
+        React.createElement("div", { className: "space-y-3" }, EX.filter(e => e.muscle === m).map(e => React.createElement("button", { key: e.id, onClick: () => pick(e.id), className: "w-full bg-card rounded-2xl p-4 border border-white/5 hover:border-red transition active:scale-[.98] flex gap-4 items-center text-left" },
+            React.createElement("div", { className: "w-12 h-12 shrink-0 rounded-xl bg-red/15 text-red flex items-center justify-center" },
+                React.createElement(Icon, { n: "dumb", s: 24 })),
+            React.createElement("div", { className: "flex-1" },
+                React.createElement("div", { className: "font-bold" }, e.name),
+                React.createElement("div", { className: "text-mute text-sm" },
+                    e.muscle,
+                    " \u00B7 ",
+                    e.desc)),
+            React.createElement(Icon, { n: "plus", c: "text-red" })))));
+}
+function Active({ sess, setSess, units, onAdd, onFinish }) {
+    const [err, setErr] = useState('');
+    const [now, setNow] = useState(Date.now());
+    useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+    const cur = sess.exs[Math.min(sess.cur, sess.exs.length - 1)];
+    const ci = sess.exs.indexOf(cur);
+    const ex = exById(cur.ex);
+    const t = calc(sess.exs);
+    const secs = Math.floor((now - sess.start) / 1000);
+    const upExs = (fn) => setSess({ ...sess, exs: sess.exs.map((e, i) => i === ci ? fn(e) : e) });
+    const upSet = (id, p) => upExs(e => ({ ...e, sets: e.sets.map(s => s.id === id ? { ...s, ...p } : s) }));
+    const edit = (id, k, v) => {
+        if (v.startsWith('-') || parseFloat(v) < 0)
+            return setErr('Hodnota nesmie byť záporná.');
+        if (k === 'r' && v.includes('.'))
+            return setErr('Opakovania musia byť celé číslo.');
+        setErr('');
+        upSet(id, { [k]: v, done: false });
+    };
+    const toggle = (s) => {
+        if (s.done)
+            return upSet(s.id, { done: false });
+        if (!(parseFloat(s.w) > 0) || !(parseInt(s.r) > 0))
+            return setErr('Pred dokončením série zadaj váhu aj opakovania väčšie ako 0.');
+        setErr('');
+        upSet(s.id, { done: true });
+    };
+    const addSet = () => upExs(e => { const l = e.sets[e.sets.length - 1]; return { ...e, sets: [...e.sets, { id: uid(), w: l ? l.w : '', r: l ? l.r : '', done: false }] }; });
+    const remEx = () => {
+        if (sess.exs.length === 1)
+            return setErr('Tréning musí mať aspoň jeden cvik. Pridaj ďalší a potom tento odstráň.');
+        setErr('');
+        const exs = sess.exs.filter((_, i) => i !== ci);
+        setSess({ ...sess, exs, cur: Math.max(0, ci - 1) });
+    };
+    const field = "w-full bg-ink rounded-lg px-3 py-3 text-center font-bold border border-white/10 focus:border-red";
+    return React.createElement("div", { className: "fz-in space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between" },
+            React.createElement("div", { className: "flex items-center gap-2 text-mute" },
+                React.createElement(Icon, { n: "clock", s: 18, c: "text-red" }),
+                React.createElement("span", { className: "font-mono font-bold text-white" },
+                    String(Math.floor(secs / 60)).padStart(2, '0'),
+                    ":",
+                    String(secs % 60).padStart(2, '0'))),
+            React.createElement(Btn, { onClick: onFinish, c: "py-2 text-sm", label: "Ukon\u010Di\u0165 tr\u00E9ning" }, "UKON\u010CI\u0164 TR\u00C9NING")),
+        React.createElement("div", { className: "flex gap-2 overflow-x-auto pb-1" },
+            sess.exs.map((e, i) => React.createElement("button", { key: e.ex, onClick: () => setSess({ ...sess, cur: i }), className: `shrink-0 px-3 py-2 rounded-full text-sm font-bold ${i === ci ? 'bg-red' : 'bg-card text-mute'}` }, exById(e.ex).name)),
+            React.createElement("button", { onClick: onAdd, "aria-label": "Prida\u0165 \u010Fal\u0161\u00ED cvik", className: "shrink-0 px-3 py-2 rounded-full bg-card text-red" },
+                React.createElement(Icon, { n: "plus", s: 16 }))),
+        React.createElement(Card, { c: "p-5" },
+            React.createElement("div", { className: "flex justify-between gap-3" },
+                React.createElement("div", null,
+                    React.createElement("h1", { className: "text-2xl font-black italic" }, ex.name),
+                    React.createElement("p", { className: "text-mute text-sm" },
+                        ex.muscle,
+                        " \u00B7 ",
+                        ex.desc)),
+                React.createElement("button", { onClick: remEx, "aria-label": "Odstr\u00E1ni\u0165 cvik", className: "text-mute hover:text-red self-start p-1" },
+                    React.createElement(Icon, { n: "trash" }))),
+            React.createElement("div", { className: "grid grid-cols-[2rem_1fr_1fr_2.75rem_2rem] gap-2 mt-5 text-xs text-mute font-bold px-1" },
+                React.createElement("span", null, "#"),
+                React.createElement("span", { className: "text-center" },
+                    "V\u00E1ha (",
+                    units,
+                    ")"),
+                React.createElement("span", { className: "text-center" }, "Opakovania"),
+                React.createElement("span", null),
+                React.createElement("span", null)),
+            React.createElement("div", { className: "space-y-2 mt-2" }, cur.sets.map((s, i) => React.createElement("div", { key: s.id, className: `grid grid-cols-[2rem_1fr_1fr_2.75rem_2rem] gap-2 items-center rounded-xl p-1 ${s.done ? 'bg-red/10' : ''}` },
+                React.createElement("span", { className: "text-center font-black text-mute" }, i + 1),
+                React.createElement("input", { "aria-label": `Váha série ${i + 1}`, type: "number", inputMode: "decimal", min: "0", step: "0.5", value: s.w, onChange: e => edit(s.id, 'w', e.target.value), className: field, placeholder: "0" }),
+                React.createElement("input", { "aria-label": `Opakovania série ${i + 1}`, type: "number", inputMode: "numeric", min: "0", step: "1", value: s.r, onChange: e => edit(s.id, 'r', e.target.value), className: field, placeholder: "0" }),
+                React.createElement("button", { onClick: () => toggle(s), "aria-label": s.done ? 'Zrušiť dokončenie série' : 'Označiť sériu ako dokončenú', "aria-pressed": s.done, className: `h-11 rounded-lg flex items-center justify-center transition ${s.done ? 'bg-red text-white' : 'bg-white/5 text-mute'}` },
+                    React.createElement(Icon, { n: "check" })),
+                React.createElement("button", { onClick: () => upExs(e => ({ ...e, sets: e.sets.filter(x => x.id !== s.id) })), "aria-label": "Odstr\u00E1ni\u0165 s\u00E9riu", className: "text-mute hover:text-red" },
+                    React.createElement(Icon, { n: "x", s: 18 }))))),
+            cur.sets.length === 0 && React.createElement("p", { className: "text-mute text-sm text-center py-4" }, "Zatia\u013E \u017Eiadna s\u00E9ria. Pridaj prv\u00FA."),
+            err && React.createElement("p", { role: "alert", className: "text-red text-sm font-semibold mt-3" }, err),
+            React.createElement(Btn, { v: "ghost", onClick: addSet, c: "w-full mt-4", label: "Prida\u0165 s\u00E9riu" },
+                React.createElement(Icon, { n: "plus", s: 18 }),
+                "Prida\u0165 s\u00E9riu")),
+        React.createElement("div", { className: "flex gap-3" },
+            React.createElement(Btn, { v: "ghost", c: "flex-1", onClick: () => setSess({ ...sess, cur: Math.max(0, ci - 1) }), label: "Predch\u00E1dzaj\u00FAci cvik" },
+                React.createElement(Icon, { n: "left", s: 18 }),
+                "Sp\u00E4\u0165"),
+            React.createElement(Btn, { v: "ghost", c: "flex-1", onClick: () => ci < sess.exs.length - 1 ? setSess({ ...sess, cur: ci + 1 }) : onAdd(), label: "\u010Eal\u0161\u00ED cvik" },
+                ci < sess.exs.length - 1 ? 'Ďalší cvik' : 'Pridať cvik',
+                React.createElement(Icon, { n: "right", s: 18 }))),
+        React.createElement(Card, { c: "p-4" },
+            React.createElement("div", { className: "text-mute text-xs font-bold mb-2" }, "Zatia\u013E zapo\u010D\u00EDtan\u00E9 (len dokon\u010Den\u00E9 s\u00E9rie)"),
+            React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-5 gap-2" },
+                React.createElement(Stat, { label: "S\u00E9rie", value: t.sets }),
+                React.createElement(Stat, { label: "Opakovania", value: t.reps }),
+                React.createElement(Stat, { label: "Objem", value: fmtN(t.vol), unit: units }),
+                React.createElement(Stat, { label: "Cviky", value: t.count }),
+                React.createElement(Stat, { label: "Trvanie", value: fmtDur(secs) }))));
+}
+function Done({ w, units, go }) {
+    const c = calcW(w);
+    return React.createElement("div", { className: "fz-in text-center max-w-xl mx-auto pt-4" },
+        React.createElement("div", { className: "relative w-24 h-24 mx-auto mb-6" },
+            React.createElement("div", { className: "ring absolute inset-0 rounded-full bg-red/40" }),
+            React.createElement("div", { className: "pop relative w-24 h-24 rounded-full bg-red flex items-center justify-center" },
+                React.createElement(Icon, { n: "check", s: 48 }))),
+        React.createElement("h1", { className: "text-4xl font-black italic" }, "TR\u00C9NING DOKON\u010CEN\u00DD!"),
+        React.createElement("p", { className: "text-mute mt-2 mb-6" }, "Odmakal si to. Ka\u017Ed\u00FD tr\u00E9ning \u0165a pos\u00FAva \u010Falej."),
+        React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-3 text-left" },
+            React.createElement(Card, { c: "p-3" },
+                React.createElement(Stat, { label: "Cviky", value: c.count })),
+            React.createElement(Card, { c: "p-3" },
+                React.createElement(Stat, { label: "Dokon\u010Den\u00E9 s\u00E9rie", value: c.sets })),
+            React.createElement(Card, { c: "p-3" },
+                React.createElement(Stat, { label: "Opakovania", value: c.reps })),
+            React.createElement(Card, { c: "p-3" },
+                React.createElement(Stat, { label: "Objem", value: fmtN(c.vol), unit: units })),
+            React.createElement(Card, { c: "p-3 col-span-2 sm:col-span-2" },
+                React.createElement(Stat, { label: "Trvanie", value: fmtDur(w.dur) }))),
+        React.createElement("div", { className: "grid gap-3 mt-6" },
+            React.createElement(Btn, { onClick: () => go('select') }, "NOV\u00DD TR\u00C9NING"),
+            React.createElement(Btn, { v: "ghost", onClick: () => go('history') }, "ZOBRAZI\u0164 HIST\u00D3RIU"),
+            React.createElement(Btn, { v: "plain", onClick: () => go('home') }, "SP\u00C4\u0164 NA DOMOV")));
+}
+function History({ data, del, go }) {
+    const [open, setOpen] = useState(null);
+    const [ask, setAsk] = useState(null);
+    const u = data.profile.units;
+    return React.createElement("div", { className: "fz-in" },
+        React.createElement("h1", { className: "text-3xl font-black italic mb-5" }, "Hist\u00F3ria"),
+        data.workouts.length === 0 ? React.createElement("div", null,
+            React.createElement(Empty, { text: "Tvoja hist\u00F3ria je pr\u00E1zdna. Odcvi\u010D prv\u00FD tr\u00E9ning a ulo\u017E\u00ED sa sem." }),
+            React.createElement(Btn, { c: "mt-4 mx-auto", onClick: () => go('select') }, "SPUSTI\u0164 TR\u00C9NING")) :
+            React.createElement("div", { className: "space-y-3" }, data.workouts.map(w => {
+                const c = calcW(w);
+                return React.createElement(Card, { key: w.id, c: "p-4" },
+                    React.createElement("div", { className: "flex justify-between gap-2" },
+                        React.createElement("div", null,
+                            React.createElement("div", { className: "font-bold" }, w.name),
+                            React.createElement("div", { className: "text-mute text-sm" }, fmtDate(w.date))),
+                        React.createElement("button", { onClick: () => setAsk(w.id), "aria-label": "Odstr\u00E1ni\u0165 tr\u00E9ning", className: "text-mute hover:text-red p-1" },
+                            React.createElement(Icon, { n: "trash" }))),
+                    React.createElement("div", { className: "grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3" },
+                        React.createElement(Stat, { label: "Cviky", value: c.count }),
+                        React.createElement(Stat, { label: "S\u00E9rie", value: c.sets }),
+                        React.createElement(Stat, { label: "Opakovania", value: c.reps }),
+                        React.createElement(Stat, { label: "Objem", value: fmtN(c.vol), unit: u }),
+                        React.createElement(Stat, { label: "Trvanie", value: fmtDur(w.dur) })),
+                    React.createElement("button", { onClick: () => setOpen(w), className: "text-red font-bold text-sm mt-3" }, "Zobrazi\u0165 detail"));
+            })),
+        open && React.createElement("div", { role: "dialog", "aria-modal": "true", className: "fixed inset-0 z-40 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4", onClick: () => setOpen(null) },
+            React.createElement(Card, { c: "p-5 w-full max-w-lg max-h-[85vh] overflow-y-auto fz-in" },
+                React.createElement("div", { onClick: e => e.stopPropagation() },
+                    React.createElement("div", { className: "flex justify-between mb-3" },
+                        React.createElement("div", null,
+                            React.createElement("div", { className: "font-black text-xl" }, open.name),
+                            React.createElement("div", { className: "text-mute text-sm" }, fmtDate(open.date))),
+                        React.createElement("button", { "aria-label": "Zavrie\u0165", onClick: () => setOpen(null) },
+                            React.createElement(Icon, { n: "x" }))),
+                    open.exs.filter(e => e.sets.length).map(e => {
+                        var _a;
+                        return React.createElement("div", { key: e.ex, className: "mb-4" },
+                            React.createElement("div", { className: "font-bold" }, ((_a = exById(e.ex)) === null || _a === void 0 ? void 0 : _a.name) || e.ex),
+                            e.sets.map((s, i) => React.createElement("div", { key: i, className: "flex justify-between text-sm text-mute border-b border-white/5 py-1" },
+                                React.createElement("span", null,
+                                    "S\u00E9ria ",
+                                    i + 1),
+                                React.createElement("span", { className: "text-white" },
+                                    s.w,
+                                    " ",
+                                    u,
+                                    " \u00D7 ",
+                                    s.r))));
+                    })))),
+        ask !== null && React.createElement(Confirm, { text: "Naozaj odstr\u00E1ni\u0165 tento tr\u00E9ning? Akciu nemo\u017Eno vr\u00E1ti\u0165.", onNo: () => setAsk(null), onYes: () => { del(ask); setAsk(null); } }));
+}
+function Progress({ data, go }) {
+    const ws = data.workouts, u = data.profile.units;
+    const t = ws.reduce((a, w) => { const c = calcW(w); return { s: a.s + c.sets, r: a.r + c.reps, v: a.v + c.vol }; }, { s: 0, r: 0, v: 0 });
+    const freq = useMemo(() => { const m = {}; ws.forEach(w => w.exs.forEach(e => { const x = exById(e.ex); if (x && e.sets.length)
+        m[x.muscle] = (m[x.muscle] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); }, [ws]);
+    if (!ws.length)
+        return React.createElement("div", { className: "fz-in" },
+            React.createElement("h1", { className: "text-3xl font-black italic mb-5" }, "M\u00D4J POKROK"),
+            React.createElement(Empty, { text: "Za\u010Dni svoj prv\u00FD tr\u00E9ning a sleduj svoj pokrok" }),
+            React.createElement(Btn, { c: "mt-4 mx-auto", onClick: () => go('select') }, "SPUSTI\u0164 TR\u00C9NING"));
+    const pts = [...ws].reverse().slice(-12).map(w => calcW(w).vol);
+    const max = Math.max(...pts, 1), W = 320, H = 140;
+    const xy = pts.map((v, i) => [pts.length === 1 ? W / 2 : 10 + i * (W - 20) / (pts.length - 1), H - 12 - (v / max) * (H - 30)]);
+    const last5 = ws.slice(0, 5).reverse();
+    const m5 = Math.max(...last5.map(w => calcW(w).vol), 1);
+    return React.createElement("div", { className: "fz-in space-y-6" },
+        React.createElement("h1", { className: "text-3xl font-black italic" }, "M\u00D4J POKROK"),
+        React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-3" },
+            React.createElement(Card, { c: "p-4" },
+                React.createElement(Stat, { label: "Tr\u00E9ningy", value: ws.length })),
+            React.createElement(Card, { c: "p-4" },
+                React.createElement(Stat, { label: "S\u00E9rie", value: t.s })),
+            React.createElement(Card, { c: "p-4" },
+                React.createElement(Stat, { label: "Opakovania", value: t.r })),
+            React.createElement(Card, { c: "p-4" },
+                React.createElement(Stat, { label: "Objem", value: fmtN(t.v), unit: u }))),
+        React.createElement(Card, { c: "p-5" },
+            React.createElement("h2", { className: "font-black mb-3" }, "Objem v \u010Dase"),
+            React.createElement("svg", { viewBox: `0 0 ${W} ${H}`, className: "w-full", role: "img", "aria-label": "Graf tr\u00E9ningov\u00E9ho objemu" },
+                React.createElement("line", { x1: "10", x2: W - 10, y1: H - 12, y2: H - 12, stroke: "#ffffff22" }),
+                React.createElement("polyline", { fill: "none", stroke: "#F02D35", strokeWidth: "3", strokeLinejoin: "round", points: xy.map(p => p.join(',')).join(' ') }),
+                xy.map((p, i) => React.createElement("circle", { key: i, cx: p[0], cy: p[1], r: "4", fill: "#F02D35" }))),
+            React.createElement("div", { className: "text-mute text-xs" },
+                "Posledn\u00FDch ",
+                pts.length,
+                " tr\u00E9ningov \u00B7 max ",
+                fmtN(max),
+                " ",
+                u)),
+        React.createElement(Card, { c: "p-5" },
+            React.createElement("h2", { className: "font-black mb-3" }, "Naj\u010Dastej\u0161ie tr\u00E9novan\u00E9 partie"),
+            freq.map(([m, n]) => React.createElement("div", { key: m, className: "mb-2" },
+                React.createElement("div", { className: "flex justify-between text-sm" },
+                    React.createElement("span", null, m),
+                    React.createElement("span", { className: "text-mute" },
+                        n,
+                        "\u00D7")),
+                React.createElement("div", { className: "h-2 bg-ink rounded-full" },
+                    React.createElement("div", { className: "h-2 bg-red rounded-full", style: { width: `${n / freq[0][1] * 100}%` } }))))),
+        React.createElement(Card, { c: "p-5" },
+            React.createElement("h2", { className: "font-black mb-3" }, "Porovnanie posledn\u00FDch tr\u00E9ningov"),
+            React.createElement("div", { className: "flex items-end gap-3 h-36" }, last5.map(w => {
+                const v = calcW(w).vol;
+                return React.createElement("div", { key: w.id, className: "flex-1 flex flex-col items-center justify-end h-full" },
+                    React.createElement("div", { className: "text-xs text-mute mb-1" }, fmtN(v)),
+                    React.createElement("div", { className: "w-full bg-red rounded-t-lg", style: { height: `${Math.max(4, v / m5 * 100)}%` } }),
+                    React.createElement("div", { className: "text-[10px] text-mute mt-1" }, new Date(w.date).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' })));
+            }))));
+}
+function Settings({ data, setProfile, reset }) {
+    const [p, setP] = useState(data.profile);
+    const [err, setErr] = useState('');
+    const [ok, setOk] = useState(false);
+    const [ask, setAsk] = useState(false);
+    const f = "w-full bg-ink rounded-xl px-4 py-3 border border-white/10 focus:border-red";
+    const submit = () => {
+        if (p.weight !== '' && !(parseFloat(p.weight) > 0 && parseFloat(p.weight) < 500))
+            return setErr('Zadaj hmotnosť tela medzi 1 a 500.');
+        setErr('');
+        setProfile(p);
+        setOk(true);
+        setTimeout(() => setOk(false), 2000);
+    };
+    return React.createElement("div", { className: "fz-in max-w-xl space-y-4" },
+        React.createElement("h1", { className: "text-3xl font-black italic" }, "Nastavenia"),
+        React.createElement(Card, { c: "p-5 space-y-4" },
+            React.createElement("label", { className: "block" },
+                React.createElement("span", { className: "text-mute text-sm" }, "Prez\u00FDvka"),
+                React.createElement("input", { className: f, maxLength: 20, value: p.nick, onChange: e => setP({ ...p, nick: e.target.value }) })),
+            React.createElement("label", { className: "block" },
+                React.createElement("span", { className: "text-mute text-sm" },
+                    "Hmotnos\u0165 tela (",
+                    p.units,
+                    ")"),
+                React.createElement("input", { className: f, type: "number", min: "0", inputMode: "decimal", value: p.weight, onChange: e => setP({ ...p, weight: e.target.value }) })),
+            React.createElement("label", { className: "block" },
+                React.createElement("span", { className: "text-mute text-sm" }, "Tr\u00E9ningov\u00FD cie\u013E"),
+                React.createElement("select", { className: f, value: p.goal, onChange: e => setP({ ...p, goal: e.target.value }) }, GOALS.map(g => React.createElement("option", { key: g }, g)))),
+            React.createElement("label", { className: "block" },
+                React.createElement("span", { className: "text-mute text-sm" }, "Jednotky"),
+                React.createElement("select", { className: f, value: p.units, onChange: e => setP({ ...p, units: e.target.value }) },
+                    React.createElement("option", { value: "kg" }, "Kilogramy (kg)"),
+                    React.createElement("option", { value: "lb" }, "Libry (lb)"))),
+            err && React.createElement("p", { role: "alert", className: "text-red text-sm font-semibold" }, err),
+            React.createElement(Btn, { onClick: submit, c: "w-full" }, ok ? 'ULOŽENÉ ✓' : 'ULOŽIŤ ZMENY')),
+        React.createElement(Card, { c: "p-5" },
+            React.createElement("h2", { className: "font-black mb-1" }, "\u00DAdaje"),
+            React.createElement("p", { className: "text-mute text-sm mb-3" }, "Odstr\u00E1ni v\u0161etky tr\u00E9ningy aj nastavenia z tohto zariadenia."),
+            React.createElement(Btn, { v: "ghost", onClick: () => setAsk(true), c: "w-full text-red" },
+                React.createElement(Icon, { n: "trash", s: 18 }),
+                "Vymaza\u0165 v\u0161etky d\u00E1ta")),
+        ask && React.createElement(Confirm, { text: "Vymaza\u0165 v\u0161etky ulo\u017Een\u00E9 d\u00E1ta? Akciu nemo\u017Eno vr\u00E1ti\u0165.", onNo: () => setAsk(false), onYes: () => { setAsk(false); reset(); setP(DEF.profile); } }));
+}
+function App() {
+    const [ready, setReady] = useState(false);
+    const [data, setData] = useState(load);
+    const [scr, setScr] = useState('home');
+    const [mus, setMus] = useState('Hrudník');
+    const [sess, setSess] = useState(null);
+    const [last, setLast] = useState(null);
+    const [msg, setMsg] = useState('');
+    useEffect(() => { const t = setTimeout(() => setReady(true), 350); return () => clearTimeout(t); }, []);
+    useEffect(() => { save(data); }, [data]);
+    const toast = (m) => { setMsg(m); setTimeout(() => setMsg(''), 2500); };
+    const go = (s, m) => { if (m)
+        setMus(m); setScr(s); window.scrollTo(0, 0); };
+    const pick = (id) => {
+        const n = { ex: id, sets: [{ id: uid(), w: '', r: '', done: false }] };
+        if (!sess)
+            setSess({ start: Date.now(), exs: [n], cur: 0 });
+        else if (sess.exs.some(e => e.ex === id)) {
+            setSess({ ...sess, cur: sess.exs.findIndex(e => e.ex === id) });
+            toast('Tento cvik už v tréningu máš.');
+        }
+        else
+            setSess({ ...sess, exs: [...sess.exs, n], cur: sess.exs.length });
+        go('active');
+    };
+    const finish = () => {
+        if (!sess)
+            return;
+        const done = sess.exs.map(e => ({ ex: e.ex, sets: e.sets.filter(validSet).map(s => ({ w: parseFloat(s.w), r: parseInt(s.r) })) })).filter(e => e.sets.length);
+        if (!done.length)
+            return toast('Dokonči aspoň jednu sériu s váhou a opakovaniami.');
+        const cnt = {};
+        done.forEach(e => { const m = exById(e.ex).muscle; cnt[m] = (cnt[m] || 0) + e.sets.length; });
+        const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0];
+        const w = { id: Date.now(), date: Date.now(), name: `Tréning – ${top}`, dur: Math.floor((Date.now() - sess.start) / 1000), exs: done };
+        setData(d => ({ ...d, workouts: [w, ...d.workouts] }));
+        setLast(w);
+        setSess(null);
+        go('done');
+    };
+    if (!ready)
+        return React.createElement("div", { className: "min-h-screen flex items-center justify-center" },
+            React.createElement("div", { className: "text-center" },
+                React.createElement(Logo, { size: "text-4xl" }),
+                React.createElement("div", { className: "w-10 h-10 mx-auto mt-6 border-4 border-white/10 border-t-red rounded-full animate-spin", role: "status", "aria-label": "Na\u010D\u00EDtavam" })));
+    const nav = [['home', 'Domov', 'home'], ['select', 'Tréning', 'dumb'], ['history', 'História', 'hist'], ['progress', 'Pokrok', 'chart'], ['settings', 'Nastavenia', 'gear']];
+    const sel = (id) => scr === id || (id === 'select' && (scr === 'list' || scr === 'active'));
+    return React.createElement("div", { className: "min-h-screen md:flex" },
+        React.createElement("aside", { className: "hidden md:flex flex-col w-60 shrink-0 p-5 border-r border-white/5 sticky top-0 h-screen bg-card/40" },
+            React.createElement("div", { className: "mb-8 mt-2" },
+                React.createElement(Logo, { size: "text-3xl" })),
+            React.createElement("nav", { className: "space-y-1", "aria-label": "Hlavn\u00E1 navig\u00E1cia" }, nav.map(([id, l, i]) => React.createElement("button", { key: id, onClick: () => go(id), "aria-current": sel(id) ? 'page' : undefined, className: `w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition ${sel(id) ? 'bg-red text-white' : 'text-mute hover:text-white hover:bg-white/5'}` },
+                React.createElement(Icon, { n: i }),
+                l))),
+            sess && React.createElement("button", { onClick: () => go('active'), className: "mt-auto bg-red/15 text-red rounded-xl p-3 font-bold text-sm flex items-center gap-2" },
+                React.createElement(Icon, { n: "flame", s: 18 }),
+                "Prebieha tr\u00E9ning")),
+        React.createElement("main", { className: "flex-1 min-w-0 p-4 sm:p-8 pb-28 md:pb-8 max-w-4xl mx-auto w-full", key: scr },
+            scr === 'home' && React.createElement(Home, { data: data, go: go, active: !!sess }),
+            scr === 'select' && React.createElement(Select, { go: go }),
+            scr === 'list' && React.createElement(ExList, { m: mus, pick: pick, back: () => go('select') }),
+            scr === 'active' && (sess ? React.createElement(Active, { sess: sess, setSess: setSess, units: data.profile.units, onAdd: () => go('select'), onFinish: finish }) : React.createElement("div", { className: "space-y-4" },
+                React.createElement(Empty, { text: "\u017Diadny akt\u00EDvny tr\u00E9ning. Vyber cvik a za\u010Dni." }),
+                React.createElement(Btn, { c: "mx-auto", onClick: () => go('select') }, "SPUSTI\u0164 TR\u00C9NING"))),
+            scr === 'done' && last && React.createElement(Done, { w: last, units: data.profile.units, go: go }),
+            scr === 'history' && React.createElement(History, { data: data, go: go, del: id => { setData(d => ({ ...d, workouts: d.workouts.filter(w => w.id !== id) })); toast('Tréning odstránený.'); } }),
+            scr === 'progress' && React.createElement(Progress, { data: data, go: go }),
+            scr === 'settings' && React.createElement(Settings, { data: data, setProfile: p => { setData(d => ({ ...d, profile: p })); toast('Nastavenia uložené.'); }, reset: () => { setData(DEF); setSess(null); toast('Všetky dáta boli vymazané.'); } })),
+        React.createElement("nav", { "aria-label": "Spodn\u00E1 navig\u00E1cia", className: "md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-white/10 flex justify-around px-1 pt-2", style: { paddingBottom: 'calc(env(safe-area-inset-bottom,0px) + 8px)' } }, nav.map(([id, l, i]) => React.createElement("button", { key: id, onClick: () => go(id), "aria-label": l, "aria-current": sel(id) ? 'page' : undefined, className: `flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-[11px] font-bold ${sel(id) ? 'text-red' : 'text-mute'}` },
+            React.createElement(Icon, { n: i }),
+            l))),
+        msg && React.createElement("div", { role: "status", className: "fixed z-50 left-1/2 -translate-x-1/2 bottom-24 md:bottom-8 bg-white text-ink font-bold px-5 py-3 rounded-full shadow-xl fz-in" }, msg));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
+
+</script>
+
 </body>
 </html>

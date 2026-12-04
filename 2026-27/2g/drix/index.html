@@ -1,18 +1,320 @@
-<!DOCTYPE html>
-<html lang="sk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
-</head>
-<body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
-</body>
-</html>
+<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kvíz – Otestuj svoje vedomosti!</title><style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#ede9fe,#dbeafe);font:17px system-ui;color:#292344;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}main{width:100%;max-width:650px;min-width:0;background:white;border-radius:26px;padding:clamp(20px,5vw,40px);box-shadow:0 16px 60px #493b8020}h1{font-size:clamp(28px,6vw,42px);margin:0;color:#6d28d9;letter-spacing:-1px;overflow-wrap:anywhere}h2{font-size:24px}p{line-height:1.5}button{font:inherit;font-weight:650;border:0;border-radius:13px;padding:15px;cursor:pointer;background:#6d28d9;color:white}button:focus-visible{outline:3px solid #111;outline-offset:3px}button:disabled{cursor:default;opacity:1}.topic{display:block;width:100%;margin:12px 0;text-align:left;padding:22px;font-size:21px}.sport{background:#dbeafe;color:#1d4ed8}.travel{background:#dcfce7;color:#166534}.build{background:#ffedd5;color:#9a3412}.meta,.actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.answer{display:block;width:100%;text-align:left;background:#f5f3ff;color:#292344;border:2px solid #e9e4fa;margin:10px 0}.correct{background:#dcfce7;color:#166534;border-color:#16a34a}.wrong{background:#fee2e2;color:#991b1b;border-color:#dc2626}.secondary{background:#ede9fe;color:#5b21b6}.track{height:8px;background:#ede9fe;border-radius:10px;margin:15px 0;overflow:hidden}.track span{display:block;height:100%;background:#7c3aed}.muted{color:#625c77;font-size:14px}.score{font-size:56px;font-weight:800;color:#6d28d9;margin:15px 0}#feedback{min-height:28px;font-weight:650}</style><main id="app"></main><script>
+// Každá otázka: text, štyri odpovede, index správnej odpovede (0 až 3).
+const data = {
+  "sport": {
+    "name": "⚽ Šport",
+    "questions": [
+      [
+        "Koľko hráčov má futbalové mužstvo na ihrisku na začiatku zápasu?",
+        [
+          "7",
+          "9",
+          "11",
+          "12"
+        ],
+        2
+      ],
+      [
+        "V ktorom športe sa používa puk?",
+        [
+          "Tenis",
+          "Hokej",
+          "Volejbal",
+          "Golf"
+        ],
+        1
+      ],
+      [
+        "Koľko kruhov má olympijský symbol?",
+        [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        1
+      ],
+      [
+        "Ako dlho trvá riadny hrací čas futbalového zápasu?",
+        [
+          "60 minút",
+          "80 minút",
+          "90 minút",
+          "100 minút"
+        ],
+        2
+      ],
+      [
+        "V ktorom športe sa používa raketa a košík?",
+        [
+          "Bedminton",
+          "Basketbal",
+          "Hádzaná",
+          "Plávanie"
+        ],
+        0
+      ],
+      [
+        "Koľko bodov má úspešný trestný hod v basketbale?",
+        [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        0
+      ],
+      [
+        "V ktorom športe sa hrá na jamky?",
+        [
+          "Tenis",
+          "Golf",
+          "Hokej",
+          "Volejbal"
+        ],
+        1
+      ],
+      [
+        "Koľko hráčov jedného družstva je na ihrisku pri halovom volejbale?",
+        [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        2
+      ],
+      [
+        "Aká je dĺžka maratónu?",
+        [
+          "10 km",
+          "21,1 km",
+          "30 km",
+          "42,195 km"
+        ],
+        3
+      ],
+      [
+        "V ktorom športe sa používa kladina?",
+        [
+          "Gymnastika",
+          "Cyklistika",
+          "Box",
+          "Lyžovanie"
+        ],
+        0
+      ]
+    ]
+  },
+  "travel": {
+    "name": "🌍 Cestovanie",
+    "questions": [
+      [
+        "Aké je hlavné mesto Talianska?",
+        [
+          "Miláno",
+          "Rím",
+          "Benátky",
+          "Neapol"
+        ],
+        1
+      ],
+      [
+        "V ktorej krajine je Eiffelova veža?",
+        [
+          "Francúzsko",
+          "Belgicko",
+          "Španielsko",
+          "Nemecko"
+        ],
+        0
+      ],
+      [
+        "Ktorý oceán leží medzi Európou a Severnou Amerikou?",
+        [
+          "Indický",
+          "Tichý",
+          "Atlantický",
+          "Južný"
+        ],
+        2
+      ],
+      [
+        "Akým jazykom sa hovorí najmä v Brazílii?",
+        [
+          "Španielsky",
+          "Portugalsky",
+          "Francúzsky",
+          "Taliansky"
+        ],
+        1
+      ],
+      [
+        "V ktorej krajine leží Santorini?",
+        [
+          "Chorvátsko",
+          "Grécko",
+          "Malta",
+          "Egypt"
+        ],
+        1
+      ],
+      [
+        "Aké je hlavné mesto Rakúska?",
+        [
+          "Praha",
+          "Viedeň",
+          "Bern",
+          "Budapešť"
+        ],
+        1
+      ],
+      [
+        "Na ktorom kontinente leží Keňa?",
+        [
+          "Ázia",
+          "Európa",
+          "Afrika",
+          "Austrália"
+        ],
+        2
+      ],
+      [
+        "V ktorej krajine sa nachádza mesto Barcelona?",
+        [
+          "Portugalsko",
+          "Taliansko",
+          "Grécko",
+          "Španielsko"
+        ],
+        3
+      ],
+      [
+        "Akou menou sa platí v Japonsku?",
+        [
+          "Jen",
+          "Euro",
+          "Dolár",
+          "Libra"
+        ],
+        0
+      ],
+      [
+        "Ktoré more obmýva Chorvátsko?",
+        [
+          "Baltské",
+          "Jadranské",
+          "Čierne",
+          "Severné"
+        ],
+        1
+      ]
+    ]
+  },
+  "build": {
+    "name": "🏗️ Stavby",
+    "questions": [
+      [
+        "Ktorý materiál vzniká zmiešaním cementu, vody a kameniva?",
+        [
+          "Drevo",
+          "Betón",
+          "Sklo",
+          "Oceľ"
+        ],
+        1
+      ],
+      [
+        "Na čo slúžia základy stavby?",
+        [
+          "Na prenos zaťaženia do podložia",
+          "Na osvetlenie",
+          "Na vetranie",
+          "Na maľovanie"
+        ],
+        0
+      ],
+      [
+        "V ktorom meste stojí Burdž chalífa?",
+        [
+          "Paríž",
+          "Dubaj",
+          "Londýn",
+          "Rím"
+        ],
+        1
+      ],
+      [
+        "Čím kontrolujeme vodorovnosť?",
+        [
+          "Kladivom",
+          "Pílou",
+          "Vodováhou",
+          "Kliešťami"
+        ],
+        2
+      ],
+      [
+        "Ktorý materiál je priehľadný?",
+        [
+          "Tehla",
+          "Betón",
+          "Oceľ",
+          "Sklo"
+        ],
+        3
+      ],
+      [
+        "Akú plochu má miestnosť s rozmermi 4 m × 5 m?",
+        [
+          "9 m²",
+          "18 m²",
+          "20 m²",
+          "25 m²"
+        ],
+        2
+      ],
+      [
+        "Na čo slúži tepelná izolácia?",
+        [
+          "Na zvýšenie hmotnosti",
+          "Na zníženie úniku tepla",
+          "Na výrobu elektriny",
+          "Na meranie dĺžky"
+        ],
+        1
+      ],
+      [
+        "Čo sa používa na vystuženie železobetónu?",
+        [
+          "Papier",
+          "Sklo",
+          "Polystyrén",
+          "Oceľ"
+        ],
+        3
+      ],
+      [
+        "Ktorým nástrojom meriame dĺžku steny?",
+        [
+          "Zvinovacím metrom",
+          "Kladivom",
+          "Štetcom",
+          "Lopatou"
+        ],
+        0
+      ],
+      [
+        "Čo znázorňuje pôdorys budovy?",
+        [
+          "Farbu fasády",
+          "Rozmiestnenie miestností pri pohľade zhora",
+          "Hmotnosť strechy",
+          "Teplotu v budove"
+        ],
+        1
+      ]
+    ]
+  }
+};
+const app=document.getElementById('app');let topic,index,points,answered,locked;function home(){app.innerHTML=`<h1>Kvíz – Otestuj svoje vedomosti!</h1><p>Vyber si tému a získaj čo najviac bodov.</p><h2>Vyber si tému</h2>${Object.keys(data).map(k=>`<button class="topic ${k}" onclick="start('${k}')">${data[k].name} <span style="float:right;font-size:14px">${data[k].questions.length} otázok</span></button>`).join('')}<p class="muted">${Object.keys(data).length} témy · ${Object.values(data).reduce((sum,t)=>sum+t.questions.length,0)} otázok · 1 bod za správnu odpoveď</p>`}function start(k){topic=k;index=points=answered=0;show()}function show(){locked=false;const q=data[topic].questions[index];app.innerHTML=`<div class="meta"><strong>${data[topic].name}</strong><strong>Skóre: <span id="points">${points}</span></strong></div><p class="muted">Otázka ${index+1} z ${data[topic].questions.length}</p><div class="track"><span style="width:${index/data[topic].questions.length*100}%"></span></div><h2>${q[0]}</h2>${q[1].map((a,i)=>`<button class="answer" onclick="choose(${i})">${'ABCD'[i]}. ${a}</button>`).join('')}<p id="feedback" aria-live="polite"></p><div class="actions"><button class="secondary" onclick="finish()">UKONČIŤ</button><button id="next" hidden onclick="advance()">${index===data[topic].questions.length-1?'Zobraziť výsledok':'ĎALŠIA OTÁZKA'}</button></div>`}function choose(i){if(locked)return;locked=true;answered++;const right=data[topic].questions[index][2];const buttons=app.querySelectorAll('.answer');buttons.forEach(b=>b.disabled=true);buttons[right].classList.add('correct');if(i===right){points++;document.getElementById('feedback').textContent='✓ Správne! +1 bod'}else{buttons[i].classList.add('wrong');document.getElementById('feedback').textContent='Nesprávne. Správna odpoveď je označená zelenou.'}document.getElementById('points').textContent=points;document.getElementById('next').hidden=false;app.querySelector('.track span').style.width=answered/data[topic].questions.length*100+'%'}function advance(){if(!locked)return;if(index===data[topic].questions.length-1)finish();else{index++;show()}}function finish(){app.innerHTML=`<h1>Výsledok</h1><p>${data[topic].name}</p><div class="score">${points} / ${answered}</div><h2>${answered?`Úspešnosť: ${Math.round(points/answered*100)} %`:'Úspešnosť: 0 % (bez odpovedí)'}</h2><p>Správne odpovede: ${points}<br>Zodpovedané otázky: ${answered} z ${data[topic].questions.length}<br>Získané body: ${points}</p><div class="actions"><button onclick="start(topic)">HRAŤ ZNOVA</button><button class="secondary" onclick="home()">SPÄŤ NA ÚVOD</button></div>`}home();</script></html>

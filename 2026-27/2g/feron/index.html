@@ -1,18 +1,403 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neónový Hadík s tlačidlami</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d0f18, #1a1c29);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin: 0 0 5px 0;
+            color: #00ffcc;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-size: 2rem;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+        }
+
+        #scoreboard {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.1);
+        }
+
+        .score-value {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+
+        .highscore-value {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .game-container {
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #00ffcc;
+        }
+
+        canvas {
+            background-color: #090a0f;
+            display: block;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 12, 20, 0.92);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h2 {
+            color: #00ffcc;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
+        }
+
+        .rules-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #00ffcc;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+            text-align: left;
+            line-height: 1.4;
+            max-width: 320px;
+        }
+
+        .rules-box ul {
+            margin: 5px 0 0 15px;
+            padding: 0;
+        }
+
+        /* Tlačidlá */
+        .btn {
+            padding: 10px 22px;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #00ffcc, #008f72);
+            color: #090a0f;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 204, 0.4);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 204, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff3366, #b3003b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 51, 102, 0.4);
+        }
+
+        /* Ovládací panel pod hrou */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .on-screen-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 50px);
+            grid-template-rows: repeat(2, 45px);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #00ffcc;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(0, 255, 204, 0.2);
+        }
+
+        .ctrl-up { grid-column: 2; grid-row: 1; }
+        .ctrl-left { grid-column: 1; grid-row: 2; }
+        .ctrl-down { grid-column: 2; grid-row: 2; }
+        .ctrl-right { grid-column: 3; grid-row: 2; }
+
+        .info-text {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #8892b0;
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+    <h1>Neónový Hadík</h1>
+    <div id="scoreboard">
+        Skóre: <span id="score" class="score-value">0</span> &nbsp;|&nbsp; Najlepšie: <span id="highScore" class="highscore-value">0</span>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="380" height="380"></canvas>
+        
+        <div id="pauseOverlay" class="overlay hidden">
+            <h2 style="margin-bottom: 10px;">HRA POZASTAVENÁ</h2>
+            <button class="btn" onclick="togglePause()">Pokračovať</button>
+        </div>
+
+        <div id="startOverlay" class="overlay">
+            <h2>Pripravený hrať?</h2>
+            <div class="rules-box">
+                <strong>Pravidlá:</strong>
+                <ul>
+                    <li>Zbieraj jabĺčka (+10b) a rasti.</li>
+                    <li>Hra sa postupne zrýchľuje.</li>
+                    <li>Nenaraz do stien ani do seba!</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="startGame()">Spustiť hru</button>
+        </div>
+    </div>
+
+    <!-- Ďalšie interaktívne tlačidlá -->
+    <div class="action-bar">
+        <button class="btn" onclick="togglePause()">Pauza / Pokračovať</button>
+        <button class="btn btn-secondary" onclick="resetGameManually()">Nová hra</button>
+    </div>
+
+    <!-- Dotykové/myšové ovládanie pre pohodlie -->
+    <div class="on-screen-controls">
+        <button class="ctrl-btn ctrl-up" onclick="changeDirection('UP')">&#9650;</button>
+        <button class="ctrl-btn ctrl-left" onclick="changeDirection('LEFT')">&#9664;</button>
+        <button class="ctrl-btn ctrl-down" onclick="changeDirection('DOWN')">&#9660;</button>
+        <button class="ctrl-btn ctrl-right" onclick="changeDirection('RIGHT')">&#9654;</button>
+    </div>
+    
+    <div class="info-text">Ovládanie: Šípky / WASD / Tlačidlá</div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const grid = 20;
+        let count = 0;
+        let score = 0;
+        let highScore = localStorage.getItem("snakeHighScoreButtons") || 0;
+        document.getElementById("highScore").innerText = highScore;
+
+        let gameInterval = 10;
+        let isPaused = false;
+        let gameStarted = false;
+
+        let snake = {
+            x: 160,
+            y: 160,
+            dx: grid,
+            dy: 0,
+            cells: [],
+            maxCells: 4
+        };
+
+        let apple = {
+            x: 280,
+            y: 280
+        };
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min)) + min;
+        }
+
+        function resetGame() {
+            snake.x = 160;
+            snake.y = 160;
+            snake.cells = [];
+            snake.maxCells = 4;
+            snake.dx = grid;
+            snake.dy = 0;
+            score = 0;
+            gameInterval = 10;
+            document.getElementById("score").innerText = score;
+            
+            apple.x = getRandomInt(0, 19) * grid;
+            apple.y = getRandomInt(0, 19) * grid;
+        }
+
+        function resetGameManually() {
+            if (!gameStarted) return;
+            resetGame();
+        }
+
+        function startGame() {
+            resetGame();
+            document.getElementById("startOverlay").classList.add("hidden");
+            gameStarted = true;
+        }
+
+        function togglePause() {
+            if (!gameStarted) return;
+            isPaused = !isPaused;
+            const pauseOverlay = document.getElementById("pauseOverlay");
+            if (isPaused) {
+                pauseOverlay.classList.remove("hidden");
+            } else {
+                pauseOverlay.classList.add("hidden");
+            }
+        }
+
+        function changeDirection(direction) {
+            if (isPaused || !gameStarted) return;
+
+            if (direction === 'LEFT' && snake.dx === 0) {
+                snake.dx = -grid;
+                snake.dy = 0;
+            } else if (direction === 'UP' && snake.dy === 0) {
+                snake.dy = -grid;
+                snake.dx = 0;
+            } else if (direction === 'RIGHT' && snake.dx === 0) {
+                snake.dx = grid;
+                snake.dy = 0;
+            } else if (direction === 'DOWN' && snake.dy === 0) {
+                snake.dy = grid;
+                snake.dx = 0;
+            }
+        }
+
+        function gameLoop() {
+            requestAnimationFrame(gameLoop);
+
+            if (!gameStarted || isPaused) return;
+
+            if (++count < gameInterval) return;
+            count = 0;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Pohyb hada
+            snake.x += snake.dx;
+            snake.y += snake.dy;
+
+            // Prechod cez steny
+            if (snake.x < 0) snake.x = canvas.width - grid;
+            else if (snake.x >= canvas.width) snake.x = 0;
+
+            if (snake.y < 0) snake.y = canvas.height - grid;
+            else if (snake.y >= canvas.height) snake.y = 0;
+
+            snake.cells.unshift({x: snake.x, y: snake.y});
+
+            if (snake.cells.length > snake.maxCells) {
+                snake.cells.pop();
+            }
+
+            // Jabĺčko
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#ff3366';
+            ctx.fillStyle = '#ff3366';
+            ctx.fillRect(apple.x + 2, apple.y + 2, grid - 4, grid - 4);
+
+            // Had
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#00ffcc';
+            snake.cells.forEach(function(cell, index) {
+                ctx.fillStyle = index === 0 ? '#ffffff' : '#00ffcc';
+                ctx.fillRect(cell.x + 1, cell.y + 1, grid - 2, grid - 2);
+
+                if (cell.x === apple.x && cell.y === apple.y) {
+                    snake.maxCells++;
+                    score += 10;
+                    document.getElementById("score").innerText = score;
+
+                    if (score % 50 === 0 && gameInterval > 5) {
+                        gameInterval--;
+                    }
+
+                    if (score > highScore) {
+                        highScore = score;
+                        localStorage.setItem("snakeHighScoreButtons", highScore);
+                        document.getElementById("highScore").innerText = highScore;
+                    }
+
+                    apple.x = getRandomInt(0, 19) * grid;
+                    apple.y = getRandomInt(0, 19) * grid;
+                }
+
+                for (let i = index + 1; i < snake.cells.length; i++) {
+                    if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) {
+                        resetGame();
+                    }
+                }
+            });
+            ctx.shadowBlur = 0;
+        }
+
+        // Ovládanie klávesnicou
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePause();
+                return;
+            }
+
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') changeDirection('LEFT');
+            else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') changeDirection('UP');
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') changeDirection('RIGHT');
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') changeDirection('DOWN');
+        });
+
+        requestAnimationFrame(gameLoop);
+    </script>
 </body>
 </html>

@@ -1,18 +1,359 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futbalový Expert</title>
+    <style>
+        /* 1. CSS - Vzhľad a štýl aplikácie */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b3b17; /* Tmavozelená základná farba */
+            /* Jemný futbalový mriežkový vzor na pozadí */
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: rgba(14, 70, 31, 0.95);
+            border: 2px solid #2ecc71;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #2ecc71;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Tlačidlá */
+        .btn {
+            background-color: #2ecc71;
+            color: #ffffff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        /* Možnosti odpovedí */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #145a32;
+            color: white;
+            border: 2px solid #27ae60;
+            padding: 12px 18px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #1e8449;
+            border-color: #2ecc71;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Farby po vyhodnotení odpovede */
+        .option-btn.correct {
+            background-color: #27ae60 !important;
+            border-color: #2ecc71 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .option-btn.incorrect {
+            background-color: #c0392b !important;
+            border-color: #e74c3c !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Štýl pre obrázok v otázke */
+        .question-image {
+            max-width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid #27ae60;
+            display: none; /* Štandardne skryté, JS ho zapne, ak existuje cesta */
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #score-display {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+    <div class="container">
+        <!-- Úvodná obrazovka -->
+        <div id="start-screen">
+            <h1>Futbalový Expert</h1>
+            <p>Vitaj v interaktívnom futbalovom kvíze! Prever svoje znalosti, odpovedz na 10 otázok a zisti, či si skutočný expert na futbal.</p>
+            <button class="btn" onclick="startQuiz()">SPUSTIŤ</button>
+        </div>
+
+        <!-- Obrazovka kvízu (štandardne skrytá) -->
+        <div id="quiz-screen" class="hidden">
+            <div id="question-counter" style="font-size: 0.9rem; color: #bdc3c7; margin-bottom: 10px;">Otázka 1 z 10</div>
+            <!-- Obrázok otázky (ak je prázdny, ostane skrytý) -->
+            <img id="question-img" class="question-image" src="" alt="Obrázok k otázke">
+            <h2 id="question-text" style="font-size: 1.3rem; margin-bottom: 20px;">Sem príde text otázky</h2>
+            
+            <div class="options-container" id="options-container">
+                <!-- Tlačidlá možností sa generujú automaticky cez JavaScript -->
+            </div>
+
+            <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Ďalšia otázka</button>
+        </div>
+
+        <!-- Záverečná obrazovka (štandardne skrytá) -->
+        <div id="end-screen" class="hidden">
+            <h1>Koniec hry!</h1>
+            <p id="final-message">Tu sa zobrazí tvoje skóre.</p>
+            <button class="btn" onclick="restartQuiz()">HRAŤ ZNOVA</button>
+        </div>
+    </div>
+
+    <script>
+        /* 4. JAVASCRIPT - Údaje a logika aplikácie */
+
+        // Zoznam otázok. Pre pridanie obrázka stačí vyplniť cestu, napr. '03_OBRAZKY/stadion.jpg'.
+        // Ak obrázok nechceš, nechaj úvodzovky prázdne: ''
+        const questions = [
+            {
+                image: "", 
+                question: "Koľko hráčov má jedno futbalové mužstvo na ihrisku na začiatku zápasu?",
+                options: ["10 hráčov", "11 hráčov", "12 hráčov", "9 hráčov"],
+                correct: 1
+            },
+            {
+                image: "", 
+                question: "Ktorá krajina vyhrala Majstrovstvá sveta vo futbale v roku 2022?",
+                options: ["Brazília", "Francúzsko", "Argentína", "Nemecko"],
+                correct: 2
+            },
+            {
+                image: "", 
+                question: "Aká farba karty znamená pre hráča okamžité vylúčenie z ihriska?",
+                options: ["Žltá karta", "Modrá karta", "Červená karta", "Zelená karta"],
+                correct: 2
+            },
+            {
+                image: "", 
+                question: "Ako sa nazýva kop z bieleho bodu zo vzdialenosti 11 metrov po faule v pokutovom území?",
+                options: ["Rohový kop", "Pokutový kop (penalta)", "Priamy kop", "Voľný kop"],
+                correct: 1
+            },
+            {
+                image: "", 
+                question: "Ktorý hráč získal najviac ocenení Zlatá lopta (Ballon d'Or) v histórii?",
+                options: ["Cristiano Ronaldo", "Lionel Messi", "Pelé", "Diego Maradona"],
+                correct: 1
+            },
+            {
+                image: "", 
+                question: "Koľko polôh/polčasov má jeden štandardný futbalový zápas?",
+                options: ["1 polčas po 90 minút", "2 polčasy po 45 minút", "3 tretiny po 30 minút", "4 štvrtiny po 15 minút"],
+                correct: 1
+            },
+            {
+                image: "", 
+                question: "Ktorý klub vyhral najviac titulov v prestížnej Lige majstrov UEFA?",
+                options: ["FC Barcelona", "AC Miláno", "Bayern Mníchov", "Real Madrid"],
+                correct: 3
+            },
+            {
+                image: "", 
+                question: "Čo signalizuje hlavný rozhodca, keď loptu celým objemom prejde za bránkovú čiaru a posledný sa jej dotkol brániaci hráč?",
+                options: ["Rohový kop", "Odkop od brány", "Autové vhadzovanie", "Pokutový kop"],
+                correct: 0
+            },
+            {
+                image: "", 
+                question: "Ktorý slávny štadión v Madride je domovským stánkom Realu Madrid?",
+                options: ["Camp Nou", "Santiago Bernabéu", "Anfield", "Wembley"],
+                correct: 1
+            },
+            {
+                image: "", 
+                question: "Ako sa nazýva pravidlo, podľa ktorého útočiaci hráč nesmie byť bližšie ku bráne súpera než predposledný brániaci hráč pri prihrávke?",
+                options: ["Faul", "Ofsajd", "Handball", "Tackle"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Premenné pre prepojenie s HTML prvkami
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const endScreen = document.getElementById("end-screen");
+        const questionText = document.getElementById("question-text");
+        const questionImg = document.getElementById("question-img");
+        const optionsContainer = document.getElementById("options-container");
+        const nextBtn = document.getElementById("next-btn");
+        const questionCounter = document.getElementById("question-counter");
+        const finalMessage = document.getElementById("final-message");
+
+        // Spustenie kvízu
+        function startQuiz() {
+            startScreen.classList.add("hidden");
+            quizScreen.classList.remove("hidden");
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        // Zobrazenie aktuálnej otázky
+        function showQuestion() {
+            resetState();
+            let currentQ = questions[currentQuestionIndex];
+            
+            questionCounter.innerText = `Otázka ${currentQuestionIndex + 1} z ${questions.length}`;
+            questionText.innerText = currentQ.question;
+
+            // Kontrola či má otázka obrázok
+            if (currentQ.image && currentQ.image.trim() !== "") {
+                questionImg.src = currentQ.image;
+                questionImg.style.display = "block";
+            } else {
+                questionImg.style.display = "none";
+            }
+
+            // Vygenerovanie možností odpovedí
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.innerText = option;
+                button.classList.add("option-btn");
+                button.addEventListener("click", () => selectAnswer(index, button));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Vyčistenie predchádzajúceho stavu tlačidiel
+        function resetState() {
+            nextBtn.classList.add("hidden");
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        // Správanie po kliknutí na odpoveď
+        function selectAnswer(selectedIndex, selectedButton) {
+            let currentQ = questions[currentQuestionIndex];
+            const allButtons = optionsContainer.querySelectorAll(".option-btn");
+
+            // Znefunkčnenie všetkých tlačidiel, aby sa nedalo kliknúť znova
+            allButtons.forEach(btn => btn.disabled = true);
+
+            // Vyhodnotenie správnosti
+            if (selectedIndex === currentQ.correct) {
+                selectedButton.classList.add("correct");
+                score++;
+            } else {
+                selectedButton.classList.add("incorrect");
+                // Automaticky označ aj správnu odpoveď, aby ju hráč videl
+                allButtons[currentQ.correct].classList.add("correct");
+            }
+
+            // Zobrazenie tlačidla na pokračovanie (alebo ukončenie ak je to posledná otázka)
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.innerText = "Ďalšia otázka";
+            } else {
+                nextBtn.innerText = "Zistiť výsledok";
+            }
+            nextBtn.classList.remove("hidden");
+        }
+
+        // Prechod na ďalšiu otázku alebo koniec hry
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // Zobrazenie záverečnej obrazovky
+        function showEndScreen() {
+            quizScreen.classList.add("hidden");
+            endScreen.classList.remove("hidden");
+            
+            let message = `Získal/a si ${score} z ${questions.length} bodov! `;
+            if (score === questions.length) {
+                message += "Gratulácia! Si stopercentný futbalový expert! 🏆";
+            } else if (score >= 7) {
+                message += "Výborný výkon, máš skvelý prehľad o futbale! ⚽";
+            } else if (score >= 4) {
+                message += "Dobrá práca, ale niektoré veci môžeš ešte doladiť. 👍";
+            } else {
+                message += "Nevadí, nabudúce to pôjde určite lepšie! 💪";
+            }
+            finalMessage.innerText = message;
+        }
+
+        // Reštartovanie hry
+        function restartQuiz() {
+            endScreen.classList.add("hidden");
+            startQuiz();
+        }
+    </script>
 </body>
 </html>

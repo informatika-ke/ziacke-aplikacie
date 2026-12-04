@@ -1,18 +1,491 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrophyHunter - Futbalový Kvíz</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: var(--text-muted);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            max-width: 360px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            margin: 20px 0;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        /* Časovač */
+        .timer-bar-container {
+            width: 100%;
+            background-color: #334155;
+            height: 8px;
+            border-radius: 4px;
+            margin: 15px 0 25px 0;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--primary);
+            transition: width 1s linear, background-color 0.3s;
+        }
+
+        /* Otázky a obrázky */
+        .question-img {
+            max-width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #475569;
+            background-color: #0f172a;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background-color: #334155;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            margin: 0;
+            transition: background 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #475569;
+        }
+
+        .option-btn.correct {
+            background-color: var(--primary) !important;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--danger) !important;
+        }
+
+        /* Leaderboard */
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .leaderboard-item {
+            background: #334155;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+    <div class="container" id="app">
+        <!-- ÚVODNÁ OBRAZOVKA -->
+        <div id="screen-welcome">
+            <h1>TrophyHunter 🏆</h1>
+            <p>Otestuj svoje vedomosti o svetovom futbale! Máš 15 sekúnd na každú otázku.</p>
+            <input type="text" id="player-name" placeholder="Zadaj svoje meno..." maxlength="15">
+            <br>
+            <button onclick="startGame()">SPUSTIŤ HRU</button>
+        </div>
+
+        <!-- KVÍZOVÁ OBRAZOVKA -->
+        <div id="screen-game" class="hide">
+            <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted);">
+                <span id="question-counter">Otázka 1/15</span>
+                <span id="score-counter">Skóre: 0</span>
+            </div>
+
+            <div class="timer-bar-container">
+                <div class="timer-bar" id="timerBar"></div>
+            </div>
+
+            <h3 id="question-title">Názov otázky</h3>
+            <img id="question-image" src="" alt="Futbalový obrázok" class="question-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'220\' viewBox=\'0 0 400 220\'><rect width=\'400\' height=\'220\' fill=\'%231e293b\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\' font-size=\'16\' font-family=\'sans-serif\'>Chýba obrázok v 03_OBRAZKY</text></svg>'">
+
+            <div class="options-grid" id="options-container"></div>
+        </div>
+
+        <!-- VÝSLEDKOVÁ OBRAZOVKA -->
+        <div id="screen-end" class="hide">
+            <h1 id="end-title">Koniec hry! 🎯</h1>
+            <p id="final-score-text">Tvoje skóre:</p>
+
+            <h3>Sieň slávy (Leaderboard)</h3>
+            <ul class="leaderboard-list" id="leaderboardList"></ul>
+
+            <button onclick="playAgain()">HRAŤ ZNOVA</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "trophyHunterScores";
+
+        // Zvukový systém cez Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // Zoznam otázok presne zladený s názvami súborov v 03_OBRAZKY
+        const questions = [
+            {
+                q: "Ktorý hráč je na obrázku?",
+                img: "03_OBRAZKY/ronaldo.jpg",
+                options: ["Lionel Messi", "Cristiano Ronaldo", "Kylian Mbappé"],
+                answer: 1
+            },
+            {
+                q: "Ktorý hráč je na obrázku?",
+                img: "03_OBRAZKY/messi.jpg",
+                options: ["Lionel Messi", "Erling Haaland", "Robert Lewandowski"],
+                answer: 0
+            },
+            {
+                q: "Aká trofej je na obrázku?",
+                img: "03_OBRAZKY/worldcup.jpg",
+                options: ["Champions League", "World Cup", "Ballon d'Or"],
+                answer: 1
+            },
+            {
+                q: "Ktorý hráč je na obrázku?",
+                img: "03_OBRAZKY/mbappe.jpg",
+                options: ["Lamine Yamal", "Kylian Mbappé", "Vinícius Júnior"],
+                answer: 1
+            },
+            {
+                q: "Ktorý hráč je na obrázku?",
+                img: "03_OBRAZKY/haaland.jpg",
+                options: ["Erling Haaland", "Harry Kane", "Jude Bellingham"],
+                answer: 0
+            },
+            {
+                q: "Aká trofej je na obrázku?",
+                img: "03_OBRAZKY/championsleague.jpg",
+                options: ["World Cup", "Champions League", "Ballon d'Or"],
+                answer: 1
+            },
+            {
+                q: "Ako sa volá tento štadión?",
+                img: "03_OBRAZKY/Bernabeu.jpg",
+                options: ["Santiago Bernabéu", "Camp Nou", "Wembley Stadium"],
+                answer: 0
+            },
+            {
+                q: "Aká trofej je na obrázku?",
+                img: "03_OBRAZKY/ballondor.jpg",
+                options: ["Golden Boot", "Ballon d'Or", "World Cup"],
+                answer: 1
+            },
+            {
+                q: "Ktorá krajina alebo udalosť je zobrazená?",
+                img: "03_OBRAZKY/qatar.jpg",
+                options: ["Argentina", "FIFA World Cup Qatar 2022", "Brazil"],
+                answer: 1
+            },
+            {
+                q: "Ktorý mladý talent je na obrázku?",
+                img: "03_OBRAZKY/yamal.jpg",
+                options: ["Lamine Yamal", "Pedri", "Gavi"],
+                answer: 0
+            },
+            {
+                q: "Ako sa volá tento štadión v Mníchove?",
+                img: "03_OBRAZKY/allianz.jpg",
+                options: ["Camp Nou", "Allianz Arena", "Wembley Stadium"],
+                answer: 1
+            },
+            {
+                q: "Ako sa volá tento slávny barcelonský štadión?",
+                img: "03_OBRAZKY/campnou.jpg",
+                options: ["Santiago Bernabéu", "Camp Nou", "Anfield"],
+                answer: 1
+            },
+            {
+                q: "Ako sa volá tento anglický národný štadión?",
+                img: "03_OBRAZKY/wembley.jpg",
+                options: ["Wembley Stadium", "Old Trafford", "Emirates Stadium"],
+                answer: 0
+            },
+            {
+                q: "Ktorý skúsený kanonier je na obrázku?",
+                img: "03_OBRAZKY/lewandowski.jpg",
+                options: ["Robert Lewandowski", "Thomas Müller", "Kevin De Bruyne"],
+                answer: 0
+            },
+            {
+                q: "Ktorá pozícia na ihrisku je typická pre tohto hráča?",
+                img: "03_OBRAZKY/goalkeeper.jpg",
+                options: ["Striker", "Goalkeeper", "Defender"],
+                answer: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let playerName = "";
+        let timer;
+        let timeLeft = 15;
+
+        function startGame() {
+            const input = document.getElementById("player-name");
+            playerName = input.value.trim();
+            if (!playerName) {
+                alert("Prosím, zadaj svoje meno!");
+                return;
+            }
+
+            document.getElementById("screen-welcome").classList.add("hide");
+            document.getElementById("screen-game").classList.remove("hide");
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                endGame();
+                return;
+            }
+
+            clearInterval(timer);
+            timeLeft = 15;
+            updateTimerBar();
+            startTimer();
+
+            const q = questions[currentQuestion];
+            document.getElementById("question-counter").innerText = `Otázka ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById("score-counter").innerText = `Skóre: ${score}`;
+            document.getElementById("question-title").innerText = q.q;
+            document.getElementById("question-image").src = q.img;
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function startTimer() {
+            const bar = document.getElementById("timerBar");
+            bar.style.transition = "width 1s linear, background-color 0.3s";
+            bar.style.backgroundColor = "var(--primary)";
+
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerBar();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    playSound('wrong');
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerBar() {
+            const bar = document.getElementById("timerBar");
+            const percentage = (timeLeft / 15) * 100;
+            bar.style.width = percentage + "%";
+
+            if (timeLeft <= 5) {
+                bar.style.backgroundColor = "var(--danger)";
+            } else {
+                bar.style.backgroundColor = "var(--primary)";
+            }
+        }
+
+        function selectAnswer(selectedIndex) {
+            clearInterval(timer);
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".option-btn");
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === q.answer) {
+                buttons[selectedIndex].classList.add("correct");
+                score++;
+                playSound('correct');
+            } else {
+                buttons[selectedIndex].classList.add("wrong");
+                buttons[q.answer].classList.add("correct");
+                playSound('wrong');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 1500);
+        }
+
+        function handleTimeOut() {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".option-btn");
+            buttons.forEach(b => b.disabled = true);
+            buttons[q.answer].classList.add("correct");
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 1500);
+        }
+
+        function endGame() {
+            document.getElementById("screen-game").classList.add("hide");
+            document.getElementById("screen-end").classList.remove("hide");
+
+            let crown = score === questions.length ? " 👑" : "";
+            document.getElementById("final-score-text").innerText = `${playerName}, tvoje skóre je: ${score} / ${questions.length}${crown}`;
+
+            let leaderboard = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            leaderboard.push({ name: playerName + crown, score: score });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 5);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
+
+            renderLeaderboard(leaderboard);
+        }
+
+        function renderLeaderboard(listData) {
+            const list = document.getElementById("leaderboardList");
+            list.innerHTML = "";
+
+            if (listData.length === 0) {
+                const li = document.createElement("li");
+                li.className = "leaderboard-item";
+                li.innerHTML = `<span>Zatiaľ tu nie sú žiadni hráči.</span>`;
+                list.appendChild(li);
+                return;
+            }
+
+            listData.forEach(item => {
+                const li = document.createElement("li");
+                li.className = "leaderboard-item";
+                li.innerHTML = `<span>${item.name}</span> <strong>${item.score} bodov</strong>`;
+                list.appendChild(li);
+            });
+        }
+
+        function playAgain() {
+            clearInterval(timer);
+            currentQuestion = 0;
+            score = 0;
+            timeLeft = 15;
+            document.getElementById("player-name").value = "";
+            document.getElementById("screen-end").classList.add("hide");
+            document.getElementById("screen-welcome").classList.remove("hide");
+        }
+    </script>
 </body>
 </html>

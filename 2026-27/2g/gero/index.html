@@ -1,18 +1,238 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spoznaj typ motorky</title>
+    <!-- Načítanie Tailwind CSS pre moderný a responzívny vzhľad -->
+    <link rel="stylesheet" href="tailwind.css">
+    <style>
+        /* Vlastné štýly pre plynulé prechody a vzhľad aplikácie */
+        body {
+            background-color: #1e1e24; /* 2. Zmena farieb a vzhľadu (CSS časť pre úpravu) */
+            color: #ffffff;            /* Biela farba textu */
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .btn-option {
+            background-color: #ff6b00; /* Žiarivá oranžová farba tlačidiel */
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-option:hover:not(:disabled) {
+            background-color: #e56000;
+            transform: translateY(-2px);
+        }
+        .btn-option:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
 </head>
-<body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 md:p-8">
+
+    <!-- HLAVIČKA APLIKÁCIE -->
+    <header class="w-full max-w-lg text-center mb-6">
+        <!-- 1. Zmena textov a nadpisov (HTML časť pre úpravu) -->
+        <h1 id="app-title" class="text-3xl md:text-4xl font-extrabold tracking-wide mb-2 text-orange-500">Spoznaj typ motorky</h1>
+        <div id="score-container" class="text-lg font-medium text-gray-300">
+            Skóre: <span id="current-score" class="font-bold text-white">0</span> / <span id="total-questions" class="font-bold text-white">0</span>
+        </div>
+    </header>
+
+    <!-- HLAVNÝ OBSAH (KVÍZ / OBRAZOVKA) -->
+    <main class="w-full max-w-lg bg-[#2a2a33] rounded-2xl shadow-2xl p-6 flex flex-col items-center border border-gray-700">
+        
+        <!-- STRED: Rámček pre obrázok motorky -->
+        <div class="w-full h-64 md:h-72 bg-gray-800 rounded-xl overflow-hidden mb-6 flex items-center justify-center relative border border-gray-600">
+            <img id="quiz-image" src="" alt="Motorka" class="w-full h-full object-cover hidden" onerror="window.showPlaceholder()">
+            
+            <!-- Náhradný zástupný symbol, ak sa obrázok z priečinka 03_OBRAZKY nenájde -->
+            <div id="image-placeholder" class="text-center p-4 text-gray-400">
+                <svg class="w-16 h-16 mx-auto mb-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <p class="text-sm font-semibold">Chýba obrázok v priečinku 03_OBRAZKY</p>
+                <p id="missing-path" class="text-xs text-gray-500 mt-1"></p>
+            </div>
+        </div>
+
+        <!-- Oznámenie pre hráča (napr. Nesprávne, skús ešte raz!) -->
+        <div id="feedback-message" class="h-6 mb-4 text-sm font-semibold text-center transition-opacity duration-300"></div>
+
+        <!-- SPODOK: 3 odpoveďové tlačidlá uložené pod sebou -->
+        <div id="options-container" class="w-full flex flex-col gap-3">
+            <!-- Tlačidlá sa generujú dynamicky pomocou JavaScriptu -->
+        </div>
+
+        <!-- ZÁVEREČNá OBRAZOVKA (skrytá počas kvízu) -->
+        <div id="end-screen" class="w-full text-center hidden py-8">
+            <h2 class="text-2xl font-bold mb-3 text-orange-400">Kvíz je úspešne dokončený! 🎉</h2>
+            <p id="final-score-text" class="text-lg mb-6 text-gray-300">Získal si X z Y bodov.</p>
+            <button onclick="restartQuiz()" class="btn-option w-full py-3 px-6 rounded-xl font-bold text-white shadow-lg">
+                Hrať znova
+            </button>
+        </div>
+
+    </main>
+
+    <!-- PÄTIČKA -->
+    <footer class="mt-8 text-xs text-gray-500 text-center">
+        Školský projekt – Interaktívna webová aplikácia (Informatika)
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA A DÁTA -->
+    <script>
+        // 4. Úprava otázok, odpovedí a údajov (JavaScript databáza)
+        // Každá položka obsahuje cestu k obrázku, pole 3 možností a index správnej odpovede (0, 1 alebo 2)
+        const kvizOtazky = [
+            {
+                obrazok: 'obrazky/WEC_E2_enduro_bike.jpg',
+                moznosti: ['Supersport', 'Enduro', 'Chopper'],
+                spravnaOdpoved: 1 // Index 1 znamená druhú možnosť ('Enduro')
+            },
+            {
+                obrazok: 'obrazky/Kymco_Super_8.jpg',
+                moznosti: ['Skúter', 'Cross', 'Tourer'],
+                spravnaOdpoved: 0 // Index 0 znamená prvú možnosť ('Skúter')
+            },
+            {
+                obrazok: 'obrazky/SUZUKI_Hayabusa_2007TMS.jpg',
+                moznosti: ['Naked bike', 'Chopper', 'Supersport'],
+                spravnaOdpoved: 2 // Index 2 znamená tretiu možnosť ('Supersport')
+            },
+            {
+                obrazok: 'obrazky/Babeta_207_300.jpg',
+                moznosti: ['Babetta / Moped', 'Skúter', 'Enduro'],
+                spravnaOdpoved: 0 // Index 0 znamená prvú možnosť ('Babetta / Moped')
+            }
+        ];
+
+        // Premenné stavu hry
+        let aktualnaOtazkaIndex = 0;
+        let skore = 0;
+        let uzBohudikZadalChybuVTejtoOtazke = false;
+
+        // Elementy v HTML
+        const quizImage = document.getElementById('quiz-image');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+        const missingPath = document.getElementById('missing-path');
+        const optionsContainer = document.getElementById('options-container');
+        const currentScoreEl = document.getElementById('current-score');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const endScreen = document.getElementById('end-screen');
+
+        // Definícia funkcie showPlaceholder v globálnom rozsahu (global scope) pre HTML onerror atribút
+        window.showPlaceholder = function() {
+            quizImage.classList.add('hidden');
+            imagePlaceholder.classList.remove('hidden');
+            const otazka = kvizOtazky[aktualnaOtazkaIndex];
+            if (otazka) {
+                missingPath.textContent = `Hľadaný súbor: ${otazka.obrazok}`;
+            }
+        };
+
+        // Inicializácia kvízu pri načítaní stránky
+        function spustiKviz() {
+            totalQuestionsEl.textContent = kvizOtazky.length;
+            aktualnaOtazkaIndex = 0;
+            skore = 0;
+            currentScoreEl.textContent = skore;
+            endScreen.classList.add('hidden');
+            document.querySelector('main').classList.remove('justify-center');
+            nacitajOtazku();
+        }
+
+        // Načítanie aktuálnej otázky na obrazovku
+        function nacitajOtazku() {
+            uzBohudikZadalChybuVTejtoOtazke = false;
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = 'h-6 mb-4 text-sm font-semibold text-center transition-opacity duration-300';
+
+            const otazka = kvizOtazky[aktualnaOtazkaIndex];
+
+            // Nastavenie obrázka a ošetrenie jeho absencie v zložke 03_OBRAZKY
+            quizImage.src = otazka.obrazok;
+            quizImage.classList.remove('hidden');
+            imagePlaceholder.classList.add('hidden');
+
+            // Vygenerovanie odpoveďových tlačidiel
+            optionsContainer.innerHTML = '';
+            otazka.moznosti.forEach((moznost, index) => {
+                const button = document.createElement('button');
+                button.textContent = moznost;
+                button.className = 'btn-option w-full py-3 px-4 rounded-xl font-bold text-white shadow-md text-center';
+                button.onclick = () => skontrolujOdpoved(index, button);
+                optionsContainer.appendChild(button);
+            });
+
+            currentScoreEl.textContent = skore;
+        }
+
+        // Pravidlá po kliknutí na možnosť
+        function skontrolujOdpoved(vybranyIndex, tlacitko) {
+            const otazka = kvizOtazky[aktualnaOtazkaIndex];
+
+            if (vybranyIndex === otazka.spravnaOdpoved) {
+                // SPRÁVNA ODPOVEĎ
+                tlacitko.style.backgroundColor = '#28a745'; // Zelená farba pre správnu odpoveď
+                tlacitko.style.transform = 'none';
+                
+                // Prirátame bod iba ak hráč neodpovedal predtým nesprávne v tejto istej otázke
+                if (!uzBohudikZadalChybuVTejtoOtazke) {
+                    skore++;
+                    currentScoreEl.textContent = skore;
+                }
+
+                feedbackMessage.textContent = 'Správne! Postupuješ na ďalšiu motorku.';
+                feedbackMessage.className = 'h-6 mb-4 text-sm font-semibold text-center text-green-400';
+
+                // Zablokujeme všetky tlačidlá, aby sa už nedalo kliknúť
+                const vsetkyTlacitka = optionsContainer.querySelectorAll('button');
+                vsetkyTlacitka.forEach(btn => btn.disabled = true);
+
+                // Po krátkej pauze (1 sekunda) načítame ďalšiu otázku alebo ukončíme kvíz
+                setTimeout(() => {
+                    aktualnaOtazkaIndex++;
+                    if (aktualnaOtazkaIndex < kvizOtazky.length) {
+                        nacitajOtazku();
+                    } else {
+                        zobrazZaverecnuObrazovku();
+                    }
+                }, 1000);
+
+            } else {
+                // NESPRÁVNA ODPOVEĎ
+                uzBohudikZadalChybuVTejtoOtazke = true;
+                tlacitko.style.backgroundColor = '#dc3545'; // Červená farba
+                tlacitko.disabled = true;                   // Zablokujeme iba nesprávne tlačidlo
+                
+                feedbackMessage.textContent = 'Nesprávne, skús ešte raz!';
+                feedbackMessage.className = 'h-6 mb-4 text-sm font-semibold text-center text-red-400';
+            }
+        }
+
+        // Zobrazenie výsledkov po prechode všetkých otázok
+        function zobrazZaverecnuObrazovku() {
+            quizImage.parentElement.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            feedbackMessage.classList.add('hidden');
+            
+            document.getElementById('final-score-text').textContent = `Získal si ${skore} z ${kvizOtazky.length} bodov.`;
+            endScreen.classList.remove('hidden');
+        }
+
+        // Reštart kvízu
+        function restartQuiz() {
+            quizImage.parentElement.classList.remove('hidden');
+            feedbackMessage.classList.remove('hidden');
+            spustiKviz();
+        }
+
+        // Spustenie aplikácie pri naštartovaní okna prehliadača
+        window.onload = function() {
+            spustiKviz();
+        };
+    </script>
 </body>
 </html>

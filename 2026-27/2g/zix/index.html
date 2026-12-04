@@ -2,17 +2,493 @@
 <html lang="sk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PETCARE – virtuálne zvieratko</title>
+  <style>
+    /* =========================
+       ZÁKLADNÉ FARBY A VZHĽAD
+       Tu môžeš jednoducho meniť farby aplikácie.
+       ========================= */
+    :root {
+      --pozadie: #fff7ed;
+      --karta: #ffffff;
+      --hlavna: #0f766e;
+      --hlavna-tmava: #115e59;
+      --text: #243047;
+      --jemny-text: #64748b;
+      --zelena: #22c55e;
+      --zlta: #f59e0b;
+      --cervena: #ef4444;
+      --okraj: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #d1fae5 0, transparent 34%),
+        radial-gradient(circle at bottom right, #fed7aa 0, transparent 30%),
+        var(--pozadie);
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    .aplikacia {
+      width: 100%;
+      max-width: 760px;
+      background: var(--karta);
+      border: 1px solid rgba(226,232,240,.9);
+      border-radius: 26px;
+      padding: clamp(22px, 5vw, 42px);
+      box-shadow: 0 20px 60px rgba(15, 23, 42, .12);
+    }
+
+    .znacka {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: var(--hlavna-tmava);
+      background: #ccfbf1;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(38px, 8vw, 58px);
+      letter-spacing: 2px;
+      color: var(--hlavna-tmava);
+    }
+
+    h2 { margin: 0 0 10px; }
+    p { line-height: 1.6; }
+    .uvodny-text { color: var(--jemny-text); max-width: 560px; }
+
+    .vyber-zvierat, .akcie {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .tlacidlo {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 17px;
+      color: white;
+      background: var(--hlavna);
+      font-weight: bold;
+      transition: transform .15s, background .15s;
+    }
+    .tlacidlo:hover { background: var(--hlavna-tmava); transform: translateY(-2px); }
+    .tlacidlo:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+
+    .tlacidlo-svetle {
+      color: var(--hlavna-tmava);
+      background: #ccfbf1;
+    }
+    .tlacidlo-svetle:hover { background: #99f6e4; }
+
+    .tlacidlo-sos {
+      width: 100%;
+      margin-top: 18px;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+    .tlacidlo-sos:hover { background: #fecaca; }
+
+    .herna-hlavicka {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .casovac {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zvieratko {
+      text-align: center;
+      padding: 25px 16px;
+      margin: 18px 0 24px;
+      border: 2px dashed #99f6e4;
+      border-radius: 20px;
+      background: #f0fdfa;
+    }
+
+    .obrazok-placeholder {
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--hlavna-tmava);
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .stav-text { margin: 8px 0 0; color: var(--jemny-text); }
+
+    .statistiky { display: grid; gap: 17px; }
+    .statistika-hlavicka {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    progress {
+      width: 100%;
+      height: 17px;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      appearance: none;
+    }
+    progress::-webkit-progress-bar { background: #e2e8f0; border-radius: 999px; }
+    progress::-webkit-progress-value { background: var(--zelena); border-radius: 999px; }
+    progress::-moz-progress-bar { background: var(--zelena); border-radius: 999px; }
+
+    .akcie .tlacidlo { min-height: 54px; }
+    .poznamka { font-size: 13px; color: var(--jemny-text); text-align: center; margin: 15px 0 0; }
+
+    .skryte { display: none !important; }
+
+    .vysledok {
+      text-align: center;
+      padding: 24px 8px 8px;
+    }
+    .vysledok-ikona { font-size: 64px; margin: 12px 0; }
+    .vysledok .tlacidlo { margin-top: 16px; }
+
+    /* Jednoduché modálne okno pre SOS rady. */
+    .prekrytie {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15, 23, 42, .6);
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 26px;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+    .modal h2 { color: var(--hlavna-tmava); }
+    .modal li { margin: 9px 0; line-height: 1.5; }
+    .modal .tlacidlo { width: 100%; margin-top: 12px; }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .vyber-zvierat, .akcie { grid-template-columns: 1fr; }
+      .aplikacia { border-radius: 20px; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+  <main class="aplikacia">
+    <!-- ÚVODNÁ OBRAZOVKA -->
+    <section id="uvod">
+      <span class="znacka">VIRTUÁLNA STAROSTLIVOSŤ</span>
+      <h1>PETCARE</h1>
+      <h2>Postaraj sa o svojho zvieracieho kamaráta!</h2>
+      <p class="uvodny-text">
+        Vyber si zvieratko a počas dvoch minút sa oň zodpovedne staraj.
+        Každé tri sekundy mu ubúdajú sily. Kŕm ho, ošetruj a venuj mu
+        pozornosť. Dokážeš sa oň postarať až do konca?
+      </p>
+      <h3>Vyber si zvieratko:</h3>
+      <div class="vyber-zvierat">
+        <button class="tlacidlo" onclick="spustitHru('pes')">🐶 Pes</button>
+        <button class="tlacidlo" onclick="spustitHru('macka')">🐱 Mačka</button>
+        <button class="tlacidlo" onclick="spustitHru('kon')">🐴 Kôň</button>
+      </div>
+    </section>
+
+    <!-- HERNÁ OBRAZOVKA -->
+    <section id="hra" class="skryte">
+      <div class="herna-hlavicka">
+        <div>
+          <span class="znacka">TVOJE ZVIERATKO</span>
+          <h2 id="nazov-zvierata" style="margin-top:10px;">Pes</h2>
+        </div>
+        <div class="casovac">⏱ Zostáva: <span id="cas">02:00</span></div>
+      </div>
+
+      <div class="zvieratko">
+        <div id="obrazok-zvierata" class="obrazok-placeholder">[Obrázok: Veselý Pes]</div>
+        <p id="stav-zvierata" class="stav-text">Tvoje zvieratko je spokojné a veselé. ❤️</p>
+      </div>
+
+      <div class="statistiky">
+        <div>
+          <div class="statistika-hlavicka"><label for="hlad">🍎 Hlad</label><span id="hlad-hodnota">100 %</span></div>
+          <progress id="hlad" max="100" value="100"></progress>
+        </div>
+        <div>
+          <div class="statistika-hlavicka"><label for="zdravie">💚 Zdravie</label><span id="zdravie-hodnota">100 %</span></div>
+          <progress id="zdravie" max="100" value="100"></progress>
+        </div>
+        <div>
+          <div class="statistika-hlavicka"><label for="nalada">😊 Nálada</label><span id="nalada-hodnota">100 %</span></div>
+          <progress id="nalada" max="100" value="100"></progress>
+        </div>
+      </div>
+
+      <div class="akcie">
+        <button class="tlacidlo" onclick="vykonatAkciu('hlad')">🍎 Nakŕmiť</button>
+        <button class="tlacidlo" onclick="vykonatAkciu('zdravie')">🩹 Ošetriť</button>
+        <button class="tlacidlo" onclick="vykonatAkciu('nalada')">❤️ Pohladkať</button>
+      </div>
+
+      <button class="tlacidlo tlacidlo-sos" onclick="otvoritSOS()">🆘 SOS Pomoc v núdzi</button>
+      <p class="poznamka">Tip: Každá akcia zvýši príslušnú štatistiku o 15 %. Maximum je 100 %.</p>
+    </section>
+
+    <!-- OBRAZOVKA VÝSLEDKU -->
+    <section id="vysledok" class="vysledok skryte">
+      <span class="znacka">PETCARE</span>
+      <div id="vysledok-ikona" class="vysledok-ikona">🎄</div>
+      <h2 id="vysledok-nadpis">Gratulujeme!</h2>
+      <p id="vysledok-text"></p>
+      <button class="tlacidlo" onclick="zobrazitUvod()">🔄 Hrať znova</button>
+    </section>
+  </main>
+
+  <!-- SOS MODAL: hra sa pozastaví, kým je toto okno otvorené. -->
+  <div id="sos-okno" class="prekrytie skryte" role="dialog" aria-modal="true" aria-labelledby="sos-nadpis">
+    <div class="modal">
+      <h2 id="sos-nadpis">🆘 SOS – Ako pomôcť?</h2>
+      <div id="sos-obsah"></div>
+      <button class="tlacidlo" onclick="zatvoritSOS()">Rozumiem, pokračovať v hre</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       NASTAVENIA HRY – hodnoty môžeš upravovať.
+       ========================================== */
+    const POKLES_KAZDE_MS = 3000; // štatistiky klesajú každé 3 sekundy
+    const POKLES_O = 5;           // o koľko percent klesnú
+    const PRIRASTOK = 15;         // o koľko percent pomôže akcia
+    const DLZKA_HRY = 120;        // 2 minúty v sekundách
+
+    /* Názvy a cesty k obrázkom.
+       Neskôr stačí pridať súbory do priečinka 03_OBRAZKY
+       a textové zástupné symboly môžeš nahradiť obrázkami. */
+    const zvierata = {
+      pes: {
+        nazov: "Pes",
+        veselyObrazok: "03_OBRAZKY/pes_vesely.jpg",
+        smutnyObrazok: "03_OBRAZKY/pes_smutny.jpg",
+        rady: [
+          "Pes potrebuje každý deň čerstvú vodu a primerané kvalitné krmivo.",
+          "Dopraj mu pravidelné prechádzky, pohyb, hru a bezpečné miesto na odpočinok.",
+          "Sleduj jeho zdravotný stav. Pri bolesti, úraze alebo nezvyčajnom správaní kontaktuj veterinára.",
+          "Nikdy ho netrestaj za strach alebo chorobu. Trpezlivosť a pokoj pomáhajú."
+        ]
+      },
+      macka: {
+        nazov: "Mačka",
+        veselyObrazok: "03_OBRAZKY/macka_vesela.jpg",
+        smutnyObrazok: "03_OBRAZKY/macka_smutna.jpg",
+        rady: [
+          "Mačka musí mať stále dostupnú čistú vodu a vhodné krmivo.",
+          "Udržuj čistú mačaciu toaletu a poskytnúť jej pokojné miesto na spánok.",
+          "Dopraj jej hru, škrabadlo a možnosť schovať sa, keď potrebuje pokoj.",
+          "Pri nechutenstve, zranení alebo zmene správania sa poraď s veterinárom."
+        ]
+      },
+      kon: {
+        nazov: "Kôň",
+        veselyObrazok: "03_OBRAZKY/kon_vesely.jpg",
+        smutnyObrazok: "03_OBRAZKY/kon_smutny.jpg",
+        rady: [
+          "Kôň potrebuje neustály prístup k čistej vode a vhodnú potravu, najmä kvalitné seno.",
+          "Potrebuje dostatok priestoru, pohybu a bezpečný, čistý prístrešok.",
+          "Kopytá, zuby a celkové zdravie musí pravidelne kontrolovať odborník.",
+          "Ku koňovi pristupuj pokojne a opatrne. Ak je chorý alebo zranený, zavolaj veterinára."
+        ]
+      }
+    };
+
+    // Aktuálny stav hry.
+    let vybraneZviera = null;
+    let hodnoty = { hlad: 100, zdravie: 100, nalada: 100 };
+    let zostavaCas = DLZKA_HRY;
+    let intervalStatistik = null;
+    let intervalCas = null;
+    let hraBezi = false;
+    let pozastavena = false;
+
+    const uvod = document.getElementById("uvod");
+    const hra = document.getElementById("hra");
+    const vysledok = document.getElementById("vysledok");
+    const sosOkno = document.getElementById("sos-okno");
+
+    // Spustenie novej hry po výbere zvieratka.
+    function spustitHru(typ) {
+      zastavitCasovace();
+      vybraneZviera = zvierata[typ];
+      hodnoty = { hlad: 100, zdravie: 100, nalada: 100 };
+      zostavaCas = DLZKA_HRY;
+      pozastavena = false;
+      hraBezi = true;
+
+      uvod.classList.add("skryte");
+      vysledok.classList.add("skryte");
+      hra.classList.remove("skryte");
+      document.getElementById("nazov-zvierata").textContent = vybraneZviera.nazov;
+
+      aktualizovatObrazovku();
+      aktualizovatCas();
+
+      intervalStatistik = setInterval(poklesStatistik, POKLES_KAZDE_MS);
+      intervalCas = setInterval(tikCasomery, 1000);
+    }
+
+    // Pridá 15 % k vybranej štatistike, najviac však do 100 %.
+    function vykonatAkciu(typ) {
+      if (!hraBezi || pozastavena) return;
+      hodnoty[typ] = Math.min(100, hodnoty[typ] + PRIRASTOK);
+      aktualizovatObrazovku();
+    }
+
+    // Každé 3 sekundy klesnú všetky tri štatistiky.
+    function poklesStatistik() {
+      if (!hraBezi || pozastavena) return;
+
+      for (const typ in hodnoty) {
+        hodnoty[typ] = Math.max(0, hodnoty[typ] - POKLES_O);
+      }
+
+      aktualizovatObrazovku();
+
+      // Ak čo i len jedna hodnota dosiahne nulu, hra sa končí prehrou.
+      if (Object.values(hodnoty).some(hodnota => hodnota <= 0)) {
+        ukoncitHru(false);
+      }
+    }
+
+    // Odpočítavanie zostávajúceho času.
+    function tikCasomery() {
+      if (!hraBezi || pozastavena) return;
+      zostavaCas--;
+      aktualizovatCas();
+
+      if (zostavaCas <= 0) {
+        ukoncitHru(true);
+      }
+    }
+
+    function aktualizovatCas() {
+      const minuty = Math.floor(zostavaCas / 60);
+      const sekundy = zostavaCas % 60;
+      document.getElementById("cas").textContent =
+        String(minuty).padStart(2, "0") + ":" + String(sekundy).padStart(2, "0");
+    }
+
+    // Obnoví pásiky, percentá a veselý/smutný zástupný obrázok.
+    function aktualizovatObrazovku() {
+      for (const typ in hodnoty) {
+        document.getElementById(typ).value = hodnoty[typ];
+        document.getElementById(typ + "-hodnota").textContent = hodnoty[typ] + " %";
+      }
+
+      const jeVesely = Object.values(hodnoty).every(hodnota => hodnota > 30);
+      const obrazok = document.getElementById("obrazok-zvierata");
+      const stav = document.getElementById("stav-zvierata");
+
+      if (jeVesely) {
+        obrazok.textContent = "[Obrázok: Veselý " + vybraneZviera.nazov + "]";
+        stav.textContent = "Tvoje zvieratko je spokojné a veselé. ❤️";
+        obrazok.setAttribute("data-subor-obrazka", vybraneZviera.veselyObrazok);
+      } else {
+        obrazok.textContent = "[Obrázok: Smutný " + vybraneZviera.nazov + "]";
+        stav.textContent = "Pozor! Tvoje zvieratko potrebuje tvoju pomoc. 🥺";
+        obrazok.setAttribute("data-subor-obrazka", vybraneZviera.smutnyObrazok);
+      }
+    }
+
+    // Zastaví oba časovače.
+    function zastavitCasovace() {
+      clearInterval(intervalStatistik);
+      clearInterval(intervalCas);
+      intervalStatistik = null;
+      intervalCas = null;
+    }
+
+    // výhra = true, prehra = false
+    function ukoncitHru(vyhra) {
+      if (!hraBezi) return;
+      hraBezi = false;
+      zastavitCasovace();
+      hra.classList.add("skryte");
+      vysledok.classList.remove("skryte");
+
+      if (vyhra) {
+        document.getElementById("vysledok-ikona").textContent = "🎄🎁";
+        document.getElementById("vysledok-nadpis").textContent = "Veselé Vianoce!";
+        document.getElementById("vysledok-text").textContent =
+          "Gratulujeme! Dokázal/a si sa starať o " + vybraneZviera.nazov.toLowerCase() +
+          " celé dve minúty. Tvoje zvieratko je v bezpečí a má sa dobre. Prajeme krásne Vianoce plné radosti, lásky a zvieracích kamarátov! ❤️";
+      } else {
+        document.getElementById("vysledok-ikona").textContent = "🐾💔";
+        document.getElementById("vysledok-nadpis").textContent = "Zvieratko odišlo...";
+        document.getElementById("vysledok-text").textContent =
+          "Tvoje zvieratko odišlo hľadať lepšiu starostlivosť, pretože jedna zo štatistík klesla na 0 %. Skús to znova a venuj mu viac pozornosti.";
+      }
+    }
+
+    // Otvorenie SOS okna pozastaví hru.
+    function otvoritSOS() {
+      if (!hraBezi || pozastavena) return;
+      pozastavena = true;
+      const zoznam = vybraneZviera.rady.map(rada => "<li>" + rada + "</li>").join("");
+      document.getElementById("sos-obsah").innerHTML =
+        "<p>Tu je niekoľko dôležitých rád pre starostlivosť o zvieratko:</p><ul>" +
+        zoznam + "</ul><p><strong>Pamätaj:</strong> Táto hra je iba vzdelávacia pomôcka. V skutočnosti pri vážnom probléme vždy vyhľadaj pomoc dospelého a veterinára.</p>";
+      sosOkno.classList.remove("skryte");
+    }
+
+    function zatvoritSOS() {
+      sosOkno.classList.add("skryte");
+      pozastavena = false;
+    }
+
+    // Návrat na úvod a príprava na ďalšiu hru.
+    function zobrazitUvod() {
+      zastavitCasovace();
+      hraBezi = false;
+      pozastavena = false;
+      sosOkno.classList.add("skryte");
+      hra.classList.add("skryte");
+      vysledok.classList.add("skryte");
+      uvod.classList.remove("skryte");
+    }
+  </script>
 </body>
 </html>

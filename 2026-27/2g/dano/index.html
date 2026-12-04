@@ -1,18 +1,1325 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Veselé vtáčiky</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #2c3e50;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 700px;
+            background: linear-gradient(to bottom, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.52);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            transition: opacity 0.3s;
+            text-align: center;
+            padding: 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            color: #ffdd00;
+            text-shadow: 3px 3px 0 #d35400, -1px -1px 0 #d35400, 1px -1px 0 #d35400, -1px 1px 0 #d35400, 0 6px 15px rgba(0,0,0,0.4);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+        }
+        .birds-legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 25px;
+            max-width: 980px;
+        }
+        .legend-item {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 15px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            color: #2c3e50;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid rgba(0,0,0,0.3);
+        }
+        .btn {
+            background: linear-gradient(to bottom, #2ecc71, #27ae60);
+            color: white;
+            border: 3px solid #fff;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1e8449, 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(to bottom, #34d878, #2ecc71);
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e8449, 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .btn-secondary {
+            background: linear-gradient(to bottom, #f39c12, #d35400);
+            box-shadow: 0 6px 0 #a04000, 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(to bottom, #f5a623, #e67e22);
+        }
+        .btn-secondary:active {
+            box-shadow: 0 2px 0 #a04000, 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .levels-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .level-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #bdc3c7, 0 12px 20px rgba(0,0,0,0.3);
+            transition: transform 0.15s;
+            min-width: 140px;
+        }
+        .level-card:hover {
+            transform: translateY(-5px);
+        }
+        .level-num {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .level-stars {
+            font-size: 1.5rem;
+            margin-top: 8px;
+            color: #f1c40f;
+        }
+        #hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 5;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .hud-box {
+            background: rgba(0, 0, 0, 0.62);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #ability-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.78);
+            color: #ffdd00;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            border: 2px solid #ffdd00;
+            pointer-events: none;
+            z-index: 5;
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+        #hud-controls {
+            pointer-events: auto;
+        }
+        .btn-small {
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: 2px solid #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .result-card {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            max-width: 450px;
+            width: 90%;
+        }
+        .result-title {
+            font-size: 2.4rem;
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+        .result-title.lose {
+            color: #e74c3c;
+        }
+        .stars-display {
+            font-size: 3.5rem;
+            margin: 15px 0;
+            letter-spacing: 5px;
+        }
+        .stats-text {
+            font-size: 1.2rem;
+            color: #34495e;
+            margin: 8px 0;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+        <div class="hud-box">🏆 Skóre: <span id="score-val">0</span></div>
+        <div class="hud-box">⏱️ Čas: <span id="time-val">0.0</span>s</div>
+        <div class="hud-box" id="bird-info-box">🐦 Vtáčik: <span id="bird-type-name">Červený</span></div>
+        <div id="hud-controls">
+            <button class="btn-small" onclick="resetLevel()">↻ Reštart</button>
+            <button class="btn-small" style="background: rgba(52, 73, 94, 0.9);" onclick="showScreen('level-screen')">☰ Levely</button>
+        </div>
+    </div>
+
+    <div id="ability-hint" class="hidden">⚡ Klikni / ťukni vo vzduchu pre schopnosť!</div>
+
+    <!-- Úvodná obrazovka -->
+    <div id="start-screen" class="screen">
+        <h1>VESELÉ VTÁČIKY</h1>
+        <p class="subtitle">Potiahni prak dozadu, vystreľ a klikni vo vzduchu pre aktiváciu špeciálnej schopnosti!</p>
+
+        <div class="birds-legend">
+            <div class="legend-item"><span class="dot" style="background:#e74c3c;"></span> Červený: Privolá červený húf</div>
+            <div class="legend-item"><span class="dot" style="background:#f1c40f;"></span> Žltý: Turbo zrýchlenie</div>
+            <div class="legend-item"><span class="dot" style="background:#3498db;"></span> Modrý: Rozdelí sa na 3</div>
+            <div class="legend-item"><span class="dot" style="background:#2c3e50;"></span> Čierny: Výbuch bomby</div>
+            <div class="legend-item"><span class="dot" style="background:#9b59b6;"></span> Fialový: Bumerang návrat</div>
+            <div class="legend-item"><span class="dot" style="background:#1abc9c;"></span> Zelený: Meteorit pád</div>
+        </div>
+
+        <button class="btn" onclick="showScreen('level-screen')">HRAŤ</button>
+    </div>
+
+    <!-- Výber levelov -->
+    <div id="level-screen" class="screen hidden">
+        <h1>VYBER LEVEL</h1>
+        <div class="levels-grid" id="levels-container"></div>
+        <button class="btn btn-secondary" onclick="showScreen('start-screen')">SPÄŤ</button>
+    </div>
+
+    <!-- Záverečná obrazovka -->
+    <div id="end-screen" class="screen hidden">
+        <div class="result-card">
+            <h2 id="end-title" class="result-title">GRATULUJEME!</h2>
+            <div id="end-stars" class="stars-display">⭐⭐⭐</div>
+            <p class="stats-text">Dosiahnuté skóre: <span id="end-score">0</span></p>
+            <p class="stats-text">Čas: <span id="end-time">0.0</span> s</p>
+            <div style="margin-top: 25px; display: flex; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-secondary" style="font-size: 1.1rem; padding: 12px 24px;" onclick="resetLevel()">HRAŤ ZNOVA</button>
+                <button id="next-lvl-btn" class="btn" style="font-size: 1.1rem; padding: 12px 24px;" onclick="nextLevel()">ĎALŠÍ LEVEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const GAME_WIDTH = 1200;
+const GAME_HEIGHT = 700;
+const GROUND_Y = 610;
+const SLING_X = 210;
+const SLING_Y = 480;
+
+// =========================================================================
+// VLASTNÉ OBRÁZKY Z PRIEČINKA 03_OBRAZKY
+// =========================================================================
+const IMAGE_PATHS = {
+    red: 'obrazky/cerveny.webp',
+    yellow: 'obrazky/zlty.webp',
+    blue: 'obrazky/modry.webp',
+    black: 'obrazky/cierny.webp',
+    purple: 'obrazky/fialovy.webp',
+    green: 'obrazky/zeleny.webp',
+    pig: 'obrazky/prasa.webp',
+    background: 'obrazky/pozadie.webp'
+};
+
+const loadedImages = {};
+for (const [key, src] of Object.entries(IMAGE_PATHS)) {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => { loadedImages[key] = img; };
+    img.onerror = () => {};
+}
+
+// Definícia typov vtáčikov a ich schopností
+const BIRD_TYPES = {
+    red: {
+        name: "Červený (Húf)",
+        r: 20,
+        hasAbility: true,
+        hint: "🔴 Klikni vo vzduchu pre PRIVOLANIE ČERVENÉHO HÚFU!"
+    },
+    yellow: {
+        name: "Žltý (Rýchlik)",
+        r: 19,
+        hasAbility: true,
+        hint: "⚡ Klikni vo vzduchu pre TURBO ZRÝCHLENIE!"
+    },
+    blue: {
+        name: "Modrý (Trojča)",
+        r: 15,
+        hasAbility: true,
+        hint: "✨ Klikni vo vzduchu pre ROZDELENIE NA 3 VTÁČIKY!"
+    },
+    black: {
+        name: "Čierny (Bomba)",
+        r: 24,
+        hasAbility: true,
+        hint: "💥 Klikni vo vzduchu pre SILNÝ VÝBUCH!"
+    },
+    purple: {
+        name: "Fialový (Bumerang)",
+        r: 19,
+        hasAbility: true,
+        hint: "🪃 Klikni vo vzduchu pre NÁVRAT ZOZADU!"
+    },
+    green: {
+        name: "Zelený (Meteorit)",
+        r: 23,
+        hasAbility: true,
+        hint: "☄️ Klikni vo vzduchu pre PRUDKÝ PÁD DOLE!"
+    }
+};
+
+let currentLevel = 0;
+let levelStars = [0, 0, 0];
+let score = 0;
+let startTime = 0;
+let elapsedTime = 0;
+let gameState = 'MENU';
+
+let birdsQueue = [];
+let flyingBirds = [];
+let pigs = [];
+let blocks = [];
+let particles = [];
+let shockwaves = [];
+
+let isDragging = false;
+let dragPos = { x: SLING_X, y: SLING_Y };
+const MAX_DRAG = 130;
+
+const LEVELS = [
+    {
+        name: "Level 1",
+        birds: ['red', 'yellow', 'blue', 'purple', 'green', 'black'],
+        blocks: [
+            { x: 780, y: GROUND_Y - 120, w: 25, h: 120, type: 'wood', hp: 65 },
+            { x: 920, y: GROUND_Y - 120, w: 25, h: 120, type: 'wood', hp: 65 },
+            { x: 765, y: GROUND_Y - 145, w: 195, h: 25, type: 'wood', hp: 65 },
+            { x: 810, y: GROUND_Y - 215, w: 20, h: 70, type: 'glass', hp: 30 },
+            { x: 890, y: GROUND_Y - 215, w: 20, h: 70, type: 'glass', hp: 30 },
+            { x: 800, y: GROUND_Y - 235, w: 120, h: 20, type: 'glass', hp: 30 }
+        ],
+        pigs: [
+            { x: 850, y: GROUND_Y - 24, r: 24, hp: 40 },
+            { x: 850, y: GROUND_Y - 168, r: 21, hp: 35 }
+        ]
+    },
+    {
+        name: "Level 2",
+        birds: ['red', 'purple', 'green', 'blue', 'yellow', 'black'],
+        blocks: [
+            { x: 710, y: GROUND_Y - 110, w: 25, h: 110, type: 'glass', hp: 30 },
+            { x: 830, y: GROUND_Y - 110, w: 25, h: 110, type: 'wood', hp: 65 },
+            { x: 960, y: GROUND_Y - 110, w: 25, h: 110, type: 'stone', hp: 140 },
+            { x: 700, y: GROUND_Y - 135, w: 165, h: 25, type: 'glass', hp: 30 },
+            { x: 825, y: GROUND_Y - 135, w: 170, h: 25, type: 'wood', hp: 65 },
+            { x: 860, y: GROUND_Y - 215, w: 22, h: 80, type: 'stone', hp: 140 },
+            { x: 940, y: GROUND_Y - 215, w: 22, h: 80, type: 'stone', hp: 140 },
+            { x: 850, y: GROUND_Y - 238, w: 125, h: 23, type: 'wood', hp: 65 }
+        ],
+        pigs: [
+            { x: 775, y: GROUND_Y - 24, r: 23, hp: 45 },
+            { x: 900, y: GROUND_Y - 24, r: 23, hp: 45 },
+            { x: 905, y: GROUND_Y - 158, r: 21, hp: 40 }
+        ]
+    },
+    {
+        name: "Level 3",
+        birds: ['red', 'yellow', 'purple', 'green', 'blue', 'black'],
+        blocks: [
+            { x: 670, y: GROUND_Y - 130, w: 26, h: 130, type: 'stone', hp: 145 },
+            { x: 790, y: GROUND_Y - 130, w: 26, h: 130, type: 'stone', hp: 145 },
+            { x: 660, y: GROUND_Y - 155, w: 165, h: 25, type: 'stone', hp: 145 },
+            { x: 860, y: GROUND_Y - 110, w: 22, h: 110, type: 'wood', hp: 65 },
+            { x: 1010, y: GROUND_Y - 110, w: 22, h: 110, type: 'wood', hp: 65 },
+            { x: 850, y: GROUND_Y - 132, w: 190, h: 22, type: 'wood', hp: 65 },
+            { x: 890, y: GROUND_Y - 212, w: 20, h: 80, type: 'glass', hp: 30 },
+            { x: 980, y: GROUND_Y - 212, w: 20, h: 80, type: 'glass', hp: 30 },
+            { x: 880, y: GROUND_Y - 232, w: 130, h: 20, type: 'glass', hp: 30 }
+        ],
+        pigs: [
+            { x: 730, y: GROUND_Y - 24, r: 24, hp: 50 },
+            { x: 935, y: GROUND_Y - 24, r: 24, hp: 50 },
+            { x: 935, y: GROUND_Y - 154, r: 22, hp: 45 },
+            { x: 730, y: GROUND_Y - 178, r: 22, hp: 45 }
+        ]
+    }
+];
+
+function resizeCanvas() {
+    canvas.width = GAME_WIDTH;
+    canvas.height = GAME_HEIGHT;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('ability-hint').classList.add('hidden');
+    if (screenId) {
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+    if (screenId === 'level-screen') {
+        renderLevelButtons();
+        gameState = 'MENU';
+    }
+}
+
+function renderLevelButtons() {
+    const container = document.getElementById('levels-container');
+    container.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+        const stars = levelStars[idx];
+        const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        const card = document.createElement('div');
+        card.className = 'level-card';
+        card.innerHTML = `<div class="level-num">Level ${idx + 1}</div><div class="level-stars">${starStr}</div>`;
+        card.onclick = () => startLevel(idx);
+        container.appendChild(card);
+    });
+}
+
+function createBirdObj(type, x, y) {
+    const info = BIRD_TYPES[type];
+    return {
+        type,
+        x, y,
+        vx: 0,
+        vy: 0,
+        r: info.r,
+        launched: false,
+        abilityUsed: false,
+        boomerangReturning: false,
+        meteorDive: false
+    };
+}
+
+function startLevel(idx) {
+    currentLevel = idx;
+    const data = LEVELS[idx];
+    score = 0;
+    startTime = Date.now();
+    elapsedTime = 0;
+    particles = [];
+    shockwaves = [];
+    flyingBirds = [];
+
+    birdsQueue = data.birds.map((type, i) =>
+        createBirdObj(type, SLING_X - 55 - i * 44, GROUND_Y - BIRD_TYPES[type].r)
+    );
+
+    blocks = data.blocks.map(b => ({
+        ...b,
+        vx: 0,
+        vy: 0,
+        maxHp: b.hp
+    }));
+
+    pigs = data.pigs.map(p => ({
+        ...p,
+        vx: 0,
+        vy: 0,
+        maxHp: p.hp
+    }));
+
+    loadNextBird();
+    showScreen(null);
+    document.getElementById('hud').classList.remove('hidden');
+    updateHUD();
+}
+
+function resetLevel() {
+    startLevel(currentLevel);
+}
+
+function nextLevel() {
+    if (currentLevel + 1 < LEVELS.length) {
+        startLevel(currentLevel + 1);
+    } else {
+        showScreen('level-screen');
+    }
+}
+
+function loadNextBird() {
+    flyingBirds = [];
+    document.getElementById('ability-hint').classList.add('hidden');
+    if (birdsQueue.length > 0) {
+        const next = birdsQueue.shift();
+        next.x = SLING_X;
+        next.y = SLING_Y;
+        next.vx = 0;
+        next.vy = 0;
+        next.launched = false;
+        next.abilityUsed = false;
+        next.boomerangReturning = false;
+        next.meteorDive = false;
+        flyingBirds.push(next);
+        dragPos = { x: SLING_X, y: SLING_Y };
+        gameState = 'AIMING';
+    } else {
+        checkGameEnd();
+    }
+    updateHUD();
+}
+
+function updateHUD() {
+    document.getElementById('score-val').textContent = score;
+    const currentBird = flyingBirds[0];
+    const nameEl = document.getElementById('bird-type-name');
+    if (currentBird) {
+        nameEl.textContent = `${BIRD_TYPES[currentBird.type].name} (+${birdsQueue.length})`;
+    } else {
+        nameEl.textContent = "Žiadny";
+    }
+}
+
+function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+        x: ((clientX - rect.left) / rect.width) * GAME_WIDTH,
+        y: ((clientY - rect.top) / rect.height) * GAME_HEIGHT
+    };
+}
+
+function onPointerDown(e) {
+    if (gameState === 'FLYING' && flyingBirds.length > 0) {
+        const primary = flyingBirds[0];
+        if (primary.launched && !primary.abilityUsed && BIRD_TYPES[primary.type].hasAbility) {
+            activateAbility(primary);
+            return;
+        }
+    }
+
+    if (gameState !== 'AIMING' || flyingBirds.length === 0) return;
+    const bird = flyingBirds[0];
+    const pos = getPointerPos(e);
+    const dist = Math.hypot(pos.x - bird.x, pos.y - bird.y);
+    if (dist < 65) {
+        isDragging = true;
+    }
+}
+
+function onPointerMove(e) {
+    if (!isDragging || gameState !== 'AIMING' || flyingBirds.length === 0) return;
+    e.preventDefault();
+    const bird = flyingBirds[0];
+    const pos = getPointerPos(e);
+    let dx = pos.x - SLING_X;
+    let dy = pos.y - SLING_Y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > MAX_DRAG) {
+        dx = (dx / dist) * MAX_DRAG;
+        dy = (dy / dist) * MAX_DRAG;
+    }
+    dragPos.x = SLING_X + dx;
+    dragPos.y = SLING_Y + dy;
+    bird.x = dragPos.x;
+    bird.y = dragPos.y;
+}
+
+function onPointerUp() {
+    if (!isDragging || gameState !== 'AIMING' || flyingBirds.length === 0) return;
+    isDragging = false;
+    const bird = flyingBirds[0];
+    const dx = SLING_X - dragPos.x;
+    const dy = SLING_Y - dragPos.y;
+    const pullDist = Math.hypot(dx, dy);
+
+    if (pullDist > 15) {
+        bird.vx = dx * 0.23;
+        bird.vy = dy * 0.23;
+        bird.launched = true;
+        gameState = 'FLYING';
+        const info = BIRD_TYPES[bird.type];
+        if (info.hasAbility) {
+            const hintEl = document.getElementById('ability-hint');
+            hintEl.textContent = info.hint;
+            hintEl.classList.remove('hidden');
+        }
+        updateHUD();
+    } else {
+        bird.x = SLING_X;
+        bird.y = SLING_Y;
+    }
+}
+
+canvas.addEventListener('mousedown', onPointerDown);
+window.addEventListener('mousemove', onPointerMove);
+window.addEventListener('mouseup', onPointerUp);
+
+canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+window.addEventListener('touchmove', onPointerMove, { passive: false });
+window.addEventListener('touchend', onPointerUp);
+
+function activateAbility(bird) {
+    bird.abilityUsed = true;
+    document.getElementById('ability-hint').classList.add('hidden');
+
+    if (bird.type === 'red') {
+        spawnParticles(bird.x, bird.y, '#e74c3c', 26);
+        shockwaves.push({ x: bird.x, y: bird.y, r: 12, maxR: 95, alpha: 1, color: '#e74c3c' });
+
+        const offsets = [
+            { dx: -35, dy: -36, dvx: 2.0, dvy: -2.2 },
+            { dx: -30, dy: -18, dvx: 1.5, dvy: -1.0 },
+            { dx: -30, dy: 18,  dvx: 1.5, dvy: 1.2 },
+            { dx: -35, dy: 36,  dvx: 2.0, dvy: 2.4 }
+        ];
+
+        offsets.forEach(off => {
+            const swarmBird = createBirdObj('red', bird.x + off.dx, bird.y + off.dy);
+            swarmBird.r = 16;
+            swarmBird.vx = Math.max(bird.vx, 12) + off.dvx;
+            swarmBird.vy = bird.vy * 0.7 + off.dvy;
+            swarmBird.launched = true;
+            swarmBird.abilityUsed = true;
+            flyingBirds.push(swarmBird);
+        });
+    }
+    else if (bird.type === 'yellow') {
+        const angle = Math.atan2(bird.vy, bird.vx);
+        const boostSpeed = 30;
+        bird.vx = Math.cos(angle) * boostSpeed;
+        bird.vy = Math.sin(angle) * boostSpeed;
+        spawnParticles(bird.x, bird.y, '#f1c40f', 20);
+        shockwaves.push({ x: bird.x, y: bird.y, r: 10, maxR: 80, alpha: 1, color: '#f1c40f' });
+    }
+    else if (bird.type === 'blue') {
+        spawnParticles(bird.x, bird.y, '#3498db', 18);
+        const topBird = createBirdObj('blue', bird.x, bird.y - 12);
+        topBird.vx = bird.vx * 1.02;
+        topBird.vy = bird.vy - 4.2;
+        topBird.launched = true;
+        topBird.abilityUsed = true;
+
+        const botBird = createBirdObj('blue', bird.x, bird.y + 12);
+        botBird.vx = bird.vx * 1.02;
+        botBird.vy = bird.vy + 4.2;
+        botBird.launched = true;
+        botBird.abilityUsed = true;
+
+        flyingBirds.push(topBird, botBird);
+    }
+    else if (bird.type === 'black') {
+        triggerExplosion(bird.x, bird.y, 175);
+        flyingBirds = flyingBirds.filter(b => b !== bird);
+    }
+    else if (bird.type === 'purple') {
+        bird.boomerangReturning = true;
+        bird.vx = -Math.max(Math.abs(bird.vx) * 1.15, 16);
+        bird.vy = -5.5;
+        spawnParticles(bird.x, bird.y, '#9b59b6', 18);
+        shockwaves.push({ x: bird.x, y: bird.y, r: 10, maxR: 70, alpha: 1, color: '#9b59b6' });
+    }
+    else if (bird.type === 'green') {
+        bird.meteorDive = true;
+        bird.vx *= 0.25;
+        bird.vy = 24;
+        spawnParticles(bird.x, bird.y, '#1abc9c', 22);
+        shockwaves.push({ x: bird.x, y: bird.y, r: 12, maxR: 90, alpha: 1, color: '#1abc9c' });
+    }
+}
+
+function triggerExplosion(ex, ey, radius) {
+    spawnParticles(ex, ey, '#e67e22', 30);
+    spawnParticles(ex, ey, '#2c3e50', 20);
+    shockwaves.push({ x: ex, y: ey, r: 15, maxR: radius, alpha: 1, color: '#e74c3c' });
+
+    for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+        const bx = b.x + b.w / 2;
+        const by = b.y + b.h / 2;
+        const dist = Math.hypot(bx - ex, by - ey);
+        if (dist < radius) {
+            const force = (1 - dist / radius);
+            b.hp -= force * 240;
+            const angle = Math.atan2(by - ey, bx - ex);
+            b.vx += Math.cos(angle) * force * 18;
+            b.vy += Math.sin(angle) * force * 18 - 4;
+            if (b.hp <= 0) {
+                score += 150;
+                spawnParticles(bx, by, getBlockColor(b.type), 12);
+                blocks.splice(i, 1);
+            }
+        }
+    }
+
+    for (let i = pigs.length - 1; i >= 0; i--) {
+        const p = pigs[i];
+        const dist = Math.hypot(p.x - ex, p.y - ey);
+        if (dist < radius) {
+            const force = (1 - dist / radius);
+            p.hp -= force * 200;
+            const angle = Math.atan2(p.y - ey, p.x - ex);
+            p.vx += Math.cos(angle) * force * 16;
+            p.vy += Math.sin(angle) * force * 16 - 4;
+            if (p.hp <= 0) destroyPig(i);
+        }
+    }
+    updateHUD();
+}
+
+function spawnParticles(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 11,
+            vy: (Math.random() - 0.5) * 11 - 2,
+            life: 1.0,
+            color,
+            size: Math.random() * 6 + 3
+        });
+    }
+}
+
+function updatePhysics() {
+    if (gameState === 'MENU' || gameState === 'END') return;
+
+    elapsedTime = (Date.now() - startTime) / 1000;
+    document.getElementById('time-val').textContent = elapsedTime.toFixed(1);
+
+    const GRAVITY = 0.45;
+
+    for (let bIdx = flyingBirds.length - 1; bIdx >= 0; bIdx--) {
+        const bird = flyingBirds[bIdx];
+        if (!bird.launched) continue;
+
+        if (bird.boomerangReturning) {
+            bird.vy += GRAVITY * 0.35;
+        } else if (bird.meteorDive) {
+            bird.vy += GRAVITY * 1.4;
+        } else {
+            bird.vy += GRAVITY;
+        }
+
+        bird.x += bird.vx;
+        bird.y += bird.vy;
+
+        if (bird.y + bird.r > GROUND_Y) {
+            bird.y = GROUND_Y - bird.r;
+            bird.vy *= -0.52;
+            bird.vx *= 0.8;
+            if (!bird.abilityUsed) {
+                bird.abilityUsed = true;
+                document.getElementById('ability-hint').classList.add('hidden');
+            }
+        }
+
+        for (let i = blocks.length - 1; i >= 0; i--) {
+            const b = blocks[i];
+            if (circleRectCollision(bird, b)) {
+                const speed = Math.hypot(bird.vx, bird.vy);
+                let multiplier = 4.8;
+                if (bird.type === 'yellow' && b.type === 'wood') multiplier = 9.5;
+                if (bird.type === 'blue' && b.type === 'glass') multiplier = 11.0;
+                if (bird.type === 'black' && b.type === 'stone') multiplier = 7.5;
+                if (bird.type === 'purple' && bird.boomerangReturning) multiplier = 8.0;
+                if (bird.type === 'green' && bird.meteorDive) multiplier = 9.0;
+
+                const damage = speed * multiplier;
+                b.hp -= damage;
+                b.vx += bird.vx * 0.5;
+                b.vy += bird.vy * 0.4;
+
+                if ((bird.type === 'yellow' && b.type === 'wood' && b.hp <= 0) || (bird.type === 'green' && bird.meteorDive)) {
+                    bird.vx *= 0.85;
+                    bird.vy *= 0.85;
+                } else {
+                    bird.vx *= 0.62;
+                    bird.vy *= 0.62;
+                }
+
+                spawnParticles(bird.x, bird.y, getBlockColor(b.type), 6);
+
+                if (b.hp <= 0) {
+                    score += 150;
+                    spawnParticles(b.x + b.w/2, b.y + b.h/2, getBlockColor(b.type), 14);
+                    blocks.splice(i, 1);
+                }
+                updateHUD();
+            }
+        }
+
+        for (let i = pigs.length - 1; i >= 0; i--) {
+            const p = pigs[i];
+            const dist = Math.hypot(bird.x - p.x, bird.y - p.y);
+            if (dist < bird.r + p.r) {
+                const speed = Math.hypot(bird.vx, bird.vy);
+                p.hp -= speed * 6.8;
+                p.vx += bird.vx * 0.5;
+                p.vy += bird.vy * 0.5;
+                bird.vx *= 0.7;
+                bird.vy *= 0.7;
+                if (p.hp <= 0) destroyPig(i);
+            }
+        }
+
+        const birdSpeed = Math.hypot(bird.vx, bird.vy);
+        if (bird.x > GAME_WIDTH + 80 || bird.x < -80 || (birdSpeed < 0.35 && bird.y >= GROUND_Y - bird.r - 2)) {
+            flyingBirds.splice(bIdx, 1);
+        }
+    }
+
+    if (gameState === 'FLYING' && flyingBirds.length === 0) {
+        document.getElementById('ability-hint').classList.add('hidden');
+        gameState = 'SETTLE';
+        setTimeout(() => {
+            if (pigs.length === 0) {
+                checkGameEnd();
+            } else {
+                loadNextBird();
+            }
+        }, 650);
+    }
+
+    for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+        b.vy += GRAVITY * 0.8;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.92;
+
+        if (b.y + b.h > GROUND_Y) {
+            if (b.vy > 6) b.hp -= b.vy * 3;
+            b.y = GROUND_Y - b.h;
+            b.vy = 0;
+        }
+
+        for (let j = 0; j < blocks.length; j++) {
+            if (i === j) continue;
+            const other = blocks[j];
+            if (rectRectCollision(b, other)) {
+                if (b.y < other.y && b.vy > 0) {
+                    b.y = other.y - b.h;
+                    b.vy = 0;
+                }
+            }
+        }
+
+        for (let k = pigs.length - 1; k >= 0; k--) {
+            const p = pigs[k];
+            if (circleRectCollision(p, b)) {
+                const impact = Math.hypot(b.vx, b.vy);
+                if (impact > 2.2) {
+                    p.hp -= impact * 7;
+                    if (p.hp <= 0) destroyPig(k);
+                }
+            }
+        }
+
+        if (b.hp <= 0) {
+            score += 150;
+            spawnParticles(b.x + b.w/2, b.y + b.h/2, getBlockColor(b.type), 12);
+            blocks.splice(i, 1);
+            updateHUD();
+        }
+    }
+
+    for (let i = pigs.length - 1; i >= 0; i--) {
+        const p = pigs[i];
+        p.vy += GRAVITY * 0.8;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.9;
+
+        if (p.y + p.r > GROUND_Y) {
+            if (p.vy > 7) p.hp -= p.vy * 4;
+            p.y = GROUND_Y - p.r;
+            p.vy = 0;
+        }
+
+        for (const b of blocks) {
+            if (circleRectCollision(p, b) && p.y < b.y && p.vy >= 0) {
+                p.y = b.y - p.r;
+                p.vy = 0;
+            }
+        }
+
+        if (p.hp <= 0 || p.x > GAME_WIDTH + 50 || p.x < -50) {
+            destroyPig(i);
+        }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.25;
+        pt.life -= 0.03;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 10;
+        sw.alpha -= 0.06;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
+    }
+
+    if (pigs.length === 0 && gameState !== 'END') {
+        document.getElementById('ability-hint').classList.add('hidden');
+        setTimeout(checkGameEnd, 700);
+        gameState = 'END';
+    }
+}
+
+function destroyPig(index) {
+    const p = pigs[index];
+    score += 500;
+    spawnParticles(p.x, p.y, '#2ecc71', 18);
+    pigs.splice(index, 1);
+    updateHUD();
+}
+
+function checkGameEnd() {
+    gameState = 'END';
+    document.getElementById('ability-hint').classList.add('hidden');
+    const endScreen = document.getElementById('end-screen');
+    const title = document.getElementById('end-title');
+    const starsEl = document.getElementById('end-stars');
+    const nextBtn = document.getElementById('next-lvl-btn');
+
+    if (pigs.length === 0) {
+        const unlaunched = flyingBirds.filter(b => !b.launched).length;
+        const remainingBirds = birdsQueue.length + unlaunched;
+        score += remainingBirds * 300;
+
+        let stars = 1;
+        if (elapsedTime < 22 && remainingBirds >= 1) stars = 3;
+        else if (elapsedTime < 35) stars = 2;
+
+        if (stars > levelStars[currentLevel]) levelStars[currentLevel] = stars;
+
+        title.textContent = "GRATULUJEME!";
+        title.classList.remove('lose');
+        starsEl.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        nextBtn.style.display = currentLevel + 1 < LEVELS.length ? 'inline-block' : 'none';
+    } else {
+        title.textContent = "SKÚS TO ZNOVA!";
+        title.classList.add('lose');
+        starsEl.textContent = "☆☆☆";
+        nextBtn.style.display = 'none';
+    }
+
+    document.getElementById('end-score').textContent = score;
+    document.getElementById('end-time').textContent = elapsedTime.toFixed(1);
+    endScreen.classList.remove('hidden');
+}
+
+function circleRectCollision(circle, rect) {
+    const closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.w));
+    const closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.h));
+    const dx = circle.x - closestX;
+    const dy = circle.y - closestY;
+    return (dx * dx + dy * dy) < (circle.r * circle.r);
+}
+
+function rectRectCollision(r1, r2) {
+    return r1.x < r2.x + r2.w && r1.x + r1.w > r2.x &&
+           r1.y < r2.y + r2.h && r1.y + r1.h > r2.y;
+}
+
+function getBlockColor(type) {
+    if (type === 'wood') return '#d35400';
+    if (type === 'stone') return '#7f8c8d';
+    return '#81ecec';
+}
+
+function draw() {
+    ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+    if (loadedImages.background) {
+        ctx.drawImage(loadedImages.background, 0, 0, GAME_WIDTH, GAME_HEIGHT);
+    } else {
+        drawClouds();
+        ctx.fillStyle = '#27ae60';
+        ctx.beginPath();
+        ctx.arc(250, GROUND_Y + 40, 260, Math.PI, 0);
+        ctx.arc(750, GROUND_Y + 60, 340, Math.PI, 0);
+        ctx.arc(1150, GROUND_Y + 30, 220, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#8e5a2b';
+        ctx.fillRect(0, GROUND_Y, GAME_WIDTH, GAME_HEIGHT - GROUND_Y);
+        ctx.fillStyle = '#2ecc71';
+        ctx.fillRect(0, GROUND_Y, GAME_WIDTH, 18);
+    }
+
+    if (isDragging && flyingBirds.length > 0) {
+        ctx.strokeStyle = '#3e2723';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(SLING_X + 12, SLING_Y);
+        ctx.lineTo(flyingBirds[0].x, flyingBirds[0].y);
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#5d4037';
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(SLING_X, GROUND_Y);
+    ctx.lineTo(SLING_X, SLING_Y + 45);
+    ctx.lineTo(SLING_X + 15, SLING_Y);
+    ctx.stroke();
+
+    if (isDragging && flyingBirds.length > 0) {
+        const vx = (SLING_X - dragPos.x) * 0.23;
+        const vy = (SLING_Y - dragPos.y) * 0.23;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        for (let t = 3; t < 36; t += 3) {
+            const px = dragPos.x + vx * t;
+            const py = dragPos.y + vy * t + 0.5 * 0.45 * t * t;
+            if (py > GROUND_Y) break;
+            ctx.beginPath();
+            ctx.arc(px, py, 5 - t * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    blocks.forEach(b => {
+        ctx.fillStyle = getBlockColor(b.type);
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+        ctx.lineWidth = 3;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+    });
+
+    pigs.forEach(p => drawPig(p));
+    birdsQueue.forEach(b => drawBird(b));
+    flyingBirds.forEach(b => drawBird(b));
+
+    if (isDragging && flyingBirds.length > 0) {
+        ctx.strokeStyle = '#4e342e';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(SLING_X - 14, SLING_Y + 4);
+        ctx.lineTo(flyingBirds[0].x, flyingBirds[0].y);
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#795548';
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(SLING_X, SLING_Y + 45);
+    ctx.lineTo(SLING_X - 16, SLING_Y + 2);
+    ctx.stroke();
+
+    shockwaves.forEach(sw => {
+        ctx.save();
+        ctx.globalAlpha = sw.alpha;
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    });
+
+    particles.forEach(pt => {
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1.0;
+}
+
+function drawClouds() {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    const clouds = [
+        { x: 180, y: 110, s: 1 },
+        { x: 540, y: 80, s: 1.2 },
+        { x: 920, y: 130, s: 0.9 }
+    ];
+    clouds.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 30 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 28 * c.s, c.y - 10 * c.s, 36 * c.s, 0, Math.PI * 2);
+        ctx.arc(c.x + 60 * c.s, c.y, 28 * c.s, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function drawBird(b) {
+    const customImg = loadedImages[b.type];
+    if (customImg) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        const size = b.r * 2.3;
+        ctx.drawImage(customImg, -size / 2, -size / 2, size, size);
+        ctx.restore();
+        return;
+    }
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+
+    if (b.type === 'yellow') {
+        ctx.fillStyle = '#f1c40f';
+        ctx.strokeStyle = '#b7950b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -b.r - 4);
+        ctx.lineTo(b.r + 4, b.r - 2);
+        ctx.lineTo(-b.r - 4, b.r - 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else if (b.type === 'blue') {
+        ctx.fillStyle = '#3498db';
+        ctx.strokeStyle = '#1b4f72';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    } else if (b.type === 'black') {
+        ctx.fillStyle = '#2c3e50';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f39c12';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -b.r);
+        ctx.lineTo(4, -b.r - 9);
+        ctx.stroke();
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath();
+        ctx.arc(4, -b.r - 10, 4, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (b.type === 'purple') {
+        ctx.fillStyle = '#9b59b6';
+        ctx.strokeStyle = '#5b2c6f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    } else if (b.type === 'green') {
+        ctx.fillStyle = '#1abc9c';
+        ctx.strokeStyle = '#0e6251';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        ctx.fillStyle = '#e74c3c';
+        ctx.strokeStyle = '#922b21';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5b7b1';
+        ctx.beginPath();
+        ctx.arc(0, 8, b.r * 0.6, 0, Math.PI);
+        ctx.fill();
+    }
+
+    const scale = b.r / 20;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(5 * scale, -4 * scale, 5 * scale, 0, Math.PI * 2);
+    ctx.arc(13 * scale, -4 * scale, 4.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(6 * scale, -4 * scale, 2.3 * scale, 0, Math.PI * 2);
+    ctx.arc(14 * scale, -4 * scale, 2.3 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = b.type === 'black' ? '#e74c3c' : '#000';
+    ctx.lineWidth = 2.8 * scale;
+    ctx.beginPath();
+    ctx.moveTo(1 * scale, -11 * scale);
+    ctx.lineTo(10 * scale, -7 * scale);
+    ctx.lineTo(18 * scale, -11 * scale);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f39c12';
+    ctx.beginPath();
+    ctx.moveTo(13 * scale, 1 * scale);
+    ctx.lineTo(24 * scale, 5 * scale);
+    ctx.lineTo(13 * scale, 9 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawPig(p) {
+    if (loadedImages.pig) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        const size = p.r * 2.3;
+        ctx.drawImage(loadedImages.pig, -size / 2, -size / 2, size, size);
+        ctx.restore();
+        return;
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = '#2ecc71';
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#1e8449';
+    ctx.stroke();
+
+    ctx.fillStyle = '#27ae60';
+    ctx.beginPath();
+    ctx.arc(-14, -18, 6, 0, Math.PI * 2);
+    ctx.arc(14, -18, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#58d68d';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 10, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#145a32';
+    ctx.beginPath();
+    ctx.arc(-4, 4, 2.2, 0, Math.PI * 2);
+    ctx.arc(4, 4, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(-10, -6, 5, 0, Math.PI * 2);
+    ctx.arc(10, -6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(-10, -6, 2.2, 0, Math.PI * 2);
+    ctx.arc(10, -6, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function gameLoop() {
+    updatePhysics();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
 </body>
 </html>

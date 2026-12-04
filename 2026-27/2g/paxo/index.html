@@ -1,18 +1,397 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coastal Ring – offline pretekárska hra</title>
+<style>
+:root{--ink:#1b1033;--coral:#ff5a36;--sand:#f6d9a0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:system-ui,'Segoe UI',Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;z-index:2;pointer-events:none;font-family:'Arial Black',Impact,sans-serif;font-style:italic;text-shadow:0 2px 0 rgba(27,16,51,.7)}
+#spd{left:22px;bottom:16px;font-size:clamp(40px,8vw,84px);line-height:1}
+#spd small{font-size:.26em;margin-left:8px;color:var(--sand)}
+#info{right:22px;top:14px;text-align:right;font-size:clamp(15px,2.3vw,25px);line-height:1.5}
+#info b{color:var(--sand);font-weight:400;margin-right:.5em;font-size:.72em}
+#big{left:0;right:0;top:26%;text-align:center;font-size:clamp(70px,16vw,180px);color:var(--coral)}
+#help{left:50%;transform:translateX(-50%);bottom:10px;font:12px system-ui,sans-serif;font-style:normal;opacity:.8;white-space:nowrap}
+#help span{margin:0 8px}
+#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(27,16,51,.74);text-align:center}
+.p{max-width:480px;padding:28px}
+h1{margin:0 0 8px;font:italic 900 clamp(36px,8vw,64px)/1 'Arial Black',Impact,sans-serif;color:var(--coral);letter-spacing:1px}
+.p p{margin:8px 0;color:#e9e1f5;line-height:1.5}
+#res{color:var(--sand);font-size:18px;white-space:pre-line}
+button{margin-top:14px;background:var(--coral);color:#fff;border:0;border-radius:6px;padding:14px 34px;font:italic 900 18px 'Arial Black',Impact,sans-serif;cursor:pointer}
+button:hover{background:#ff7352}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:3px}
+.k{font-size:13px;opacity:.8}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.G</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+<canvas id="c"></canvas>
+<div class="hud" id="spd"><span id="v">0</span><small>km/h</small></div>
+<div class="hud" id="info"></div>
+<div class="hud" id="big"></div>
+<div class="hud" id="help"><span>↑ plyn</span><span>↓ brzda</span><span>← → riadenie</span><span>C kamera</span><span>M zvuk</span><span>R reštart</span></div>
+<div id="menu"><div class="p">
+<h1 id="ttl">COASTAL RING</h1>
+<p id="sub">Tri kolá proti trom súperom. Štartuješ posledný, takže musíš dobiehať. Hra funguje úplne bez internetu.</p>
+<p id="res"></p>
+<button id="go">Štart pretekov</button>
+<p class="k">Na dotykovom displeji: ľavá tretina doľava, pravá doprava, dotyk = plyn.</p>
+</div></div>
+
+<script>
+(()=>{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;
+function resize(){const d=Math.min(devicePixelRatio||1,1.5);W=cv.width=Math.round(innerWidth*d);H=cv.height=Math.round(innerHeight*d);}
+addEventListener('resize',resize);resize();
+
+// ---------- konštanty ----------
+const LAPS=3,segL=200,roadW=2000,lanes=3,drawN=180;
+const camDepth=1/Math.tan(50*Math.PI/180);
+const maxSpeed=segL*60,accel=maxSpeed/5,brake=-maxSpeed,decel=-maxSpeed/5,offDecel=-maxSpeed/2,offLimit=maxSpeed/4,centri=.3;
+const camHeights=[1000,650,380];
+const FOG='#f0a878';
+const COL={
+ light:{grass:'#e6cc94',rumble:'#f2efe6',road:'#4b4f5b',lane:'#f2efe6'},
+ dark:{grass:'#dcc185',rumble:'#e8452c',road:'#444853',lane:null}
+};
+
+// ---------- trať ----------
+const segs=[];
+const ease=(a,b,p)=>a+(b-a)*(-Math.cos(p*Math.PI)/2+.5);
+const lastY=()=>segs.length?segs[segs.length-1].p2.wy:0;
+function add(curve,y){const n=segs.length;
+ segs.push({i:n,curve,dark:Math.floor(n/3)%2,deco:[],
+  p1:{wy:lastY(),wz:n*segL},p2:{wy:y,wz:(n+1)*segL}});}
+function road(e,h,l,curve,hill){
+ const sy=lastY(),ey=sy+hill*segL,t=e+h+l;
+ for(let n=0;n<e;n++)add(curve*Math.pow((n+1)/e,2),ease(sy,ey,(n+1)/t));
+ for(let n=0;n<h;n++)add(curve,ease(sy,ey,(e+n+1)/t));
+ for(let n=0;n<l;n++)add(ease(curve,0,(n+1)/l),ease(sy,ey,(e+h+n+1)/t));
+}
+road(25,50,25,0,0);   road(50,50,50,3,20);  road(25,50,25,0,-20);
+road(50,100,50,-4,30);road(25,25,25,0,-30); road(50,75,50,5,0);
+road(25,50,25,0,15);  road(50,50,50,-3,-15);road(50,75,50,4,0);
+road(50,50,50,-5,0);  road(30,60,30,-2,0);  road(40,40,40,3,10);
+road(40,40,40,-3,-10);road(25,100,25,0,0);
+const L=segs.length*segL;
+const segAt=z=>segs[Math.floor((((z%L)+L)%L)/segL)];
+const diff=(a,b)=>{let d=((a-b)%L+L)%L;return d>L/2?d-L:d;};
+for(let n=10;n<segs.length;n+=Math.floor(4+Math.random()*5)){
+ const side=Math.random()<.5?-1:1;
+ segs[n].deco.push({o:side*(1.35+Math.random()*1.1),k:Math.random()<.8?0:1,s:.3+Math.random()*.1});
+ if(Math.random()<.5)segs[n].deco.push({o:-side*(1.35+Math.random()*1.1),k:0,s:.3+Math.random()*.1});
+}
+
+// ---------- stav ----------
+let state='menu',cd=0,lastCd=0,goT=0,raceT=0,lapStart=0,best=0,plLaps=0;
+let position=0,speed=0,playerX=0,camMode=0,bgOff=0,shake=0,doneT=0,last=0,steerDir=0,braking=false,offroad=false;
+const keys={},touch={on:false,l:false,r:false};
+const ais=[];
+function reset(){
+ position=0;speed=0;playerX=0;plLaps=0;raceT=0;lapStart=0;best=0;shake=0;ais.length=0;
+ [[.78,-.5,'#2ec4b6'],[.84,.5,'#7b5cff'],[.89,0,'#f4f4f4']].forEach((c,i)=>
+  ais.push({k:c[0],x:c[1],bx:c[1],col:c[2],z:1840+i*1000,laps:0,v:0}));
+}
+reset();
+
+// ---------- zvuk ----------
+let au=null,osc,og,mute=false;
+function audio(){
+ if(au)return;
+ try{
+  au=new(window.AudioContext||window.webkitAudioContext)();
+  osc=au.createOscillator();osc.type='sawtooth';
+  const f=au.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
+  og=au.createGain();og.gain.value=0;
+  osc.connect(f);f.connect(og);og.connect(au.destination);osc.start();
+ }catch(e){au=null;}
+}
+function beep(fr,d){
+ if(!au||mute)return;
+ const o=au.createOscillator(),g=au.createGain();
+ o.frequency.value=fr;g.gain.value=.08;o.connect(g);g.connect(au.destination);
+ o.start();o.stop(au.currentTime+d);
+}
+
+// ---------- ovládanie ----------
+const map={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{
+ const k=map[e.code];
+ if(k){keys[k]=true;e.preventDefault();}
+ if(e.code==='KeyC')camMode=(camMode+1)%3;
+ if(e.code==='KeyM')mute=!mute;
+ if(e.code==='KeyR'&&state!=='menu')start();
+ else if((e.code==='Enter'||e.code==='Space')&&state==='menu'){e.preventDefault();start();}
+});
+addEventListener('keyup',e=>{const k=map[e.code];if(k)keys[k]=false;});
+function tch(e){
+ const ts=[...e.touches];
+ touch.on=ts.length>0&&state==='race';
+ touch.l=ts.some(t=>t.clientX<innerWidth/3);
+ touch.r=ts.some(t=>t.clientX>innerWidth*2/3);
+ if(state==='race')e.preventDefault();
+}
+['touchstart','touchmove','touchend','touchcancel'].forEach(n=>addEventListener(n,tch,{passive:false}));
+
+const menu=document.getElementById('menu'),big=document.getElementById('big');
+document.getElementById('go').onclick=()=>{if(state==='menu')start();};
+function start(){
+ audio();if(au&&au.state==='suspended')au.resume();
+ reset();state='count';cd=3;lastCd=0;goT=0;big.textContent='';
+ menu.style.display='none';
+}
+const fmt=t=>{if(!t)return'–';const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);};
+const rank=()=>{
+ const pz=camHeights[camMode]*camDepth,me=plLaps*L+position+pz;
+ return 1+ais.filter(a=>a.laps*L+a.z>me).length;
+};
+function finish(){state='done';doneT=0;}
+function showResult(){
+ const r=rank();
+ document.getElementById('ttl').textContent=r===1?'VÍŤAZSTVO!':r+'. MIESTO';
+ document.getElementById('sub').textContent=r===1?'Prvý v cieli. Poriadna jazda.':'Skús to znova, trať už poznáš.';
+ document.getElementById('res').textContent='Celkový čas '+fmt(raceT)+'\nNajlepšie kolo '+fmt(best);
+ document.getElementById('go').textContent='Jazdiť znova';
+ state='menu';menu.style.display='flex';
+}
+
+// ---------- fyzika ----------
+function updPlayer(dt){
+ const pz=camHeights[camMode]*camDepth,ps=segAt(position+pz),sp=speed/maxSpeed,dx=dt*2*sp;
+ const racing=state==='race';
+ const up=racing&&(keys.up||touch.on),dn=racing&&keys.down,lf=racing&&(keys.left||touch.l),rt=racing&&(keys.right||touch.r);
+ position+=dt*speed;
+ if(position>=L){
+  position-=L;plLaps++;
+  const lt=raceT-lapStart;lapStart=raceT;if(!best||lt<best)best=lt;
+  if(plLaps>=LAPS&&state==='race')finish();
+ }
+ if(lf)playerX-=dx;else if(rt)playerX+=dx;
+ steerDir=lf?-1:rt?1:0;
+ playerX-=dx*sp*ps.curve*centri;
+ if(up)speed+=accel*dt;else if(dn)speed+=brake*dt;else speed+=decel*dt;
+ braking=dn;
+ offroad=(playerX<-1||playerX>1);
+ if(offroad&&speed>offLimit)speed+=offDecel*dt;
+ for(const d of ps.deco){
+  if(Math.abs(playerX-d.o)<.13){speed=Math.min(speed,maxSpeed*.12);shake=.4;break;}
+ }
+ for(const a of ais){
+  const dz=diff(a.z,position+pz);
+  if(dz>0&&dz<380&&speed>a.v&&Math.abs(playerX-a.x)<.22){
+   speed=a.v*.8;playerX+=(playerX>=a.x?1:-1)*dt*.9;shake=.15;
+  }
+ }
+ playerX=Math.max(-2.3,Math.min(2.3,playerX));
+ speed=Math.max(0,Math.min(speed,maxSpeed));
+}
+function updAI(dt){
+ const pz=camHeights[camMode]*camDepth;
+ const f=state==='menu'?.5:state==='count'?0:Math.min(1,raceT/3);
+ for(const a of ais){
+  let target=a.k*maxSpeed*f;
+  const gap=(a.laps*L+a.z)-(plLaps*L+position+pz);
+  if(state!=='menu'){if(gap<-6000)target*=1.06;else if(gap>9000)target*=.94;}
+  a.v+=(target-a.v)*Math.min(1,dt*1.5);
+  a.z+=a.v*dt;
+  if(a.z>=L){a.z-=L;a.laps++;}
+  const behind=diff(a.z,position+pz);
+  if(state!=='menu'&&behind>0&&behind<1600&&Math.abs(playerX-a.x)<.32)a.x+=(a.x>=playerX?1:-1)*dt*.6;
+  else a.x+=(a.bx-a.x)*dt*1.2;
+  a.x=Math.max(-.85,Math.min(.85,a.x));
+ }
+}
+function step(dt,t){
+ const pz=camHeights[camMode]*camDepth;
+ if(state==='menu'){position=(position+dt*4500)%L;playerX=0;speed=0;}
+ else if(state==='count'){
+  const n=Math.ceil(cd);
+  if(n!==lastCd&&n>0){lastCd=n;big.textContent=n;beep(440,.15);}
+  cd-=dt;
+  if(cd<=0){state='race';big.textContent='VPRED!';goT=.9;beep(880,.4);}
+ }
+ else{
+  if(state==='race')raceT+=dt;
+  updPlayer(dt);
+  if(state==='done'){doneT+=dt;if(doneT>1.8)showResult();}
+ }
+ if(goT>0){goT-=dt;if(goT<=0)big.textContent='';}
+ updAI(dt);
+ shake=Math.max(0,shake-dt);
+ const sp=(state==='menu'?4500:speed)/maxSpeed;
+ bgOff+=segAt(position+pz).curve*sp*dt*W*.12;
+ if(og)og.gain.value=(mute||state==='menu')?0:.03+sp*.03;
+ if(osc)osc.frequency.value=60+sp*190+(offroad?Math.sin(t/20)*8:0);
+}
+
+// ---------- vykresľovanie ----------
+function poly(x1,y1,x2,y2,x3,y3,x4,y4,c){
+ ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.lineTo(x4,y4);ctx.closePath();ctx.fill();
+}
+function proj(p,camX,camY,camZ){
+ p.cz=p.wz-camZ;p.sc=camDepth/p.cz;
+ p.sx=Math.round(W/2-p.sc*camX*W/2);
+ p.sy=Math.round(H/2-p.sc*(p.wy-camY)*H/2);
+ p.sw=Math.round(p.sc*roadW*W/2);
+}
+function ridge(off,P,amp,base,col,ph){
+ ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,base);
+ for(let x=0;x<=W;x+=10){
+  const u=(x+off)/P*Math.PI*2;
+  ctx.lineTo(x,base-amp*(.5+.3*Math.sin(u*3+ph)+.2*Math.sin(u*7+ph*2)+.1*Math.sin(u*13+ph*3)));
+ }
+ ctx.lineTo(W,base);ctx.closePath();ctx.fill();
+}
+function bg(){
+ const hz=H/2;
+ const g=ctx.createLinearGradient(0,0,0,hz);
+ g.addColorStop(0,'#1b1033');g.addColorStop(.55,'#8a3b6b');g.addColorStop(.85,'#ff7a59');g.addColorStop(1,'#ffc77a');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,hz+2);
+ const sx=(((W*.7-bgOff*.05)%W)+W)%W;
+ ctx.fillStyle='#ffe3a3';ctx.beginPath();ctx.arc(sx,hz*.8,H*.075,0,7);ctx.fill();
+ ridge(bgOff*.3,W*2,H*.11,hz-H*.008,'#6b2f68',0);
+ ridge(bgOff*.6,W*1.5,H*.07,hz-H*.004,'#3d2150',2);
+ ctx.fillStyle='#2a6f97';ctx.fillRect(0,hz-H*.012,W,H*.016);
+ ctx.fillStyle='rgba(255,200,120,.55)';ctx.fillRect(sx-W*.04,hz-H*.012,W*.08,H*.016);
+ ctx.fillStyle=COL.dark.grass;ctx.fillRect(0,hz+H*.004,W,H);
+}
+function drawSeg(s){
+ const a=s.p1,b=s.p2,c=s.dark?COL.dark:COL.light;
+ ctx.fillStyle=c.grass;ctx.fillRect(0,b.sy,W,a.sy-b.sy+1);
+ const r1=a.sw/6,r2=b.sw/6;
+ poly(a.sx-a.sw-r1,a.sy,a.sx-a.sw,a.sy,b.sx-b.sw,b.sy,b.sx-b.sw-r2,b.sy,c.rumble);
+ poly(a.sx+a.sw+r1,a.sy,a.sx+a.sw,a.sy,b.sx+b.sw,b.sy,b.sx+b.sw+r2,b.sy,c.rumble);
+ poly(a.sx-a.sw,a.sy,a.sx+a.sw,a.sy,b.sx+b.sw,b.sy,b.sx-b.sw,b.sy,c.road);
+ if(s.i<4){
+  for(let k=0;k<10;k++){
+   if((k+s.i)%2)continue;
+   const f0=k/5-1,f1=(k+1)/5-1;
+   poly(a.sx+a.sw*f0,a.sy,a.sx+a.sw*f1,a.sy,b.sx+b.sw*f1,b.sy,b.sx+b.sw*f0,b.sy,'#f5f5f5');
+  }
+ }else if(c.lane){
+  const l1=a.sw/32,l2=b.sw/32;
+  for(let k=1;k<lanes;k++){
+   const x1=a.sx-a.sw+a.sw*2/lanes*k,x2=b.sx-b.sw+b.sw*2/lanes*k;
+   poly(x1-l1/2,a.sy,x1+l1/2,a.sy,x2+l2/2,b.sy,x2-l2/2,b.sy,c.lane);
+  }
+ }
+}
+function palm(x,y,w){
+ const h=w*2;ctx.lineCap='round';
+ ctx.strokeStyle='#5b3b22';ctx.lineWidth=Math.max(1,w*.09);
+ ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+w*.02,y-h*.55,x+w*.12,y-h);ctx.stroke();
+ const tx=x+w*.12,ty=y-h;
+ ctx.strokeStyle='#1d6b45';ctx.lineWidth=Math.max(1,w*.07);
+ for(let k=0;k<7;k++){
+  const a=Math.PI*(1.05+k*.15),ca=Math.cos(a),sa=Math.sin(a);
+  ctx.beginPath();ctx.moveTo(tx,ty);
+  ctx.quadraticCurveTo(tx+ca*w*.3,ty+sa*w*.3-w*.12,tx+ca*w*.5,ty+sa*w*.22+w*.2);ctx.stroke();
+ }
+}
+function rock(x,y,w){
+ ctx.fillStyle='#8a7766';ctx.beginPath();ctx.ellipse(x,y-w*.22,w*.5,w*.3,0,0,7);ctx.fill();
+ ctx.fillStyle='#a8927d';ctx.beginPath();ctx.ellipse(x-w*.08,y-w*.3,w*.3,w*.16,0,0,7);ctx.fill();
+}
+function car(x,by,w,col,rot,br){
+ const h=w*.52;
+ ctx.save();ctx.translate(x,by);
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,0,w*.56,w*.07,0,0,7);ctx.fill();
+ ctx.rotate(rot||0);
+ ctx.fillStyle='#111';ctx.fillRect(-w*.5,-h*.42,w*.16,h*.42);ctx.fillRect(w*.34,-h*.42,w*.16,h*.42);
+ ctx.fillStyle=col;
+ ctx.beginPath();ctx.moveTo(-w*.47,-h*.18);ctx.lineTo(-w*.45,-h*.62);ctx.lineTo(w*.45,-h*.62);ctx.lineTo(w*.47,-h*.18);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(-w*.36,-h*.62);ctx.lineTo(-w*.26,-h*.98);ctx.lineTo(w*.26,-h*.98);ctx.lineTo(w*.36,-h*.62);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#16202e';
+ ctx.beginPath();ctx.moveTo(-w*.3,-h*.65);ctx.lineTo(-w*.22,-h*.92);ctx.lineTo(w*.22,-h*.92);ctx.lineTo(w*.3,-h*.65);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#161616';ctx.fillRect(-w*.48,-h*.8,w*.96,h*.07);
+ ctx.fillStyle=br?'#ff2a2a':'#a3141c';ctx.fillRect(-w*.43,-h*.5,w*.2,h*.1);ctx.fillRect(w*.23,-h*.5,w*.2,h*.1);
+ ctx.fillStyle='#e8e8e8';ctx.fillRect(-w*.08,-h*.36,w*.16,h*.09);
+ ctx.restore();
+}
+let frameNo=0;
+function render(t){
+ frameNo++;
+ const ch=camHeights[camMode],pz=ch*camDepth;
+ const base=segAt(position),basePct=(position%segL)/segL;
+ const pSeg=segAt(position+pz),pPct=(((position+pz)%L)%segL)/segL;
+ const camY=ch+pSeg.p1.wy+(pSeg.p2.wy-pSeg.p1.wy)*pPct;
+ ctx.save();
+ const sh=shake>0?H*.012:(offroad&&speed>offLimit?H*.004:0);
+ if(sh)ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
+ bg();
+ let x=0,dx=-base.curve*basePct,maxY=H;
+ const cx0=playerX*roadW;
+ for(let n=0;n<drawN;n++){
+  const s=segs[(base.i+n)%segs.length],loop=s.i<base.i,camZ=position-(loop?L:0);
+  proj(s.p1,cx0-x,camY,camZ);
+  proj(s.p2,cx0-x-dx,camY,camZ);
+  x+=dx;dx+=s.curve;
+  s.fog=1-1/Math.exp(Math.pow(n/drawN,2)*5);
+  s.clip=maxY;
+  if(s.p1.cz<=camDepth||s.p2.sy>=s.p1.sy||s.p2.sy>=maxY)continue;
+  s.vis=frameNo;
+  drawSeg(s);
+  ctx.globalAlpha=s.fog;ctx.fillStyle=FOG;ctx.fillRect(0,s.p2.sy,W,s.p1.sy-s.p2.sy+1);ctx.globalAlpha=1;
+  maxY=s.p1.sy;
+ }
+ const buckets={};
+ for(const a of ais){
+  const n=(Math.floor(a.z/segL)-base.i+segs.length)%segs.length;
+  if(n<drawN)(buckets[n]||(buckets[n]=[])).push(a);
+ }
+ const half=sc=>sc*roadW*W/2;
+ for(let n=drawN-1;n>0;n--){
+  const s=segs[(base.i+n)%segs.length];
+  if(s.vis!==frameNo)continue;
+  ctx.globalAlpha=1-s.fog;
+  const sc=s.p1.sc;
+  for(const d of s.deco){
+   const w=half(sc)*d.s,sx=s.p1.sx+sc*d.o*roadW*W/2,sy=s.p1.sy;
+   if(w<2)continue;
+   ctx.save();ctx.beginPath();ctx.rect(0,0,W,s.clip);ctx.clip();
+   if(d.k===0)palm(sx,sy,w);else rock(sx,sy,w*.45);
+   ctx.restore();
+  }
+  for(const a of buckets[n]||[]){
+   const pct=(a.z%segL)/segL,c=s.p1.sc+(s.p2.sc-s.p1.sc)*pct;
+   const sx=s.p1.sx+(s.p2.sx-s.p1.sx)*pct+c*a.x*roadW*W/2,sy=s.p1.sy+(s.p2.sy-s.p1.sy)*pct;
+   ctx.save();ctx.beginPath();ctx.rect(0,0,W,s.clip);ctx.clip();
+   car(sx,sy,half(c)*.17,a.col,0,false);
+   ctx.restore();
+  }
+ }
+ ctx.globalAlpha=1;
+ const cw=Math.min(W*.17,H*.3);
+ if(camMode<2){
+  const bob=Math.sin(t/60)*speed/maxSpeed*2+(offroad?Math.random()*3:0);
+  car(W/2,H*.985+bob,cw,'#ff5a36',steerDir*.05*speed/maxSpeed,braking);
+ }else{
+  const g=ctx.createLinearGradient(0,H*.86,0,H);g.addColorStop(0,'#ff6a45');g.addColorStop(1,'#a82a12');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.12,H*.87);ctx.lineTo(W*.88,H*.87);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
+
+// ---------- HUD a hlavná slučka ----------
+const vEl=document.getElementById('v'),iEl=document.getElementById('info');
+let lastInfo='';
+function hud(){
+ vEl.textContent=Math.round(speed/maxSpeed*260);
+ const s='<b>KOLO</b>'+Math.min(plLaps+1,LAPS)+' / '+LAPS+'<br><b>POZÍCIA</b>'+rank()+' / 4<br><b>ČAS</b>'+fmt(raceT)+'<br><b>NAJL. KOLO</b>'+fmt(best);
+ if(s!==lastInfo){iEl.innerHTML=s;lastInfo=s;}
+}
+function frame(t){
+ requestAnimationFrame(frame);
+ const dt=Math.min((t-last)/1000||0,.05);last=t;
+ step(dt,t);render(t);hud();
+}
+requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

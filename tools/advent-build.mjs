@@ -390,7 +390,7 @@ function stranaUcitel(cfg) {
       <div id="uc-cakajuce" class="tabulka">Načítavam…</div>
       <h2>Zverejnené aktivity</h2>
       <div class="tabulka"><table id="uc-matica" data-triedy="${esc(tabulkaTried)}"></table></div>
-      <p class="poznamka">✓ = zverejnené, · = zobrazí sa „Prekvapenie pre tento deň ešte pripravujeme.“ Okienko sa žiakom otvorí až v deň odomknutia.</p>
+      <p class="poznamka">📁 = aktivita v repozitári (priečinok Aktivity), ☁️ = len v úložisku (Blob), · = chýba, zobrazí sa „Prekvapenie pre tento deň ešte pripravujeme.“ Okienko sa žiakom otvorí až v deň odomknutia.</p>
       <div class="filter"><label>Trieda <select id="f-v-trieda"><option value="">všetky</option>${moznostiTried}</select></label>
         <label>Deň <select id="f-v-den"><option value="">všetky</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i + 1}">${i + 1}. december</option>`).join('')}</select></label>
         <span id="f-v-info" class="poznamka"></span></div>

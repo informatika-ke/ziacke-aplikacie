@@ -125,6 +125,7 @@ dialog#okno::backdrop { background: rgba(3,8,20,.8); }
 .tabulka table { border-collapse: collapse; font-size: .85rem; }
 .tabulka th, .tabulka td { padding: 4px 6px; border: 1px solid rgba(255,255,255,.18); text-align: center; }
 .tabulka td.ano { background: #1f6b3a; font-weight: 700; }
+.tabulka td.ano.repo { background: #1d4e89; }
 .poznamka { color: var(--muted); font-size: .85rem; }
 .tlacidlo { display: inline-block; padding: 10px 16px; border-radius: 10px; background: var(--akcent2, #0e7490); color: #fff; text-decoration: none; font-weight: 700; }
 .tlacidlo:hover, .tlacidlo:focus-visible { filter: brightness(1.15); outline: 2px solid #fff; outline-offset: 2px; }

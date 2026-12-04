@@ -155,7 +155,7 @@ function vykresli() {
     const tr = el('tr'); tr.append(el('th', nazovTriedy(k), { scope: 'row' }));
     for (let d = 1; d <= 24; d++) {
       const v = mapa.get(`${k}-${d}`);
-      tr.append(v ? el('td', '✓', { class: 'ano', title: v.autor || 'zverejnené' }) : el('td', '·'));
+      tr.append(!v ? el('td', '·') : v.zrepa ? el('td', '📁', { class: 'ano repo', title: 'v repozitári (priečinok Aktivity)' }) : el('td', '☁️', { class: 'ano blob', title: `v úložisku (Blob)${v.autor ? ' · ' + v.autor : ''}` }));
     }
     tb.append(tr);
   }
@@ -171,7 +171,7 @@ function vykresli() {
   const kv = document.getElementById('uc-vydane');
   kv.replaceChildren();
   if (vydane.length)
-    kv.append(tabulka(['Trieda', 'Deň', 'Meno a Priezvisko', 'Zverejnené', 'Veľkosť', ''],
-      vydane.map((v) => riadok(nazovTriedy(v.trieda), String(v.den), v.autor || '–', cas(v.cas), kb(v.velkost),
+    kv.append(tabulka(['Trieda', 'Deň', 'Zdroj', 'Meno a Priezvisko', 'Zverejnené', 'Veľkosť', ''],
+      vydane.map((v) => riadok(nazovTriedy(v.trieda), String(v.den), v.zrepa ? '📁 repozitár' : '☁️ Blob', v.zrepa ? '–' : v.autor || '–', cas(v.cas), kb(v.velkost),
         akcie(nahladTlacidlo('vydane', v.trieda, v.den, `${nazovTriedy(v.trieda)} · deň ${v.den}`), el('a', '⬇ Stiahnuť', { class: 'tlacidlo', href: `/api/ucitel-zaloha/?trieda=${encodeURIComponent(v.trieda)}&den=${v.den}` }), v.zrepa ? el('span', 'z repozitára', { class: 'poznamka' }) : akcia('zmazat', '🗑 Zmazať', v.trieda, v.den, true))))));
 }

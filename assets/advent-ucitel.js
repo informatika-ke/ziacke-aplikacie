@@ -130,7 +130,7 @@ function vykresli() {
   // čakajúce
   document.getElementById('uc-pocet').textContent = data.cakajuce.length ? `(${data.cakajuce.length})` : '';
   kc.replaceChildren();
-  if (!cakajuce.length) kc.textContent = data.cakajuce.length ? 'Filtru nezodpovedá žiadna aktivita.' : 'Nič nečaká na schválenie.';
+  if (!cakajuce.length) kc.textContent = data.cakajuce.length ? 'Filtru nezodpovedá žiadna aktivita.' : data.ulozisko === false ? '⚠ Úložisko (Blob) neodpovedá, čakajúce aktivity nie je vidno. Aktivity z repozitára fungujú.' : 'Nič nečaká na schválenie.';
   else {
     kc.append(tabulka(['Kód', 'Trieda', 'Meno a Priezvisko', 'Odovzdané', 'Veľkosť', 'Kontrola', 'Deň v kalendári a akcie'],
       cakajuce.map((c) => riadok(

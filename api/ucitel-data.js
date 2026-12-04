@@ -7,12 +7,15 @@ export async function GET(request) {
   if (!(await jeUcitel(request))) return json({ chyba: 'Nie ste prihlásená.' }, 401);
   try {
     const zRepa = await zoznamZRepa();
-    const [cakajuce, zUloziska] = await Promise.all([uloziste.zoznamCakajucich(), uloziste.zoznamVydanych()]);
+    // úložisko (Blob) nesmie zhodiť aktivity z repozitára: pri chybe sa zobrazí len upozornenie
+    let ulozisko = true;
+    const bezChyby = (p) => p.catch(() => { ulozisko = false; return []; });
+    const [cakajuce, zUloziska] = await Promise.all([bezChyby(uloziste.zoznamCakajucich()), bezChyby(uloziste.zoznamVydanych())]);
     const obsadene = new Set(zRepa.map((z) => z.trieda + '-' + z.den));
     const vydane = [...zRepa, ...zUloziska.filter((v) => !obsadene.has(v.trieda + '-' + v.den))];
     cakajuce.sort((a, b) => String(b.cas).localeCompare(String(a.cas)));
     vydane.sort((a, b) => a.trieda.localeCompare(b.trieda) || a.den - b.den);
-    return json({ cakajuce, vydane });
+    return json({ cakajuce, vydane, ulozisko });
   } catch {
     return json({ chyba: 'Úložisko sa nepodarilo načítať (je vytvorené a pripojené k projektu?).' }, 503);
   }

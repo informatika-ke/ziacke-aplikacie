@@ -33,7 +33,7 @@ export async function GET(request) {
     if (!/^[a-z0-9]{2,10}$/.test(trieda)) return strana('Neplatná trieda.', 400);
   }
   let vsetko;
-  try { vsetko = await uloziste.vsetkoVydane(trieda); } catch { return strana('Úložisko sa nepodarilo načítať.', 503); }
+  try { vsetko = await uloziste.vsetkoVydane(trieda); } catch { vsetko = []; } // bez úložiska aspoň aktivity z repozitára
   // repozitár má prednosť pred úložiskom
   const zRepa = (await zoznamZRepa()).filter((z) => !trieda || z.trieda === trieda);
   const obsadene = new Set(zRepa.map((z) => z.trieda + '-' + z.den));

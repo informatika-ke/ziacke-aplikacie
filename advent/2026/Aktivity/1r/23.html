@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočná výprava – Tajomstvo siedmich písmen</title>
+<style>
+:root {
+  --dark: #102b2b;
+  --green: #17634e;
+  --red: #bd4050;
+  --gold: #f5c96b;
+  --cream: #fffaf0;
+  --muted: #647a72;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: var(--dark);
+  background:
+    radial-gradient(circle at 10% 15%, #ffffffaa 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 25%, #ffffffaa 0 3px, transparent 4px),
+    linear-gradient(145deg, #123b39, #206c57 55%, #102b2b);
+  background-size: 80px 80px, 110px 110px, auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px 14px;
+}
+button { font: inherit; }
+.game {
+  width: min(100%, 620px);
+  background: var(--cream);
+  border-radius: 26px;
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: 0 20px 60px #061e1e88;
+  border: 3px solid #f5d991;
+  position: relative;
+  overflow: hidden;
+}
+.game::before {
+  content: "❄  ✦  ❄  ✦  ❄";
+  display: block;
+  text-align: center;
+  color: #a7c7b9;
+  letter-spacing: 12px;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+header { text-align: center; }
+h1 {
+  font-size: clamp(25px, 5vw, 34px);
+  color: var(--green);
+  line-height: 1.15;
+  margin: 5px 0 8px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 auto 22px;
+  max-width: 430px;
+  line-height: 1.6;
+}
+.decoration {
+  font-size: 48px;
+  margin: 4px 0 12px;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 20px 0 8px;
+}
+.progress {
+  height: 10px;
+  background: #e6e9df;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #21845e, #8cbd72);
+  border-radius: inherit;
+  transition: width .35s ease;
+}
+.question-card {
+  background: white;
+  border: 1px solid #e8e7d9;
+  border-radius: 18px;
+  padding: 24px 20px;
+  margin-top: 24px;
+}
+.question-number {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+h2 {
+  font-size: clamp(19px, 4vw, 23px);
+  line-height: 1.5;
+  margin: 12px 0 20px;
+}
+.answers {
+  display: grid;
+  gap: 11px;
+}
+.answer {
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 16px;
+  border: 2px solid #dfe6dc;
+  border-radius: 13px;
+  background: #fffefa;
+  color: var(--dark);
+  text-align: left;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: .2s;
+}
+.answer:hover:not(:disabled) {
+  border-color: var(--green);
+  background: #edf6ef;
+  transform: translateY(-1px);
+}
+.answer:focus-visible, .main-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.answer:disabled { cursor: default; opacity: .8; }
+.answer.correct {
+  border-color: #278b5d;
+  background: #e5f6e9;
+  color: #155d39;
+}
+.answer.wrong {
+  border-color: #ce5260;
+  background: #fff0ef;
+  color: #963541;
+}
+.feedback {
+  display: none;
+  padding: 14px 15px;
+  border-radius: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.feedback.show { display: block; }
+.feedback.error {
+  background: #fff0e8;
+  color: #843e2c;
+  border-left: 4px solid #d87b52;
+}
+.feedback.success {
+  background: #e6f5e9;
+  color: #205b3b;
+  border-left: 4px solid #3d9b64;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+.main-button {
+  min-height: 50px;
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 27px;
+  background: var(--red);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #85303c;
+  transition: .15s;
+}
+.main-button:hover { filter: brightness(1.08); }
+.main-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #85303c;
+}
+.main-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.hidden { display: none !important; }
+.intro { text-align: center; }
+.rules {
+  text-align: left;
+  background: #edf4ec;
+  border-radius: 15px;
+  padding: 16px 19px;
+  margin: 20px 0;
+  color: #31574b;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.rules p { margin: 0; }
+.score {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 18px;
+}
+.final {
+  text-align: center;
+  padding: 8px 0;
+}
+.final-emoji { font-size: 65px; margin: 12px 0; }
+.password {
+  background: #e8f4e8;
+  border: 2px dashed #47966a;
+  border-radius: 16px;
+  padding: 19px 10px;
+  margin: 20px 0;
+}
+.password small {
+  display: block;
+  color: #46745b;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.password strong {
+  display: block;
+  font-size: clamp(28px, 8vw, 42px);
+  color: var(--green);
+  letter-spacing: 8px;
+  margin-top: 7px;
+}
+footer {
+  text-align: center;
+  color: #789087;
+  font-size: 12px;
+  margin-top: 24px;
+}
+@media(max-width: 400px) {
+  .game { padding: 19px 15px; }
+  .question-card { padding: 19px 14px; }
+  .answer { font-size: 15px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div class="decoration" aria-hidden="true">🎄 🎁 ❄️</div>
+    <h1>Vianočná výprava</h1>
+    <p class="subtitle">Tajomstvo siedmich písmen</p>
+  </header>
+
+  <section id="intro" class="intro">
+    <p>
+      Vianočné tajomstvo čaká na svoje odhalenie!
+      Vyrieš 5 zimných hádaniek a získaj tajné heslo.
+    </p>
+    <div class="rules">
+      <p>🎯 <strong>Tvoja úloha:</strong> Vyrieš všetkých 5 hádaniek.</p>
+      <p>🎄 <strong>Pravidlá:</strong> Každá hádanka má 3 možnosti.</p>
+      <p>💡 <strong>Nápoveda:</strong> Ak sa pomýliš, dostaneš nápovedu a môžeš skúsiť znova.</p>
+      <p>🏆 <strong>Cieľ:</strong> Získaj tajné vianočné heslo!</p>
+    </div>
+    <button class="main-button" id="startBtn">Začať hru 🎅</button>
+  </section>
+
+  <section id="gameArea" class="hidden">
+    <div class="progress-info">
+      <span id="questionCount">Hádanka 1 z 5</span>
+      <span id="score">Správne: 0 / 5</span>
+    </div>
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label="Postup hrou"
+      aria-valuemin="0"
+      aria-valuemax="5"
+      aria-valuenow="0"
+      id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-number" id="questionLabel">Vianočná hádanka č. 1</div>
+      <h2 id="questionText"></h2>
+      <div class="answers" id="answers"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </div>
+    <div class="actions">
+      <button class="main-button hidden" id="nextBtn">Ďalšia hádanka →</button>
+    </div>
+    <div class="score">Každá správna odpoveď ťa posunie bližšie k cieľu. ✨</div>
+  </section>
+
+  <section id="finish" class="hidden final">
+    <div class="final-emoji">🎉 🎄 🏆</div>
+    <h1>Fantastická práca!</h1>
+    <p>Vyriešil/a si všetky vianočné hádanky a odhalil/a si tajomstvo!</p>
+    <div class="password">
+      <small>TAJNÉ VIANOČNÉ HESLO</small>
+      <strong>VIANOCE</strong>
+    </div>
+    <h2>Gratulujeme! ❤️</h2>
+    <p id="finalScore"></p>
+    <p>Nech sú tvoje Vianoce plné radosti, pohody a krásnych chvíľ! ❄️</p>
+    <button class="main-button" id="restartBtn">Hrať znova 🔄</button>
+  </section>
+
+  <footer>✨ Vianočná výprava • Adventný kalendár ✨</footer>
+</main>
+
+<script>
+"use strict";
+
+const riddles = [
+  {
+    question: "V zime ma postavíš, z troch gúľ som zložený. Namiesto nosa mám mrkvu a na hlave hrniec. Kto som?",
+    answers: ["Snehuliak", "Mikuláš", "Vianočný škriatok"],
+    correct: 0,
+    hint: "Mám telo zo snehu a často aj metlu v ruke. ☃️",
+    explanation: "Správne! Snehuliak je typickou zimnou postavou."
+  },
+  {
+    question: "Visím na stromčeku, ligocem sa a odrážam svetlo. Čo som?",
+    answers: ["Vianočná guľa", "Zimná rukavica", "Snehová vločka"],
+    correct: 0,
+    hint: "Som ozdoba, ktorá môže byť červená, zlatá alebo strieborná. ✨",
+    explanation: "Výborne! Vianočná guľa skrášľuje stromček."
+  },
+  {
+    question: "Prichádzam v noci z 24. na 25. decembra a prinášam vianočnú atmosféru. Aký sviatok oslavujeme?",
+    answers: ["Veľká noc", "Vianoce", "Deň detí"],
+    correct: 1,
+    hint: "Súvisím s vianočným stromčekom, darčekmi a Štedrým večerom. 🎁",
+    explanation: "Presne tak! Sú to Vianoce."
+  },
+  {
+    question: "Som sladká, voňavá a často mám tvar hviezdičky či srdiečka. Pečiem sa najmä pred Vianocami. Čo som?",
+    answers: ["Palacinka", "Medovník", "Zmrzlina"],
+    correct: 1,
+    hint: "Do môjho cesta patrí med a typické voňavé korenie. 🍯",
+    explanation: "Správne! Medovníky patria k tradičným vianočným dobrotám."
+  },
+  {
+    question: "Na oblohe v Betleheme som ukazovala cestu. Som jasná a mám päť cípov. Čo som?",
+    answers: ["Vianočná hviezda", "Mesiac", "Snehová vločka"],
+    correct: 0,
+    hint: "Svietim na oblohe a v betlehemskom príbehu som viedla mudrcov. ⭐",
+    explanation: "Výborne! Betlehemská hviezda je symbolom Vianoc."
+  }
+];
+
+let current = 0;
+let correctCount = 0;
+let mistakes = 0;
+let answered = false;
+
+const intro = document.getElementById("intro");
+const gameArea = document.getElementById("gameArea");
+const finish = document.getElementById("finish");
+const questionText = document.getElementById("questionText");
+const questionCount = document.getElementById("questionCount");
+const questionLabel = document.getElementById("questionLabel");
+const score = document.getElementById("score");
+const answers = document.getElementById("answers");
+const feedback = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const progressFill = document.getElementById("progressFill");
+const progressBar = document.getElementById("progressBar");
+
+function startGame() {
+  current = 0;
+  correctCount = 0;
+  mistakes = 0;
+  answered = false;
+
+  intro.classList.add("hidden");
+  finish.classList.add("hidden");
+  gameArea.classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const riddle = riddles[current];
+
+  questionCount.textContent = `Hádanka ${current + 1} z ${riddles.length}`;
+  questionLabel.textContent = `Vianočná hádanka č. ${current + 1}`;
+  questionText.textContent = riddle.question;
+  score.textContent = `Správne: ${correctCount} / 5`;
+
+  progressFill.style.width = (current / riddles.length * 100) + "%";
+  progressBar.setAttribute("aria-valuenow", current);
+
+  feedback.className = "feedback";
+  feedback.textContent = "";
+  nextBtn.classList.add("hidden");
+
+  answers.innerHTML = "";
+
+  riddle.answers.forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.type = "button";
+    button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+    button.addEventListener("click", () => checkAnswer(index, button));
+    answers.appendChild(button);
+  });
+}
+
+function checkAnswer(selected, button) {
+  if (answered) return;
+
+  const riddle = riddles[current];
+
+  if (selected === riddle.correct) {
+    answered = true;
+    correctCount++;
+
+    button.classList.add("correct");
+
+    [...answers.children].forEach((item, index) => {
+      item.disabled = true;
+      if (index === riddle.correct) {
+        item.classList.add("correct");
+      }
+    });
+
+    feedback.className = "feedback success show";
+    feedback.textContent = "✓ " + riddle.explanation;
+    score.textContent = `Správne: ${correctCount} / 5`;
+
+    nextBtn.textContent =
+      current === riddles.length - 1
+        ? "Odhaľ tajné heslo 🎁"
+        : "Ďalšia hádanka →";
+
+    nextBtn.classList.remove("hidden");
+  } else {
+    mistakes++;
+    button.classList.add("wrong");
+    button.disabled = true;
+
+    feedback.className = "feedback error show";
+    feedback.textContent = "Ešte to nie je ono! 💡 Nápoveda: " + riddle.hint;
+  }
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  current++;
+
+  if (current < riddles.length) {
+    showQuestion();
+  } else {
+    showFinish();
+  }
+}
+
+function showFinish() {
+  gameArea.classList.add("hidden");
+  finish.classList.remove("hidden");
+
+  progressFill.style.width = "100%";
+  progressBar.setAttribute("aria-valuenow", "5");
+
+  document.getElementById("finalScore").textContent =
+    `Vyriešené hádanky: ${correctCount} z 5. Počet nesprávnych pokusov: ${mistakes}.`;
+}
+
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("restartBtn").addEventListener("click", startGame);
+nextBtn.addEventListener("click", nextQuestion);
+</script>
+</body>
+</html>

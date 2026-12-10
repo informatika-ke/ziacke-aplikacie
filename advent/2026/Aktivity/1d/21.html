@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vianočný zhon škriatka Vločku</title>
+    <style>
+        :root {
+            --bg-color: #1a0507;
+            --card-bg: #2d0b10;
+            --primary: #c41e3a;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-light: #fff8f0;
+            --accent: #2e6930;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--card-bg);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(212, 175, 55, 0.2);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 1.5rem;
+            margin-bottom: 0.4rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        /* SVG & Mascot container */
+        .mascot-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--gold);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .mascot-svg {
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        .mascot-dialog {
+            text-align: left;
+            font-size: 0.8rem;
+            line-height: 1.3;
+            color: var(--text-light);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            background: rgba(196, 30, 58, 0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+        }
+
+        /* Word puzzle area */
+        .puzzle-area {
+            margin-bottom: 1rem;
+        }
+
+        .hint-text {
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            margin-bottom: 0.6rem;
+            font-style: italic;
+        }
+
+        .letter-slots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            min-height: 44px;
+            margin-bottom: 1rem;
+        }
+
+        .slot {
+            width: 36px;
+            height: 44px;
+            background: #fff;
+            color: #111;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+
+        .slot.space {
+            width: 12px;
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .pool-letters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 1rem;
+            min-height: 50px;
+        }
+
+        .pool-tile {
+            min-width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 2px solid var(--gold);
+            cursor: pointer;
+            padding: 0 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .pool-tile:hover, .slot:hover {
+            transform: scale(1.05);
+        }
+
+        .pool-tile.used {
+            opacity: 0.3;
+            pointer-events: none;
+            background: #555;
+        }
+
+        /* Controls / Buttons */
+        .controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button.btn {
+            background-color: var(--gold);
+            color: #1a0507;
+            font-weight: bold;
+            border: none;
+            padding: 0.6rem 1rem;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            min-height: 44px;
+            min-width: 44px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button.btn:hover {
+            background-color: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        button.btn-secondary {
+            background-color: #4a151d;
+            color: var(--text-light);
+            border: 2px solid var(--gold);
+        }
+
+        button.btn-secondary:hover {
+            background-color: #631c26;
+        }
+
+        .message-box {
+            margin-top: 0.8rem;
+            font-weight: bold;
+            font-size: 0.95rem;
+            min-height: 22px;
+        }
+
+        .success-msg { color: #52b788; }
+        .error-msg { color: #e56b6f; }
+
+        /* End Screen */
+        .hidden {
+            display: none !important;
+        }
+
+        .end-screen {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .score-board {
+            font-size: 1.1rem;
+            margin: 1rem 0;
+            color: var(--gold);
+            background: rgba(0,0,0,0.2);
+            padding: 0.8rem;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Vianočná výpomoc škriatka Vločku</h1>
+        <p class="subtitle">Pomôž škriatkovi splniť všetky vianočné aktivity, aby si mohol užiť Vianoce!</p>
+
+        <div class="mascot-box">
+            <svg class="mascot-svg" id="mascot" viewBox="0 0 100 100" aria-label="Škriatok Vločko">
+                <path d="M50,6 L72,44 L28,44 Z" fill="#c41e3a" stroke="#d4af37" stroke-width="2"/>
+                <circle cx="50" cy="6" r="5" fill="#fff"/>
+                <rect x="26" y="42" width="48" height="8" rx="4" fill="#fff"/>
+                <circle cx="50" cy="62" r="18" fill="#ffe0c8" stroke="#e8b99a" stroke-width="1.5"/>
+                <circle cx="43" cy="58" r="2.5" fill="#222"/><circle cx="57" cy="58" r="2.5" fill="#222"/>
+                <circle cx="50" cy="64" r="3" fill="#e57373"/>
+                <path d="M42,70 Q50,78 58,70" stroke="#8b4513" stroke-width="2" fill="none"/>
+                <path d="M34,70 Q50,98 66,70 Q50,84 34,70 Z" fill="#f5f5f5" stroke="#ccc"/>
+                <rect x="30" y="82" width="40" height="14" rx="4" fill="#2e6930" stroke="#d4af37"/>
+            </svg>
+            <div class="mascot-dialog" id="mascot-text">Ahoj! Som Vločko. Poskladaj písmenká do správneho vianočného slova.</div>
+        </div>
+
+        <div class="stats">
+            <span id="progress">Slovo 1 / 8</span>
+            <span id="score">Body: 0</span>
+        </div>
+
+        <div id="game-area">
+            <div class="puzzle-area">
+                <div class="hint-text" id="hint-text"></div>
+                <div class="letter-slots" id="slots"></div>
+                <div class="pool-letters" id="pool"></div>
+            </div>
+            <div class="controls">
+                <button class="btn" id="check-btn">Skontrolovať</button>
+                <button class="btn btn-secondary" id="clear-btn">Zmazať</button>
+                <button class="btn btn-secondary" id="hint-btn">Nápoveda</button>
+            </div>
+            <div class="message-box" id="message"></div>
+        </div>
+
+        <div class="end-screen hidden" id="end-screen">
+            <h1>🎄 Hotovo! 🎄</h1>
+            <div class="score-board" id="final-score"></div>
+            <p class="subtitle">Vločko je so všetkým hotový a môže sa tešiť na Vianoce. Veselé Vianoce!</p>
+            <button class="btn" id="restart-btn">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const WORDS = [
+            { word: "PERNÍKY",      hint: "Škriatok ich pečie a krásne voňajú." },
+            { word: "VIANOČNÝ STROMČEK", hint: "Zdobíme ho guľami a svetielkami." },
+            { word: "DARČEKY",      hint: "Ježiško ich nosí pod stromček." },
+            { word: "SNEHULIAK",    hint: "Stojí v záhrade, má mrkvový nos." },
+            { word: "KOLÁČE",       hint: "Mamky ich pečú na sviatky." },
+            { word: "ADVENTNÝ VENIEC", hint: "Zapaľujeme na ňom štyri sviečky." },
+            { word: "KAPUSTNICA",   hint: "Tradičná štedrovečerná polievka." },
+            { word: "BETLEHEM",     hint: "Jasličky s Ježiškom a pastiermi." }
+        ];
+        const SECRET_CLICKS = 3;
+
+        let idx = 0, score = 0, hintsUsed = 0, locked = false, mascotClicks = 0;
+        let target = [];     // znaky cieľového slova (vrátane medzier)
+        let filled = [];     // pre každý znak: index dlaždice alebo null
+        let tiles = [];      // {ch, used}
+
+        const $ = id => document.getElementById(id);
+        const slotsEl = $('slots'), poolEl = $('pool'), msgEl = $('message');
+
+        function shuffle(a) {
+            const arr = a.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function setMsg(text, cls) {
+            msgEl.textContent = text;
+            msgEl.className = 'message-box' + (cls ? ' ' + cls : '');
+        }
+
+        function loadWord() {
+            const w = WORDS[idx];
+            target = w.word.split('');
+            filled = target.map(c => c === ' ' ? 'space' : null);
+            const letters = target.filter(c => c !== ' ').map(ch => ({ ch, used: false }));
+            do { tiles = shuffle(letters); }
+            while (letters.length > 1 && tiles.every((t, i) => t.ch === letters[i].ch));
+            hintsUsed = 0;
+            locked = false;
+            $('hint-text').textContent = '💡 ' + w.hint;
+            $('progress').textContent = `Slovo ${idx + 1} / ${WORDS.length}`;
+            $('score').textContent = `Body: ${score}`;
+            setMsg('');
+            render();
+        }
+
+        function render() {
+            slotsEl.innerHTML = '';
+            target.forEach((c, i) => {
+                const s = document.createElement('div');
+                if (c === ' ') {
+                    s.className = 'slot space';
+                } else {
+                    s.className = 'slot';
+                    if (filled[i] !== null) s.textContent = tiles[filled[i]].ch;
+                    s.addEventListener('click', () => removeAt(i));
+                }
+                slotsEl.appendChild(s);
+            });
+            poolEl.innerHTML = '';
+            tiles.forEach((t, i) => {
+                const b = document.createElement('div');
+                b.className = 'pool-tile' + (t.used ? ' used' : '');
+                b.textContent = t.ch;
+                b.addEventListener('click', () => place(i));
+                poolEl.appendChild(b);
+            });
+        }
+
+        function place(tileIdx) {
+            if (locked || tiles[tileIdx].used) return;
+            const slot = filled.findIndex(f => f === null);
+            if (slot === -1) return;
+            filled[slot] = tileIdx;
+            tiles[tileIdx].used = true;
+            setMsg('');
+            render();
+        }
+
+        function removeAt(slot) {
+            if (locked || filled[slot] === null || filled[slot] === 'space') return;
+            tiles[filled[slot]].used = false;
+            filled[slot] = null;
+            setMsg('');
+            render();
+        }
+
+        function clearAll() {
+            if (locked) return;
+            filled = filled.map(f => f === 'space' ? 'space' : null);
+            tiles.forEach(t => t.used = false);
+            setMsg('');
+            render();
+        }
+
+        function currentAnswer() {
+            return filled.map((f, i) => f === 'space' ? ' ' : (f === null ? '_' : tiles[f].ch)).join('');
+        }
+
+        function checkWord() {
+            if (locked) return;
+            const ans = currentAnswer();
+            if (ans.includes('_')) { setMsg('Najprv doplň všetky písmená.', 'error-msg'); return; }
+            if (ans === WORDS[idx].word) {
+                locked = true;
+                const pts = Math.max(1, 3 - hintsUsed);
+                score += pts;
+                $('score').textContent = `Body: ${score}`;
+                setMsg(`Správne! +${pts} ${pts === 1 ? 'bod' : 'body'} 🎉`, 'success-msg');
+                $('mascot-text').textContent = 'Super! Ďalšia aktivita je hotová!';
+                setTimeout(() => {
+                    idx++;
+                    if (idx < WORDS.length) loadWord(); else showEnd();
+                }, 1300);
+            } else {
+                setMsg('Zatiaľ to nesedí, skús to prehodiť.', 'error-msg');
+            }
+        }
+
+        // Nápoveda: vyčistí zle položené písmená a doplní nasledujúce správne
+        function giveHint() {
+            if (locked) return;
+            let pos = 0;
+            while (pos < target.length && (target[pos] === ' ' || (filled[pos] !== null && tiles[filled[pos]].ch === target[pos]))) pos++;
+            if (pos >= target.length) return;
+            // uvoľni všetko od pos ďalej
+            for (let i = pos; i < target.length; i++) {
+                if (filled[i] !== null && filled[i] !== 'space') {
+                    tiles[filled[i]].used = false;
+                    filled[i] = null;
+                }
+            }
+            const t = tiles.findIndex(t => !t.used && t.ch === target[pos]);
+            filled[pos] = t;
+            tiles[t].used = true;
+            hintsUsed++;
+            setMsg('Nápoveda: doplnil som ďalšie písmeno.');
+            render();
+        }
+
+        function showEnd() {
+            $('game-area').classList.add('hidden');
+            $('end-screen').classList.remove('hidden');
+            $('final-score').textContent = `Tvoje skóre: ${score} / ${WORDS.length * 3}`;
+        }
+
+        function restart() {
+            idx = 0; score = 0;
+            $('end-screen').classList.add('hidden');
+            $('game-area').classList.remove('hidden');
+            $('mascot-text').textContent = 'Ahoj! Som Vločko. Poskladaj písmenká do správneho vianočného slova.';
+            loadWord();
+        }
+
+        // Tajné prekvapenie: 3-krát klik na škriatka
+        $('mascot').addEventListener('click', () => {
+            mascotClicks++;
+            if (mascotClicks === SECRET_CLICKS) {
+                mascotClicks = 0;
+                $('mascot-text').textContent = '🎅 Tajné prekvapenie! Škriatok ti posiela vianočný pozdrav a plný vrece sladkostí! 🍬🍫';
+            }
+        });
+
+        $('check-btn').addEventListener('click', checkWord);
+        $('clear-btn').addEventListener('click', clearAll);
+        $('hint-btn').addEventListener('click', giveHint);
+        $('restart-btn').addEventListener('click', restart);
+        document.addEventListener('keydown', e => { if (e.key === 'Enter') checkWord(); });
+
+        loadWord();
+    </script>
+</body>
+</html>

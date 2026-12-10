@@ -92,7 +92,7 @@ Aktivitu z repozitára nemožno cez učiteľskú stránku prepísať ani zmazať
 2. **Environment Variables** (zaškrtnite Production aj Preview):
    - `ADVENT_UCITEL_HESLO` – vaše heslo,
    - `ADVENT_TAJNY_KLUC` – náhodný reťazec aspoň 16 znakov (podpisuje cookie, nikdy ho nezadávate),
-   - `ADVENT_KODY` – kódy tried vo tvare `1a=slovo1,1b=slovo2,1c=slovo3,1d=slovo4,1g=slovo5,1r=slovo6,druhaci=slovo7`
+   - `ADVENT_KODY` – kódy tried vo tvare `1a=slovo1,1b=slovo2,1c=slovo3,1d=slovo4,1r=slovo5`
      (kód povedzte žiakom v škole; veľkosť písmen sa neráta).
 3. **Redeploy**, aby sa premenné dostali do nasadenia.
 

@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máte postreh! – Vianočné dobrodružstvo</title>
+<style>
+:root {
+  --red:#b92332;
+  --green:#17633e;
+  --gold:#f3c65b;
+  --cream:#fff9e9;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  color:#fff;
+  background:
+    radial-gradient(circle at 15% 15%,#285e4a,transparent 40%),
+    linear-gradient(145deg,#102e29,#153d32 60%,#09251f);
+  padding:20px;
+}
+main {
+  width:min(720px,100%);
+  margin:auto;
+  text-align:center;
+}
+h1 {
+  color:var(--gold);
+  font-size:clamp(2rem,7vw,3.5rem);
+  margin:10px 0 0;
+  text-shadow:0 3px 12px #0008;
+}
+.subtitle {
+  color:#fff0c9;
+  margin:5px 0 20px;
+}
+.card {
+  background:#fff9e9;
+  color:#263b31;
+  border:3px solid var(--gold);
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 12px 35px #0005;
+}
+.mascot {
+  font-size:65px;
+  margin:0;
+}
+.intro h2 {
+  color:var(--red);
+  margin:5px 0;
+}
+.intro p {
+  line-height:1.6;
+}
+.instructions {
+  background:#f1ead8;
+  border-radius:14px;
+  padding:12px;
+  margin:15px 0;
+  text-align:left;
+  line-height:1.7;
+}
+button {
+  font:inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.main-btn {
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:14px;
+  padding:14px 28px;
+  min-height:50px;
+  font-weight:800;
+  font-size:1.05rem;
+  box-shadow:0 4px 0 #781923;
+}
+.main-btn:hover { background:#d43a49; }
+.main-btn:active { transform:translateY(2px); }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:14px;
+}
+.stat {
+  background:#fff9e9;
+  color:#263b31;
+  border-radius:14px;
+  padding:12px 5px;
+  border:2px solid var(--gold);
+}
+.stat strong {
+  display:block;
+  font-size:1.7rem;
+  color:var(--red);
+}
+.stat span {
+  font-size:.85rem;
+  font-weight:700;
+}
+#arena {
+  height:clamp(310px,55vh,440px);
+  position:relative;
+  overflow:hidden;
+  border:4px solid var(--gold);
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 20% 20%,#ffffff22 2px,transparent 3px),
+    radial-gradient(circle at 70% 65%,#ffffff22 2px,transparent 3px),
+    linear-gradient(145deg,#e6f5ed,#c5e6d4);
+  background-size:45px 45px,65px 65px,auto;
+  box-shadow:inset 0 0 25px #37694c33;
+}
+#arena::before {
+  content:"❄️   ✨   ❄️   ✨   ❄️";
+  position:absolute;
+  top:10px;
+  left:0;
+  right:0;
+  color:#4b9270;
+  font-size:20px;
+  pointer-events:none;
+}
+#target {
+  position:absolute;
+  width:72px;
+  height:72px;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  border:2px solid #e5ad37;
+  border-radius:20px;
+  background:#fff;
+  font-size:43px;
+  box-shadow:0 5px 12px #0003;
+  user-select:none;
+  -webkit-user-select:none;
+  padding:0;
+}
+#target:active { transform:scale(.9); }
+#target:focus-visible {
+  outline:4px solid #b92332;
+  outline-offset:3px;
+}
+#message {
+  min-height:35px;
+  color:#fff1c4;
+  font-weight:700;
+  margin:12px 0;
+}
+.hidden { display:none !important; }
+.result h2 {
+  font-size:1.8rem;
+  color:var(--red);
+}
+.result p { line-height:1.7; }
+.surprise {
+  background:#fff0c5;
+  border:2px dashed #d6a32d;
+  border-radius:15px;
+  padding:15px;
+  margin:15px 0;
+}
+.surprise strong {
+  display:block;
+  font-size:1.2rem;
+  color:#a52532;
+}
+.footer {
+  margin-top:18px;
+  font-size:.85rem;
+  color:#dcecdf;
+}
+@media(max-width:420px) {
+  body { padding:12px; }
+  .card { padding:14px; }
+  #arena { height:350px; }
+  #target { width:66px;height:66px;font-size:39px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 MÁTE POSTREH! 🎄</h1>
+  <p class="subtitle">Mikulášovo vianočné dobrodružstvo</p>
+
+  <section id="intro" class="card intro">
+    <div class="mascot">🎅</div>
+    <h2>Vitaj vo vianočnej hre!</h2>
+    <p>
+      Vianoce sa blížia a každá postavička má svoju úlohu.
+      Stromček prináša vianočnú atmosféru, darček radosť,
+      sviečka svetlo a Mikuláš dobro a prekvapenia.
+    </p>
+    <div class="instructions">
+      <strong>Pravidlá hry:</strong><br>
+      🎁 Chytaj darčeky, stromčeky, sviečky a Mikuláša.<br>
+      ⛄ Pozor na snehuliaka! Odoberie ti 2 sekundy.<br>
+      ⭐ Získaj 15 bodov za 30 sekúnd.<br>
+      🎯 Predmety sa objavujú na rôznych miestach.
+    </div>
+    <button class="main-btn" id="startBtn">🎮 Začať hru</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="stats">
+      <div class="stat">
+        <strong id="score">0</strong>
+        <span>BODY</span>
+      </div>
+      <div class="stat">
+        <strong id="time">30</strong>
+        <span>SEKUNDY</span>
+      </div>
+      <div class="stat">
+        <strong>15</strong>
+        <span>CIEĽ</span>
+      </div>
+    </div>
+
+    <div id="arena" aria-label="Hracia plocha">
+      <button id="target" aria-label="Chytiť predmet"></button>
+    </div>
+    <p id="message" aria-live="polite">Veľa šťastia! 🎄</p>
+  </section>
+
+  <section id="result" class="card result hidden">
+    <div class="mascot" id="resultIcon">🎅</div>
+    <h2 id="resultTitle">Výsledok hry</h2>
+    <p id="resultText"></p>
+    <div id="surprise" class="surprise hidden">
+      <strong>🎁 TAJNÉ VIANOČNÉ PREKVAPENIE!</strong>
+      <p>
+        Mikuláš ti posiela veľké poďakovanie!
+        Za tvoju šikovnosť si zaslúžiš sladkú odmenu.
+        Nech sú tvoje Vianoce plné radosti, lásky a krásnych chvíľ!
+      </p>
+      <div style="font-size:38px">🎅 🎄 🍬</div>
+    </div>
+    <button class="main-btn" id="againBtn">🔄 Hrať znova</button>
+  </section>
+
+  <p class="footer">
+    ✨ Prajeme ti krásne Vianoce plné radosti! ✨
+  </p>
+</main>
+
+<script>
+(() => {
+  const goodItems = [
+    {emoji:"🎁",name:"Darček"},
+    {emoji:"🎄",name:"Vianočný stromček"},
+    {emoji:"🕯️",name:"Sviečka"},
+    {emoji:"🎅",name:"Mikuláš"}
+  ];
+  const badItem = {emoji:"⛄",name:"Snehuliak"};
+
+  const intro = document.getElementById("intro");
+  const game = document.getElementById("game");
+  const result = document.getElementById("result");
+  const arena = document.getElementById("arena");
+  const target = document.getElementById("target");
+  const scoreEl = document.getElementById("score");
+  const timeEl = document.getElementById("time");
+  const message = document.getElementById("message");
+
+  let score = 0;
+  let timeLeft = 30;
+  let timer = null;
+  let endTime = 0;
+  let running = false;
+  let currentItem = null;
+
+  function randomPosition() {
+    const maxX = Math.max(0, arena.clientWidth - target.offsetWidth);
+    const maxY = Math.max(0, arena.clientHeight - target.offsetHeight);
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    target.style.left = x + "px";
+    target.style.top = y + "px";
+  }
+
+  function spawnItem() {
+    if (!running) return;
+
+    const isBad = Math.random() < 0.20;
+    currentItem = isBad
+      ? badItem
+      : goodItems[Math.floor(Math.random() * goodItems.length)];
+
+    target.textContent = currentItem.emoji;
+    target.setAttribute("aria-label",currentItem.name);
+    randomPosition();
+    target.style.display = "flex";
+  }
+
+  function updateStats() {
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+  }
+
+  function startGame() {
+    clearInterval(timer);
+    score = 0;
+    timeLeft = 30;
+    running = true;
+
+    intro.classList.add("hidden");
+    result.classList.add("hidden");
+    game.classList.remove("hidden");
+
+    message.textContent = "Chytaj vianočné postavičky! 🎄";
+    updateStats();
+
+    requestAnimationFrame(() => {
+      spawnItem();
+      endTime = Date.now() + 30000;
+
+      timer = setInterval(() => {
+        const remaining = Math.max(0,endTime - Date.now());
+        timeLeft = Math.ceil(remaining / 1000);
+        updateStats();
+
+        if (remaining <= 0) {
+          finishGame();
+        }
+      },100);
+    });
+  }
+
+  function finishGame() {
+    if (!running) return;
+    running = false;
+    clearInterval(timer);
+    target.style.display = "none";
+
+    game.classList.add("hidden");
+    result.classList.remove("hidden");
+
+    const won = score >= 15;
+    document.getElementById("resultIcon").textContent =
+      won ? "🏆" : "🎅";
+    document.getElementById("resultTitle").textContent =
+      won ? "Gratulujeme! Vyhral/a si!" : "Tentoraz to nevyšlo!";
+
+    document.getElementById("resultText").textContent = won
+      ? `Získal/a si ${score} bodov a úspešne si zvládol/la vianočnú výzvu! Mikuláš je na teba hrdý!`
+      : `Získal/a si ${score} z 15 potrebných bodov. Nevadí, skús to ešte raz a ukáž svoj postreh!`;
+
+    document.getElementById("surprise").classList.toggle("hidden",!won);
+  }
+
+  target.addEventListener("click",() => {
+    if (!running || !currentItem) return;
+
+    if (currentItem === badItem) {
+      endTime -= 2000;
+      message.textContent = "⛄ Pozor! Snehuliak ti odobral 2 sekundy!";
+    } else {
+      score++;
+      message.textContent = "✨ Výborne! " + currentItem.name + " +1 bod!";
+    }
+
+    updateStats();
+
+    if (score >= 15) {
+      finishGame();
+      return;
+    }
+
+    const remaining = endTime - Date.now();
+    if (remaining <= 0) {
+      finishGame();
+      return;
+    }
+
+    spawnItem();
+  });
+
+  document.getElementById("startBtn").addEventListener("click",startGame);
+  document.getElementById("againBtn").addEventListener("click",startGame);
+})();
+</script>
+</body>
+</html>

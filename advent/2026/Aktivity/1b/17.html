@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snehová naháňačka ❄️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;font-family:system-ui,sans-serif;
+ background:linear-gradient(145deg,#d9f0ff,#829fbd);
+ color:#173653;display:flex;justify-content:center;align-items:center;
+ padding:14px;
+}
+.game{
+ width:min(760px,100%);background:#f5fbff;
+ border:3px solid white;border-radius:25px;padding:17px;
+ box-shadow:0 12px 35px #31577955;text-align:center;
+}
+h1{margin:0;font-size:clamp(25px,5vw,36px);color:#24547b}
+.subtitle{margin:4px 0 12px;color:#58738b}
+.stats{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:#e1f2ff;padding:8px 14px;border-radius:13px;font-weight:700}
+#stars{color:#d69a00}
+canvas{
+ width:100%;display:block;background:#d9f0ff;
+ border:3px solid white;border-radius:17px;
+ touch-action:none;
+}
+.info{font-size:14px;color:#4d6880;margin:10px 0}
+.controls{display:flex;justify-content:center;gap:18px;margin:10px 0}
+button{
+ border:0;border-radius:14px;padding:12px 22px;min-height:48px;
+ background:#3978a7;color:white;font-weight:800;font-size:17px;
+ cursor:pointer;box-shadow:0 4px 0 #245578;
+ touch-action:manipulation;
+}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #245578}
+#start{background:#248a9d}
+#restart{background:#657d9e}
+.message{
+ background:#e5f4ff;border-radius:15px;padding:12px;
+ margin-top:10px;min-height:54px;font-weight:650;
+}
+@media(max-width:450px){
+ .game{padding:10px}
+ .stat{font-size:13px;padding:7px 9px}
+ button{padding:10px 18px}
+}
+</style>
+</head>
+<body>
+<main class="game">
+<h1>❄️ Snehová naháňačka 🏂</h1>
+<p class="subtitle">Zimné dobrodružstvo snežienky</p>
+
+<div class="stats">
+ <div class="stat">⭐ Hviezdy: <span id="stars">0 / 5</span></div>
+ <div class="stat">🏂 Skóre: <span id="score">0</span></div>
+ <div class="stat">❄️ Snehová guľa: <span id="size">Malá</span></div>
+</div>
+
+<canvas id="game" width="760" height="490" aria-label="Herná plocha so snežienkou, prekážkami a snehovou guľou"></canvas>
+
+<div class="info" id="instructions">
+ Pomocou šípok ← → alebo tlačidiel sa vyhýbaj prekážkam.
+ Zbieraj ⭐ hviezdičky a získaj ich päť!
+</div>
+
+<div class="controls">
+ <button id="left" aria-label="Doľava">⬅️ Doľava</button>
+ <button id="right" aria-label="Doprava">Doprava ➡️</button>
+</div>
+
+<button id="start">▶ Hrať</button>
+<button id="restart">↻ Hrať znova</button>
+
+<div class="message" id="message">
+ Snežienka sa vydáva na dobrodružstvo! Pomôž jej uniknúť obrovskej snehovej guli.
+</div>
+</main>
+
+<script>
+(()=>{
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
+
+const W=760,H=490;
+let running=false,ended=false,won=false;
+let player={x:380,y:385};
+let ball={x:380,y:285,r:35};
+let objects=[],particles=[];
+let stars=0,score=0,time=0,spawn=0;
+let speed=3.1,keys={left:false,right:false};
+let last=0,animation=0;
+let treeReady=false,treeX=380,treeTimer=0;
+let snow=[],decor=[];
+let duration=0;
+
+function reset(){
+ running=false;ended=false;won=false;
+ player={x:380,y:385};
+ ball={x:380,y:285,r:35};
+ objects=[];particles=[];
+ stars=0;score=0;time=0;spawn=0;
+ speed=3.1;treeReady=false;treeTimer=0;
+ duration=0;keys={left:false,right:false};
+ snow=Array.from({length:65},()=>({
+  x:Math.random()*W,y:Math.random()*H,
+  s:1+Math.random()*3,v:0.5+Math.random()*1.5
+ }));
+ decor=Array.from({length:12},(_,i)=>({
+  x:i%2===0?20+Math.random()*110:630+Math.random()*110,
+  y:Math.random()*H
+ }));
+ updateStats();
+ draw();
+ $("message").textContent="Snežienka sa vydáva na dobrodružstvo! Pomôž jej uniknúť obrovskej snehovej guli.";
+ $("instructions").textContent="Pomocou šípok ← → alebo tlačidiel sa vyhýbaj prekážkam. Zbieraj ⭐ hviezdičky a získaj ich päť!";
+ $("start").textContent="▶ Hrať";
+}
+
+function updateStats(){
+ $("stars").textContent=stars+" / 5";
+ $("score").textContent=score;
+ $("size").textContent=ball.r<50?"Malá":ball.r<75?"Stredná": "Obrovská!";
+}
+
+function start(){
+ if(running)return;
+ if(ended)reset();
+ running=true;ended=false;
+ last=performance.now();
+ $("start").textContent="Hra prebieha...";
+ $("message").textContent="Pozor na prekážky! Zbieraj hviezdičky a utekaj pred guľou!";
+ animation=requestAnimationFrame(loop);
+}
+
+function addObject(){
+ let r=Math.random();
+ if(stars<5 && r<0.34){
+  objects.push({type:"star",x:100+Math.random()*560,y:-30,r:17});
+ }else{
+  let types=["🐿️","🌲","🪵","⛄"];
+  objects.push({
+   type:"obstacle",emoji:types[Math.floor(Math.random()*types.length)],
+   x:110+Math.random()*540,y:-40,r:23
+  });
+ }
+}
+
+function finish(win){
+ running=false;ended=true;won=win;
+ cancelAnimationFrame(animation);
+ $("start").textContent="▶ Znova spustiť";
+ if(win){
+  $("message").textContent="🎉 Pomohol si snežienke! Snehová guľa narazila do stromu a rozpadla sa! ⭐ Získal si "+stars+" hviezdičiek a "+score+" bodov.";
+ }else{
+  $("message").textContent="Ups! Snežienka narazila na prekážku. Skús to znova a pomôž jej uniknúť!";
+ }
+ draw();
+}
+
+function loop(now){
+ if(!running)return;
+ let dt=Math.min((now-last)/16.67,2);
+ last=now;
+ update(dt);
+ draw();
+ if(running)animation=requestAnimationFrame(loop);
+}
+
+function update(dt){
+ time+=dt;
+ duration+=dt;
+ speed=Math.min(5.5,3.1+time/500);
+ score+=Math.floor(dt);
+ spawn+=dt;
+
+ if(keys.left)player.x-=5.2*dt;
+ if(keys.right)player.x+=5.2*dt;
+ player.x=Math.max(95,Math.min(W-95,player.x));
+
+ ball.x+=(player.x-ball.x)*0.025*dt;
+ ball.y=player.y-95+Math.sin(time*0.06)*5;
+ ball.r=Math.min(100,35+time*0.065);
+
+ for(let s of snow){
+  s.y+=s.v*dt;
+  if(s.y>H){s.y=-5;s.x=Math.random()*W}
+ }
+
+ for(let d of decor){
+  d.y+=speed*0.45*dt;
+  if(d.y>H+30)d.y=-40;
+ }
+
+ if(spawn>Math.max(34,58-time*0.08)){
+  spawn=0;
+  if(!treeReady)addObject();
+ }
+
+ objects.forEach(o=>{
+  o.y+=speed*dt;
+  if(o.type==="star"){
+   if(Math.abs(o.x-player.x)<35 && Math.abs(o.y-player.y)<35){
+    stars=Math.min(5,stars+1);
+    score+=100;
+    o.remove=true;
+    updateStats();
+    $("message").textContent="⭐ Výborne! Získal si hviezdičku. Ešte "+(5-stars)+" do tajného prekvapenia!";
+    if(stars===5){
+     treeReady=true;
+     treeTimer=0;
+     treeX=player.x<380?550:210;
+     $("message").textContent="🌲 TAJNÉ PREKVAPENIE! Objavil sa cieľový strom. Uhni mu a nechaj snehovú guľu naraziť!";
+    }
+   }
+  }else{
+   if(Math.abs(o.x-player.x)<35 && Math.abs(o.y-player.y)<34){
+    finish(false);
+   }
+  }
+  if(o.y>H+50)o.remove=true;
+ });
+ objects=objects.filter(o=>!o.remove);
+
+ if(treeReady){
+  treeTimer+=dt;
+  if(treeTimer>65){
+   // Snehová guľa narazí do stromu.
+   for(let i=0;i<35;i++){
+    particles.push({
+     x:treeX,y:ball.y,
+     vx:(Math.random()-.5)*9,
+     vy:(Math.random()-.5)*9,
+     life:35
+    });
+   }
+   finish(true);
+  }
+ }
+
+ particles.forEach(p=>{
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+ });
+ particles=particles.filter(p=>p.life>0);
+ updateStats();
+}
+
+function text(str,x,y,size){
+ ctx.font=size+"px system-ui";
+ ctx.textAlign="center";
+ ctx.fillText(str,x,y);
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,"#b9e2fa");
+ bg.addColorStop(1,"#edf9ff");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+ // Zasnežená zjazdovka
+ ctx.fillStyle="#f5fbff";
+ ctx.beginPath();
+ ctx.moveTo(100,0);ctx.lineTo(660,0);
+ ctx.lineTo(760,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+
+ // Okraje svahu
+ ctx.strokeStyle="#9cc8e3";ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(100,0);ctx.lineTo(0,H);
+ ctx.moveTo(660,0);ctx.lineTo(760,H);ctx.stroke();
+
+ // Stromčeky na okrajoch
+ decor.forEach(d=>{
+  text("🌲",d.x,d.y,32);
+ });
+
+ // Padajúce vločky
+ ctx.fillStyle="white";
+ snow.forEach(s=>{
+  ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fill();
+ });
+
+ // Prekážky a hviezdy
+ objects.forEach(o=>{
+  if(o.type==="star"){
+   ctx.shadowColor="#ffcf46";ctx.shadowBlur=15;
+   text("⭐",o.x,o.y+9,33);
+   ctx.shadowBlur=0;
+  }else{
+   text(o.emoji,o.x,o.y+11,38);
+  }
+ });
+
+ // Cieľový strom
+ if(treeReady){
+  text("🌲",treeX,H-85,88);
+  text("CIEĽ!",treeX,H-140,17);
+ }
+
+ // Snehová guľa
+ if(running||!ended){
+  ctx.fillStyle="#b7d8eb";
+  ctx.beginPath();ctx.arc(ball.x+4,ball.y+7,ball.r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#f9fdff";
+  ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#c1dbea";ctx.lineWidth=3;ctx.stroke();
+  text("❄️",ball.x,ball.y+9,Math.max(20,ball.r*.7));
+ }
+
+ // Snežienka na snowboarde
+ ctx.save();
+ ctx.translate(player.x,player.y);
+ ctx.rotate(keys.left?-0.13:keys.right?0.13:0);
+ ctx.fillStyle="#397ba5";
+ ctx.beginPath();ctx.roundRect(-40,25,80,11,7);ctx.fill();
+ text("🏂",0,5,62);
+ ctx.restore();
+
+ // Častice pri náraze
+ particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life/35);
+  text("❄️",p.x,p.y,18);
+ });
+ ctx.globalAlpha=1;
+
+ if(!running){
+  ctx.fillStyle="#214767";
+  ctx.globalAlpha=.12;
+  ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#fff";
+  ctx.strokeStyle="#b9d8ed";ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(125,150,510,170,22);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#245477";
+  text(ended?(won?"🎉 Výborne!":"❄️ Skús to znova!"):"🏂 Pripravený na jazdu?",380,207,27);
+  ctx.font="17px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText(ended?(won?"Snehová guľa sa rozpadla!":"Pozor na prekážky!"):
+   "Zbieraj 5 hviezdičiek a unikni guli!",380,250);
+  ctx.font="14px system-ui";
+  ctx.fillText("Stlač tlačidlo Hrať a začni dobrodružstvo.",380,280);
+ }
+}
+
+// Klávesnica
+window.addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight","a","d","A","D"].includes(e.key))e.preventDefault();
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=true;
+ if(e.key==="Enter"&&!running)start();
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=false;
+});
+
+function hold(id,key){
+ const el=$(id);
+ el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true});
+ el.addEventListener("pointerup",()=>keys[key]=false);
+ el.addEventListener("pointerleave",()=>keys[key]=false);
+ el.addEventListener("pointercancel",()=>keys[key]=false);
+}
+hold("left","left");hold("right","right");
+
+canvas.addEventListener("pointermove",e=>{
+ if(!running)return;
+ if(e.buttons===1||e.pointerType==="touch"){
+  const rect=canvas.getBoundingClientRect();
+  player.x=(e.clientX-rect.left)*W/rect.width;
+ }
+});
+canvas.addEventListener("pointerdown",e=>{
+ if(!running)return;
+ const rect=canvas.getBoundingClientRect();
+ player.x=(e.clientX-rect.left)*W/rect.width;
+});
+
+$("start").addEventListener("click",start);
+$("restart").addEventListener("click",()=>{
+ cancelAnimationFrame(animation);
+ reset();
+});
+reset();
+})();
+</script>
+</body>
+</html>

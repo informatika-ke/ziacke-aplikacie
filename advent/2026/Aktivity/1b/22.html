@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mikulášova Vianočná Pamiatka</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.85);
+            --text-color: #f8fafc;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-white: #f1f5f9;
+            --accent-yellow: #eab308;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(white 1px, transparent 1px),
+                radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #fbbf24;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #94a3b8;
+        }
+
+        /* Scéna a postavičky */
+        .scene {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            margin-bottom: 20px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 90px;
+        }
+
+        .character-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .character-box span.icon {
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+
+        .character-box span.icon:hover {
+            transform: scale(1.1);
+        }
+
+        .status-display {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        /* Zvončeky / Tlačidlá hry */
+        .bells-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 24px;
+        }
+
+        .bell-btn {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 8px 12px rgba(0,0,0,0.3);
+            transition: transform 0.1s, filter 0.1s, box-shadow 0.1s;
+            position: relative;
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bell-btn:active {
+            transform: scale(0.95);
+        }
+
+        .bell-green {
+            background: linear-gradient(135deg, #4ade80, #16a34a);
+            color: #052e16;
+            border: 3px solid #86efac;
+        }
+        .bell-green.active, .bell-green:hover {
+            filter: brightness(1.3);
+            box-shadow: 0 0 20px #4ade80;
+        }
+
+        .bell-red {
+            background: linear-gradient(135deg, #f87171, #dc2626);
+            color: #450a0a;
+            border: 3px solid #fca5a5;
+        }
+        .bell-red.active, .bell-red:hover {
+            filter: brightness(1.3);
+            box-shadow: 0 0 20px #f87171;
+        }
+
+        .bell-white {
+            background: linear-gradient(135deg, #ffffff, #cbd5e1);
+            color: #0f172a;
+            border: 3px solid #ffffff;
+        }
+        .bell-white.active, .bell-white:hover {
+            filter: brightness(1.3);
+            box-shadow: 0 0 20px #ffffff;
+        }
+
+        .bell-yellow {
+            background: linear-gradient(135deg, #fde047, #ca8a04);
+            color: #422006;
+            border: 3px solid #fef08a;
+        }
+        .bell-yellow.active, .bell-yellow:hover {
+            filter: brightness(1.3);
+            box-shadow: 0 0 20px #fde047;
+        }
+
+        .bell-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Ovládacie tlačidlá */
+        .btn-main {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s, filter 0.1s;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .btn-main:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        /* Modálne okno pre prekvapenie / výhru */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border-radius: 24px;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal h2 {
+            font-size: 1.8rem;
+            color: #fbbf24;
+            margin-bottom: 12px;
+        }
+
+        .modal p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Mikulášova pamiatka</h1>
+        <div class="subtitle">Zasnežená dedina – Pomôž nájsť stratené darčeky!</div>
+
+        <!-- Scéna (Snehuliak a Mikuláš s Lukášom) -->
+        <div class="scene">
+            <div class="character-box">
+                <span class="icon" id="snowman" title="Klikni na snehuliaka!">⛄</span>
+                <span>Snehuliak</span>
+            </div>
+            <div class="character-box">
+                <span class="icon">🎅🔍</span>
+                <span>Mikuláš</span>
+            </div>
+            <div class="character-box">
+                <span class="icon">👦</span>
+                <span>Lukáš</span>
+            </div>
+        </div>
+
+        <!-- Informácie o stave hry -->
+        <div class="status-display" id="statusText">Stlač tlačidlo Hrať pre začiatok</div>
+
+        <!-- Zvončeky / Tlačidlá -->
+        <div class="bells-grid" id="bellsGrid">
+            <button class="bell-btn bell-green" data-index="0" onclick="handleCellClick(0)">
+                🔔
+                <span class="bell-label">Zelený</span>
+            </button>
+            <button class="bell-btn bell-red" data-index="1" onclick="handleCellClick(1)">
+                🔔
+                <span class="bell-label">Červený</span>
+            </button>
+            <button class="bell-btn bell-white" data-index="2" onclick="handleCellClick(2)">
+                🔔
+                <span class="bell-label">Biely</span>
+            </button>
+            <button class="bell-btn bell-yellow" data-index="3" onclick="handleCellClick(3)">
+                🔔
+                <span class="bell-label">Žltý</span>
+            </button>
+        </div>
+
+        <!-- Štartovacie tlačidlo -->
+        <button class="btn-main" id="startBtn" onclick="startGame()">Spustiť hru</button>
+
+        <!-- Modálne okno pre výhru / prekvapenie -->
+        <div class="modal" id="modalBox">
+            <h2 id="modalTitle">Gratulácia!</h2>
+            <p id="modalText">Dostaneš stratený darček!</p>
+            <button class="btn-main" onclick="closeModal()">Hrať znova</button>
+        </div>
+    </div>
+
+    <script>
+        const sequence = [];
+        const playerSequence = [];
+        let round = 0;
+        const maxRounds = 9;
+        let isPlaying = false;
+        let canPlayerClick = false;
+
+        const statusText = document.getElementById('statusText');
+        const startBtn = document.getElementById('startBtn');
+        const modalBox = document.getElementById('modalBox');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const bells = document.querySelectorAll('.bell-btn');
+
+        // Tajné prekvapenie po kliknutí na snehuliaka
+        document.getElementById('snowman').addEventListener('click', () => {
+            modalTitle.textContent = "Tajné prekvapenie! 🎁";
+            modalText.textContent = "Klikol si na snehuliaka a získal si skryté vianočné vrece plné prekvapení!";
+            modalBox.classList.add('visible');
+        });
+
+        function startGame() {
+            sequence.length = 0;
+            playerSequence.length = 0;
+            round = 0;
+            isPlaying = true;
+            startBtn.classList.add('hidden');
+            nextRound();
+        }
+
+        function nextRound() {
+            playerSequence.length = 0;
+            round++;
+            if (round > maxRounds) {
+                endGame(true);
+                return;
+            }
+            statusText.textContent = `Kolo ${round} / ${maxRounds} - Sleduj poradie!`;
+            canPlayerClick = false;
+
+            // Pridaj náhodný zvonček (0 až 3)
+            const randomBell = Math.floor(Math.random() * 4);
+            sequence.push(randomBell);
+
+            playSequence();
+        }
+
+        function playSequence() {
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i >= sequence.length) {
+                    clearInterval(interval);
+                    canPlayerClick = true;
+                    statusText.textContent = `Kolo ${round} - Opakuj poradie!`;
+                    return;
+                }
+                const bellIndex = sequence[i];
+                flashBell(bells[bellIndex]);
+                i++;
+            }, 800);
+        }
+
+        function flashBell(bellElement) {
+            bellElement.classList.add('active');
+            setTimeout(() => {
+                bellElement.classList.remove('active');
+            }, 400);
+        }
+
+        function handleCellClick(index) {
+            if (!canPlayerClick || !isPlaying) return;
+
+            flashBell(bells[index]);
+            playerSequence.push(index);
+
+            const currentIndex = playerSequence.length - 1;
+
+            // Skontroluj, či hráč stlačil správne tlačidlo
+            if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                endGame(false);
+                return;
+            }
+
+            // Ak dokončil aktuálne kolo
+            if (playerSequence.length === sequence.length) {
+                canPlayerClick = false;
+                if (round === maxRounds) {
+                    endGame(true);
+                } else {
+                    statusText.textContent = "Správne! Ďalšie kolo o chvíľu...";
+                    setTimeout(nextRound, 1200);
+                }
+            }
+        }
+
+        function endGame(won) {
+            isPlaying = false;
+            canPlayerClick = false;
+            if (won) {
+                modalTitle.textContent = "Úspech! 🎉";
+                modalText.textContent = "Zvládol si všetkých 9 kôl a Mikuláš s Lukášom našli darčeky. Dostaneš stratený darček!";
+            } else {
+                modalTitle.textContent = "Koniec hry ❌";
+                modalText.textContent = `Skončil si v kole ${round}. Nevadí, skús to znova!`;
+            }
+            modalBox.classList.add('visible');
+        }
+
+        function closeModal() {
+            modalBox.classList.remove('visible');
+            startBtn.classList.remove('hidden');
+            statusText.textContent = "Stlač tlačidlo Hrať pre začiatok";
+        }
+    </script>
+</body>
+</html>

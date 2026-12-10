@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočné zvončeky s Jožom</title>
+<style>
+:root {
+  --gold: #ffd66b;
+  --dark: #351018;
+  --red: #9f1725;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  color: #fff8e8;
+  background:
+    radial-gradient(circle at 50% 0%, #85302c, transparent 55%),
+    linear-gradient(145deg,#260d18,#581923 55%,#24101a);
+  text-align: center;
+  overflow-x: hidden;
+}
+header {
+  padding: 18px 12px 5px;
+}
+h1 {
+  color: var(--gold);
+  font-size: clamp(25px,5vw,43px);
+  margin: 5px 0;
+  text-shadow: 0 3px 8px #17080b;
+}
+.subtitle { color: #ffe8c0; margin: 5px; }
+.container {
+  width: min(94%,650px);
+  margin: 10px auto 30px;
+  padding: 18px;
+  border: 2px solid #d6a64d;
+  border-radius: 25px;
+  background: #4a1724dd;
+  box-shadow: 0 12px 35px #16070c99;
+}
+.mascot {
+  font-size: 65px;
+  margin: 2px;
+  animation: bounce 2s infinite;
+}
+@keyframes bounce {
+  50% { transform: translateY(-7px); }
+}
+.jozo {
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 19px;
+}
+.info {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 15px 0;
+}
+.info div {
+  background: #2d0d17;
+  border: 1px solid #c99b45;
+  padding: 9px 18px;
+  border-radius: 12px;
+  min-width: 115px;
+}
+.info strong {
+  display: block;
+  color: var(--gold);
+  font-size: 23px;
+}
+.message {
+  min-height: 58px;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 13px;
+  background: #2b0d17;
+  color: #ffe7b0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(65px,1fr));
+  gap: 13px;
+  margin: 20px auto;
+  max-width: 490px;
+}
+.bell {
+  min-height: 91px;
+  border: 3px solid #ffffff80;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 36px;
+  box-shadow: 0 5px 0 #0005, inset 0 2px 8px #ffffff55;
+  transition: transform .12s, filter .12s, box-shadow .12s;
+  touch-action: manipulation;
+  position: relative;
+}
+.bell span {
+  display: block;
+  font-size: 12px;
+  color: #fff;
+  font-weight: bold;
+}
+.bell:disabled {
+  cursor: not-allowed;
+  opacity: .8;
+}
+.bell:not(:disabled):active {
+  transform: scale(.93);
+}
+.bell.lit {
+  filter: brightness(1.9);
+  transform: scale(1.09);
+  box-shadow: 0 0 25px 9px #fff8, inset 0 0 20px #fff;
+  border-color: white;
+}
+.red { background: #d52936; }
+.blue { background: #2077d4; }
+.green { background: #249b59; }
+.purple { background: #8547bd; }
+.yellow { background: #dcae22; }
+.white { background: #e9e9d8; }
+.white span { color: #392c2c; }
+.pink { background: #e65d9c; }
+.star {
+  font-size: 34px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px;
+  filter: drop-shadow(0 0 8px #ffd65a);
+  animation: twinkle 1.5s infinite alternate;
+}
+@keyframes twinkle {
+  to { transform: rotate(15deg) scale(1.2); }
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+.action {
+  min-height: 48px;
+  border: 2px solid #ffe19a;
+  border-radius: 14px;
+  padding: 11px 22px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #39121a;
+  background: linear-gradient(#ffe49b,#d9a83d);
+}
+.action:hover { filter: brightness(1.12); }
+.action:disabled { opacity: .5; cursor: not-allowed; }
+.instructions {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #f7dfc2;
+  margin: 16px 0 5px;
+}
+.snowman {
+  display: none;
+  font-size: 85px;
+  animation: appear .5s ease-out;
+  padding: 8px;
+}
+@keyframes appear {
+  from { transform: scale(0) rotate(-30deg); }
+  to { transform: scale(1) rotate(0); }
+}
+.snow {
+  position: fixed;
+  top: -20px;
+  pointer-events: none;
+  z-index: 5;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+footer {
+  padding: 8px;
+  color: #e9cda6;
+  font-size: 12px;
+}
+@media(max-width:420px) {
+  .bells { grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .bell { min-height: 82px; }
+  .container { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 Vianočné zvončeky 🎄</h1>
+  <p class="subtitle">Pamäťová výzva s medveďom Jožom</p>
+</header>
+
+<main class="container">
+  <div class="mascot">🐻</div>
+  <div class="jozo">Ahoj! Ja som medveď Jožo!</div>
+  <p>Zapamätaj si poradie rozsvietených zvončekov a zopakuj ho!</p>
+
+  <div class="info">
+    <div>Kolo<strong id="round">0 / 9</strong></div>
+    <div>Správne kliknutia<strong id="score">0</strong></div>
+  </div>
+
+  <div class="message" id="message" aria-live="polite">
+    Pripravený na vianočnú výzvu? Stlač HRAŤ!
+  </div>
+
+  <div class="bells" id="bells">
+    <button class="bell red" data-id="0" aria-label="Červený zvonček" disabled>🔔<span>Červená</span></button>
+    <button class="bell blue" data-id="1" aria-label="Modrý zvonček" disabled>🔔<span>Modrá</span></button>
+    <button class="bell green" data-id="2" aria-label="Zelený zvonček" disabled>🔔<span>Zelená</span></button>
+    <button class="bell purple" data-id="3" aria-label="Fialový zvonček" disabled>🔔<span>Fialová</span></button>
+    <button class="bell yellow" data-id="4" aria-label="Žltý zvonček" disabled>🔔<span>Žltá</span></button>
+    <button class="bell white" data-id="5" aria-label="Biely zvonček" disabled>🔔<span>Biela</span></button>
+    <button class="bell pink" data-id="6" aria-label="Ružový zvonček" disabled>🔔<span>Ružová</span></button>
+  </div>
+
+  <div class="snowman" id="snowman">
+    ☃️
+    <div style="font-size:16px;color:#ffe7b0">
+      Jéj! Našiel si tajného snehuliaka!
+    </div>
+  </div>
+
+  <div>
+    <button class="star" id="star" aria-label="Tajná hviezda" title="Klikni na hviezdu!">⭐</button>
+    <div style="font-size:12px;color:#ffdf91">Tajné vianočné prekvapenie</div>
+  </div>
+
+  <div class="controls">
+    <button class="action" id="start">🎁 HRAŤ!</button>
+    <button class="action" id="repeat" disabled>🔄 Hrať znova</button>
+  </div>
+
+  <div class="instructions">
+    🎅 <b>Pravidlá hry:</b><br>
+    1. Pozorne sleduj, ktoré zvončeky sa rozsvietia.<br>
+    2. Zapamätaj si ich poradie.<br>
+    3. Klikaj na rovnaké zvončeky v správnom poradí.<br>
+    4. Každé kolo pridá jeden zvonček navyše.<br>
+    5. Zvládni všetkých 9 kôl a staň sa vianočným majstrom!
+  </div>
+</main>
+
+<footer>
+  ✨ Veselé Vianoce a veľa šťastia! ✨
+</footer>
+
+<script>
+(() => {
+  const bells = [...document.querySelectorAll(".bell")];
+  const message = document.getElementById("message");
+  const roundDisplay = document.getElementById("round");
+  const scoreDisplay = document.getElementById("score");
+  const startButton = document.getElementById("start");
+  const repeatButton = document.getElementById("repeat");
+  const snowman = document.getElementById("snowman");
+  const star = document.getElementById("star");
+
+  let sequence = [];
+  let playerIndex = 0;
+  let round = 0;
+  let score = 0;
+  let playing = false;
+  let gameActive = false;
+  let generation = 0;
+
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function say(text) {
+    message.textContent = text;
+  }
+
+  function update() {
+    roundDisplay.textContent = round + " / 9";
+    scoreDisplay.textContent = score;
+  }
+
+  function enableBells(value) {
+    bells.forEach(b => b.disabled = !value);
+  }
+
+  function clearLights() {
+    bells.forEach(b => b.classList.remove("lit"));
+  }
+
+  async function flash(id, duration, token) {
+    if (token !== generation) return;
+    const bell = bells[id];
+    bell.classList.add("lit");
+    await sleep(duration);
+    bell.classList.remove("lit");
+  }
+
+  async function showSequence() {
+    playing = true;
+    enableBells(false);
+    clearLights();
+
+    const token = generation;
+    const speed = Math.max(260, 650 - round * 35);
+
+    say("👀 Pozorne sleduj! Jožo ukazuje poradie...");
+
+    await sleep(500);
+
+    for (const id of sequence) {
+      if (token !== generation) return;
+      await flash(id, speed, token);
+      await sleep(Math.max(100, speed * 0.3));
+    }
+
+    if (token !== generation) return;
+
+    playerIndex = 0;
+    playing = false;
+    enableBells(true);
+    say("🔔 Teraz zopakuj poradie zvončekov!");
+  }
+
+  async function nextRound() {
+    if (!gameActive) return;
+
+    round++;
+    update();
+
+    sequence.push(Math.floor(Math.random() * bells.length));
+
+    await sleep(450);
+    await showSequence();
+  }
+
+  function endGame(won) {
+    gameActive = false;
+    playing = false;
+    generation++;
+    enableBells(false);
+    clearLights();
+    startButton.disabled = false;
+    repeatButton.disabled = false;
+
+    if (won) {
+      say("🏆 VÝHRA! Zvládol si všetkých 9 kôl! Medveď Jožo ti gratuluje! 🎄");
+      createSnow();
+    } else {
+      say("🎅 Ups! Nesprávny zvonček. Koniec hry! Tvoje skóre: " + score + ". Skús to znova!");
+    }
+  }
+
+  async function beginGame() {
+    generation++;
+    sequence = [];
+    playerIndex = 0;
+    round = 0;
+    score = 0;
+    playing = false;
+    gameActive = true;
+
+    clearLights();
+    enableBells(false);
+    update();
+    snowman.style.display = "none";
+    startButton.disabled = true;
+    repeatButton.disabled = true;
+
+    say("🎄 Priprav sa! Vianočná výzva sa začína!");
+    await sleep(900);
+
+    if (gameActive) nextRound();
+  }
+
+  bells.forEach(bell => {
+    bell.addEventListener("click", async () => {
+      if (!gameActive || playing || bell.disabled) return;
+
+      const id = Number(bell.dataset.id);
+
+      if (!Number.isInteger(id) || id < 0 || id >= bells.length) return;
+
+      const expected = sequence[playerIndex];
+
+      if (id !== expected) {
+        endGame(false);
+        return;
+      }
+
+      bell.classList.add("lit");
+      score++;
+      playerIndex++;
+      update();
+
+      await sleep(160);
+      bell.classList.remove("lit");
+
+      if (!gameActive) return;
+
+      if (playerIndex === sequence.length) {
+        enableBells(false);
+
+        if (round === 9) {
+          endGame(true);
+        } else {
+          say("🎉 Výborne! Správne poradie! Priprav sa na ďalšie kolo.");
+          setTimeout(() => {
+            if (gameActive) nextRound();
+          }, 800);
+        }
+      }
+    });
+  });
+
+  startButton.addEventListener("click", beginGame);
+  repeatButton.addEventListener("click", beginGame);
+
+  star.addEventListener("click", () => {
+    snowman.style.display = "block";
+    say("☃️ Našiel si tajné vianočné prekvapenie! Jožo je nadšený!");
+    createSnow();
+  });
+
+  function createSnow() {
+    for (let i = 0; i < 22; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snow";
+      flake.textContent = Math.random() > 0.5 ? "❄" : "❅";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.animationDuration = (3 + Math.random() * 4) + "s";
+      flake.style.fontSize = (12 + Math.random() * 18) + "px";
+      document.body.appendChild(flake);
+      setTimeout(() => flake.remove(), 7500);
+    }
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>
+
+

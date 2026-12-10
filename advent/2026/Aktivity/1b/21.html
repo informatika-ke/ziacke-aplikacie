@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santova kalamita 🎅</title>
+<style>
+:root {
+  --red:#9d1823;
+  --gold:#f4c45b;
+  --dark:#351014;
+  --cream:#fff2d5;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(ellipse at top,#8d2930 0%,#421319 65%,#210b10 100%);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px 12px;
+}
+.game {
+  width:min(850px,100%);
+  background:linear-gradient(145deg,#641b21,#3b1016);
+  border:4px solid var(--gold);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 0 35px #0009, inset 0 0 20px #f4c45b22;
+  position:relative;
+  overflow:hidden;
+}
+h1 {
+  text-align:center;
+  color:var(--gold);
+  font-size:clamp(27px,5vw,42px);
+  margin:0 0 5px;
+  text-shadow:2px 3px #390b0b;
+}
+.subtitle {
+  text-align:center;
+  color:#ffe8b2;
+  margin:0 0 20px;
+  font-size:14px;
+}
+.door {
+  position:relative;
+  min-height:370px;
+  border:9px solid #713a1b;
+  border-radius:14px;
+  background:
+    repeating-linear-gradient(90deg,#753c20 0px,#753c20 65px,#844727 67px,#844727 72px);
+  box-shadow:inset 0 0 30px #180600;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.door::before {
+  content:"";
+  position:absolute;
+  inset:8px;
+  border:2px solid #d49b45;
+  border-radius:5px;
+  pointer-events:none;
+}
+.door-left {
+  flex:1;
+  text-align:center;
+  position:relative;
+  z-index:1;
+}
+.santa {
+  font-size:clamp(65px,12vw,110px);
+  filter:drop-shadow(0 5px 3px #0008);
+  margin-bottom:5px;
+}
+.speech {
+  background:#fff0c8;
+  color:#58151a;
+  padding:10px 13px;
+  border:2px solid #d9a33e;
+  border-radius:15px;
+  font-weight:700;
+  font-size:13px;
+  max-width:260px;
+  margin:auto;
+  min-height:65px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.display {
+  z-index:1;
+  position:relative;
+  width: min(260px,46%);
+  background:#151a1b;
+  border:5px solid #c89a45;
+  border-radius:14px;
+  padding:14px 10px;
+  box-shadow:0 0 15px #000;
+}
+.display h2 {
+  text-align:center;
+  color:var(--gold);
+  font-size:17px;
+  margin:0 0 12px;
+}
+.bells {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.bell {
+  min-width:44px;
+  min-height:75px;
+  border:3px solid #ffffff55;
+  border-radius:13px 13px 20px 20px;
+  cursor:pointer;
+  font-size:25px;
+  color:white;
+  font-weight:bold;
+  box-shadow:inset 0 -7px #0003,0 3px 5px #0008;
+  transition:transform .12s,filter .12s,box-shadow .12s;
+  touch-action:manipulation;
+  position:relative;
+}
+.bell span {
+  display:block;
+  font-size:10px;
+  margin-top:4px;
+  text-shadow:0 1px 3px #000;
+}
+.bell:active:not(:disabled) { transform:scale(.92); }
+.bell:disabled { cursor:not-allowed; opacity:.65; }
+.bell.lit {
+  filter:brightness(1.8);
+  transform:scale(1.08);
+  box-shadow:0 0 25px white,inset 0 -7px #0002;
+  border-color:white;
+}
+.ruby { background:#bd2035; }
+.emerald { background:#16864e; }
+.green { background:#00a7a0; }
+.diamond { background:#3988c9; }
+.controls {
+  text-align:center;
+  margin-top:20px;
+}
+button.main {
+  background:linear-gradient(#ffe39a,#d99b30);
+  color:#451014;
+  font-size:17px;
+  font-weight:900;
+  border:2px solid #fff0b6;
+  border-radius:30px;
+  padding:13px 30px;
+  cursor:pointer;
+  box-shadow:0 4px 0 #89531c;
+  min-height:48px;
+}
+button.main:hover { filter:brightness(1.1); }
+button.main:active { transform:translateY(3px);box-shadow:none; }
+.stats {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:16px 0;
+}
+.stat {
+  background:#281014;
+  border:1px solid #c99a45;
+  border-radius:12px;
+  padding:9px 20px;
+  text-align:center;
+  min-width:105px;
+}
+.stat small {
+  display:block;
+  color:#e9c88a;
+  font-size:11px;
+}
+.stat strong {
+  font-size:23px;
+  color:var(--gold);
+}
+.message {
+  text-align:center;
+  min-height:45px;
+  margin:12px 0;
+  color:#ffe7ad;
+  font-weight:700;
+  font-size:15px;
+}
+.hole {
+  position:absolute;
+  left:13px;
+  bottom:12px;
+  width:27px;
+  height:27px;
+  background:#180d0a;
+  border:3px solid #4b2619;
+  border-radius:50%;
+  cursor:pointer;
+  z-index:5;
+  padding:0;
+  box-shadow:inset 0 0 8px black;
+}
+.hole:focus-visible { outline:3px solid white; }
+.hole.broken {
+  width:55px;
+  height:40px;
+  border-radius:40% 60% 20% 50%;
+  background:#170a07;
+  border:3px dashed #e4aa5c;
+}
+.elf {
+  position:absolute;
+  left:35px;
+  bottom:30px;
+  font-size:55px;
+  z-index:6;
+  animation:escape 2.5s ease-in forwards;
+  pointer-events:none;
+}
+@keyframes escape {
+  0% {transform:translate(0,0) scale(.5);opacity:0}
+  20% {opacity:1;transform:translate(0,-20px) scale(1)}
+  100% {transform:translate(170px,-150px) scale(.7);opacity:0}
+}
+.footer {
+  text-align:center;
+  color:#d9b77b;
+  font-size:12px;
+  margin-top:15px;
+}
+.hidden { display:none!important; }
+@media(max-width:480px) {
+  .game { padding:13px; }
+  .door { padding:12px 7px;min-height:310px;gap:5px; }
+  .display { padding:10px 6px;width:49%; }
+  .bell { min-height:68px; }
+  .speech { font-size:11px;padding:7px; }
+  .door-left { min-width:0; }
+}
+</style>
+</head>
+<body>
+
+<main class="game">
+  <h1>🎅 SANTOVA KALAMITA 🎄</h1>
+  <p class="subtitle">Vianočná misia: Zachráň Santovu dielňu!</p>
+
+  <section class="stats">
+    <div class="stat">
+      <small>KOLO</small>
+      <strong id="round">0 / 7</strong>
+    </div>
+    <div class="stat">
+      <small>SKÓRE</small>
+      <strong id="score">0</strong>
+    </div>
+    <div class="stat">
+      <small>STAV</small>
+      <strong id="status">🎄</strong>
+    </div>
+  </section>
+
+  <section class="door">
+    <div class="door-left">
+      <div class="santa" id="santa">🎅</div>
+      <div class="speech" id="speech">
+        Ho ho ho! Pomôžeš mi otvoriť dvere do dielne? Zabudol som heslo!
+      </div>
+    </div>
+
+    <div class="display">
+      <h2>🔐 SANTOV KÓD</h2>
+      <div class="bells">
+        <button class="bell ruby" data-id="0" disabled aria-label="Rubín">
+          🔔<span>Rubín</span>
+        </button>
+        <button class="bell emerald" data-id="1" disabled aria-label="Smaragd">
+          🔔<span>Smaragd</span>
+        </button>
+        <button class="bell green" data-id="2" disabled aria-label="Emerald">
+          🔔<span>Emerald</span>
+        </button>
+        <button class="bell diamond" data-id="3" disabled aria-label="Diamant">
+          🔔<span>Diamant</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="hole" id="hole" aria-label="Tajná diera v stene" title="Čo je to za dieru?"></button>
+  </section>
+
+  <div class="message" id="message" aria-live="polite">
+    Klikni na tlačidlo a začni vianočnú misiu!
+  </div>
+
+  <div class="controls">
+    <button class="main" id="start">🎁 ZAČAŤ HRU</button>
+    <button class="main hidden" id="replay">🔄 HRAŤ ZNOVA</button>
+  </div>
+
+  <div class="footer">
+    ❄️ Santova dielňa • Prísne tajný vianočný projekt • ❄️
+  </div>
+</main>
+
+<script>
+(() => {
+  const bells = [...document.querySelectorAll(".bell")];
+  const roundEl = document.getElementById("round");
+  const scoreEl = document.getElementById("score");
+  const statusEl = document.getElementById("status");
+  const messageEl = document.getElementById("message");
+  const speechEl = document.getElementById("speech");
+  const santaEl = document.getElementById("santa");
+  const startBtn = document.getElementById("start");
+  const replayBtn = document.getElementById("replay");
+  const hole = document.getElementById("hole");
+
+  let sequence = [];
+  let playerPosition = 0;
+  let round = 0;
+  let score = 0;
+  let playing = false;
+  let gameOver = false;
+  let holeClicks = 0;
+  let elfEscaped = false;
+  let timers = [];
+
+  const names = ["Rubín", "Smaragd", "Emerald", "Diamant"];
+
+  function later(fn, delay) {
+    const timer = setTimeout(fn, delay);
+    timers.push(timer);
+  }
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    bells.forEach(b => b.classList.remove("lit"));
+  }
+
+  function lockButtons(locked) {
+    bells.forEach(b => b.disabled = locked);
+  }
+
+  function updateStats() {
+    roundEl.textContent = round + " / 7";
+    scoreEl.textContent = score;
+  }
+
+  function say(text) {
+    speechEl.textContent = text;
+  }
+
+  function startGame() {
+    clearTimers();
+    sequence = [];
+    playerPosition = 0;
+    round = 0;
+    score = 0;
+    playing = false;
+    gameOver = false;
+
+    startBtn.classList.add("hidden");
+    replayBtn.classList.add("hidden");
+    santaEl.textContent = "🎅";
+    say("Ho ho ho! Sleduj svetlá a zapamätaj si poradie!");
+    messageEl.textContent = "Priprav sa na prvé kolo!";
+    statusEl.textContent = "🎄";
+    updateStats();
+
+    nextRound();
+  }
+
+  function nextRound() {
+    if (round >= 7) {
+      winGame();
+      return;
+    }
+
+    round++;
+    playerPosition = 0;
+    sequence.push(Math.floor(Math.random() * 4));
+    updateStats();
+    statusEl.textContent = "👀";
+    playing = true;
+    lockButtons(true);
+
+    messageEl.textContent = "Pozorne sleduj rozsvietené zvončeky!";
+    say("Sleduj poradie! Ešte chvíľku...");
+
+    later(() => showSequence(0), 800);
+  }
+
+  function showSequence(index) {
+    if (index >= sequence.length) {
+      playing = false;
+      lockButtons(false);
+      statusEl.textContent = "🎮";
+      messageEl.textContent = "Teraz zopakuj celé poradie!";
+      say("Tvoja chvíľa! Zadaj správny kód!");
+      return;
+    }
+
+    const id = sequence[index];
+    const bell = bells[id];
+
+    bell.classList.add("lit");
+    say("Rozsvietil sa zvonček: " + names[id] + "!");
+
+    later(() => {
+      bell.classList.remove("lit");
+      later(() => showSequence(index + 1), 230);
+    }, 500);
+  }
+
+  function clickBell(id) {
+    if (playing || gameOver || round === 0) return;
+
+    const bell = bells[id];
+    bell.classList.add("lit");
+    later(() => bell.classList.remove("lit"), 180);
+
+    if (sequence[playerPosition] !== id) {
+      loseGame();
+      return;
+    }
+
+    playerPosition++;
+    score++;
+    updateStats();
+
+    if (playerPosition === sequence.length) {
+      lockButtons(true);
+      playing = true;
+      statusEl.textContent = "⭐";
+      say("Výborne! Santa je o krok bližšie k dielni!");
+      messageEl.textContent = round === 7
+        ? "Posledné kolo zvládnuté! 🎉"
+        : "Správne! Priprav sa na ďalšie kolo.";
+
+      if (round === 7) {
+        later(winGame, 900);
+      } else {
+        later(nextRound, 1100);
+      }
+    }
+  }
+
+  function loseGame() {
+    gameOver = true;
+    playing = false;
+    lockButtons(true);
+    statusEl.textContent = "❌";
+    santaEl.textContent = "😱";
+    say("HO HO HÓÓÓ! To bol nesprávny kód! Moja dielňa!");
+    messageEl.textContent =
+      "Kalamita! Nesprávny zvonček. Zvládol si " + (round - 1) +
+      " celých kôl. Skóre: " + score + ".";
+    replayBtn.classList.remove("hidden");
+  }
+
+  function winGame() {
+    gameOver = true;
+    playing = false;
+    lockButtons(true);
+    statusEl.textContent = "🏆";
+    santaEl.textContent = "🎅";
+    say("Ďakujem ti za pomoc ho ho ho");
+    messageEl.textContent =
+      "🏆 VÍŤAZSTVO! Odomkol si Santovu dielňu! Všetkých 7 kôl zvládnutých!";
+    replayBtn.classList.remove("hidden");
+  }
+
+  bells.forEach(bell => {
+    bell.addEventListener("click", () => {
+      clickBell(Number(bell.dataset.id));
+    });
+  });
+
+  startBtn.addEventListener("click", startGame);
+  replayBtn.addEventListener("click", startGame);
+
+  // TAJNÉ PREKVAPENIE: 5 kliknutí na dieru
+  hole.addEventListener("click", () => {
+    if (elfEscaped) return;
+
+    holeClicks++;
+
+    if (holeClicks < 5) {
+      messageEl.textContent =
+        "Psst... Niečo sa skrýva v stene! (" + holeClicks + "/5)";
+      hole.style.transform = "scale(" + (1 + holeClicks * 0.08) + ")";
+      return;
+    }
+
+    elfEscaped = true;
+    hole.classList.add("broken");
+    messageEl.textContent = "💥 PRÁSK! Zo steny utiekol Santov elf!";
+    say("Čože?! Kto rozbil moju stenu?! Elf, vráť sa!");
+    santaEl.textContent = "😲";
+
+    const elf = document.createElement("div");
+    elf.className = "elf";
+    elf.textContent = "🧝";
+    document.querySelector(".door").appendChild(elf);
+
+    later(() => {
+      messageEl.textContent =
+        "🧝 Tajné prekvapenie odhalené! Elf utiekol z dielne!";
+    }, 1000);
+  });
+
+  lockButtons(true);
+})();
+</script>
+</body>
+</html>

@@ -2,221 +2,599 @@
 <html lang="sk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vianočné Svetielka</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Priania zo Severného Pólu</title>
     <style>
-        body {
-            font-family: system-ui, sans-serif;
-            background: #0f172a;
-            color: #f8fafc;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-silver: #cbd5e1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * {
             box-sizing: border-box;
-        }
-        h1 {
-            color: #fca5a5;
-            margin-bottom: 5px;
-            text-align: center;
-            font-size: 1.8rem;
-        }
-        p.instructions {
-            color: #cbd5e1;
-            text-align: center;
-            max-width: 400px;
-            margin-bottom: 20px;
-            font-size: 0.95rem;
-        }
-        .counter {
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin-bottom: 20px;
-            background: #1e293b;
-            padding: 8px 16px;
-            border-radius: 20px;
-            border: 1px solid #334155;
-        }
-        .tree-container {
-            position: relative;
-            width: 300px;
-            height: 380px;
-            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
-        .trunk {
-            width: 40px;
-            height: 50px;
-            background: #78350f;
-            position: absolute;
-            bottom: 0;
-        }
-        .star-top {
-            font-size: 2.5rem;
-            position: absolute;
-            top: 10px;
-            z-index: 10;
-        }
-        .lights-grid {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-        }
-        .light-item {
-            position: absolute;
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            cursor: pointer;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 50%;
-            border: 2px dashed rgba(255, 255, 255, 0.4);
-            transform: translate(-50%, -50%);
-            transition: all 0.2s ease;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
             user-select: none;
         }
-        .light-item.lit {
-            background: rgba(250, 204, 21, 0.9);
-            border: 2px solid #facc15;
-            box-shadow: 0 0 15px #facc15;
-            transform: translate(-50%, -50%) scale(1.1);
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            justify-content: center;
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            z-index: 100;
+            padding: 16px;
+            overflow-x: hidden;
         }
-        .modal-content {
-            background: #1e293b;
-            padding: 30px;
-            border-radius: 16px;
-            text-align: center;
-            max-width: 320px;
-            border: 2px solid #facc15;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            position: relative;
         }
-        .modal-content h2 {
-            color: #facc15;
-            margin-top: 0;
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(203, 213, 225, 0.1);
+            padding-bottom: 12px;
         }
-        .btn {
-            background: #059669;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 8px;
+
+        .title-area h1 {
+            font-size: 1.25rem;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .secret-star {
+            font-size: 1.8rem;
             cursor: pointer;
-            margin-top: 15px;
-            min-height: 44px;
-            min-width: 44px;
-            transition: background 0.2s;
+            transition: transform 0.2s;
+            padding: 4px;
         }
-        .btn:hover {
-            background: #047857;
+
+        .secret-star:active {
+            transform: scale(1.2);
+        }
+
+        /* Workshop scene illustration */
+        .workshop-scene {
+            background: linear-gradient(135deg, #090d16, #1e293b);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px dashed rgba(203, 213, 225, 0.2);
+        }
+
+        .elves-graphic {
+            font-size: 2.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 8px;
+        }
+
+        .scene-desc {
+            font-size: 0.9rem;
+            color: var(--accent-silver);
+            line-height: 1.4;
+        }
+
+        /* Game area */
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .letter-clue-box {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+        }
+
+        .clue-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+        }
+
+        /* Slots / Dropzones for letters */
+        .slots-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            min-height: 56px;
+        }
+
+        .slot {
+            width: 44px;
+            height: 48px;
+            background: #0f172a;
+            border: 2px solid var(--accent-silver);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .slot.filled {
+            border-color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* Available letters bank */
+        .bank-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            min-height: 56px;
+        }
+
+        .letter-btn {
+            min-width: 44px;
+            height: 48px;
+            padding: 0 10px;
+            background: #334155;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .letter-btn:active {
+            transform: scale(0.95);
+        }
+
+        .letter-btn.used {
+            opacity: 0.3;
+            pointer-events: none;
+            background: #1e293b;
+        }
+
+        /* Action buttons */
+        .actions-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            min-height: 48px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: #0f172a;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: var(--text-main);
+            border: 1px solid rgba(203, 213, 225, 0.2);
+        }
+
+        .feedback-msg {
+            text-align: center;
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .feedback-msg.success { color: var(--success); }
+        .feedback-msg.error { color: var(--danger); }
+
+        /* Screen overlays */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-screen, .end-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .welcome-screen h2, .end-screen h2 {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+        }
+
+        .welcome-screen p, .end-screen p {
+            color: var(--accent-silver);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        /* Secret modal/box */
+        .secret-box {
+            display: none;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid var(--accent-blue);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--accent-blue);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
 
-    <h1>Vianočný Stromček</h1>
-    <p class="instructions">Klikni na všetkých 20 svetielok na stromčeku, aby sa úplne rozsvietil a priniesol vianočnú náladu!</p>
-    
-    <div class="counter" id="counter">Rozsvietené: 0 / 20</div>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="title-area">
+                <h1>❄️ Tajné Priania</h1>
+                <div class="subtitle">Adventný kalendár • 1. ročník SŠ</div>
+            </div>
+            <div class="secret-star" id="secretStar" title="Klikni 3x">⭐</div>
+        </div>
 
-    <div class="tree-container">
-        <div class="star-top">⭐</div>
-        <div class="trunk"></div>
-        <div class="lights-grid" id="lightsGrid"></div>
-    </div>
+        <!-- SECRET SURPRISE CONTAINER -->
+        <div class="secret-box" id="secretBox">
+            🎉 Tajné prekvapenie odemknuté! Veselí elfovia tancujú a tešia sa z tvojej pozornosti! 🧝‍♂️🕺✨
+        </div>
 
-    <div class="modal" id="winModal">
-        <div class="modal-content">
-            <h2>Krásne Vianoce! 🎄</h2>
-            <p>Úspešne si rozsvietil/a všetky svetielka! Prajeme ti príjemné prežitie vianočných sviatkov, veľa oddychu a úspešne zvládnutý školský rok.</p>
-            <button class="btn" onclick="resetGame()">Hrať znova</button>
+        <!-- SCREEN 1: WELCOME -->
+        <div id="welcomeScreen" class="screen active">
+            <div class="workshop-scene">
+                <div class="elves-graphic">🧝‍♂️📜🧝‍♀️</div>
+                <div class="scene-desc">V santovej dielni sedia elfovia za stolmi. Pred každým elfom je na stole kopa listov s prianiami, ktoré sú nečitateľné. Pomôž im rozlúštiť, aké darčeky si deti pýtajú!</div>
+            </div>
+            <div class="welcome-screen">
+                <h2>Pomôž elfom zachrániť Vianoce!</h2>
+                <p>Máš pred sebou 6 popletených slov. Poskladaj ich správne pomocou popletených písmen alebo klikaním.</p>
+                <button class="btn btn-primary" onclick="startGame()">Začať lúštiť</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: GAME -->
+        <div id="gameScreen" class="screen">
+            <div class="workshop-scene" style="padding: 10px; margin-bottom: 12px;">
+                <div style="font-size: 1.5rem;">🧝‍♂️📝</div>
+                <div style="font-size: 0.8rem; color: var(--accent-silver);">Chaos v dielni – lúštime list č. <span id="currentWordNum">1</span> z 6</div>
+            </div>
+
+            <div class="game-stats">
+                <span>Skóre: <strong id="scoreVal">0</strong> / 6</span>
+                <span>Zostávajúce nápovedy: <span id="hintsLeft">3</span></span>
+            </div>
+
+            <div class="letter-clue-box">
+                <div class="clue-label">Nečitateľné slovo z listu:</div>
+                <div id="slotsContainer" class="slots-container"></div>
+            </div>
+
+            <div class="bank-container" id="bankContainer"></div>
+
+            <div class="actions-row">
+                <button class="btn btn-secondary" onclick="useHint()">Nápoveda (-písmeno)</button>
+                <button class="btn btn-primary" onclick="checkWord()">Skontrolovať</button>
+            </div>
+
+            <div class="feedback-msg" id="feedbackMsg"></div>
+        </div>
+
+        <!-- SCREEN 3: END -->
+        <div id="endScreen" class="screen">
+            <div class="workshop-scene">
+                <div class="elves-graphic">🎉🧝‍♂️🎁🧝‍♀️✨</div>
+                <div class="scene-desc" id="finalMessageText">Splnil si priania detí a zachránil Vianoce!</div>
+            </div>
+            <div class="end-screen">
+                <h2>Gratulácia!</h2>
+                <p id="finalScoreText">Úspešne si rozlúštil všetky listy.</p>
+                <button class="btn btn-primary" onclick="restartGame()">Hrať znova</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const totalLights = 20;
-        let litCount = 0;
+        const wordsList = ["korčule", "sánky", "luskáčik", "bábika", "medovníčky", "zdravie"];
+        
+        let currentIndex = 0;
+        let score = 0;
+        let hintsLeft = 3;
+        let currentTargetWord = "";
+        let currentScrambled = [];
+        let userFilled = [];
+        let secretClicks = 0;
 
-        // Pozície svetielok v percentách [top, left] pre stromček
-        const positions = [
-            [20, 50],
-            [28, 45], [28, 55],
-            [36, 40], [36, 50], [36, 60],
-            [44, 35], [44, 45], [44, 55], [44, 65],
-            [52, 30], [52, 40], [52, 50], [52, 60], [52, 70],
-            [62, 25], [62, 38], [62, 50], [62, 62], [62, 75]
-        ];
+        const secretStar = document.getElementById('secretStar');
+        const secretBox = document.getElementById('secretBox');
 
-        function initGame() {
-            const grid = document.getElementById('lightsGrid');
-            grid.innerHTML = '';
-            litCount = 0;
-            updateCounter();
-            document.getElementById('winModal').style.display = 'none';
+        secretStar.addEventListener('click', () => {
+            secretClicks++;
+            if (secretClicks >= 3) {
+                secretBox.style.display = 'block';
+                secretClicks = 0;
+            }
+        });
 
-            positions.forEach((pos) => {
-                const light = document.createElement('div');
-                light.className = 'light-item';
-                light.style.top = pos[0] + '%';
-                light.style.left = pos[1] + '%';
-                light.textContent = '⚪';
-                light.dataset.lit = 'false';
+        function startGame() {
+            currentIndex = 0;
+            score = 0;
+            hintsLeft = 3;
+            secretBox.style.display = 'none';
+            switchScreen('gameScreen');
+            loadWord();
+        }
 
-                light.addEventListener('click', () => {
-                    if (light.dataset.lit === 'false') {
-                        light.dataset.lit = 'true';
-                        light.classList.add('lit');
-                        light.textContent = '💡';
-                        litCount++;
-                        updateCounter();
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
 
-                        if (litCount === totalLights) {
-                            setTimeout(() => {
-                                document.getElementById('winModal').style.display = 'flex';
-                            }, 300);
-                        }
-                    }
-                });
+        function loadWord() {
+            if (currentIndex >= wordsList.length) {
+                endGame();
+                return;
+            }
 
-                grid.appendChild(light);
+            currentTargetWord = wordsList[currentIndex];
+            document.getElementById('currentWordNum').textContent = currentIndex + 1;
+            document.getElementById('scoreVal').textContent = score;
+            document.getElementById('hintsLeft').textContent = hintsLeft;
+            document.getElementById('feedbackMsg').textContent = '';
+            document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+            // Scramble letters securely ensuring it's not identical if possible
+            let letters = currentTargetWord.split('');
+            currentScrambled = shuffle(letters);
+            userFilled = new Array(currentTargetWord.length).fill(null);
+
+            renderGameUI();
+        }
+
+        function shuffle(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            // Make sure scrambled isn't equal to original if length > 1
+            if (arr.join('') === array.join('') && array.length > 1) {
+                return shuffle(array);
+            }
+            return arr;
+        }
+
+        function renderGameUI() {
+            // Render Slots
+            const slotsContainer = document.getElementById('slotsContainer');
+            slotsContainer.innerHTML = '';
+            userFilled.forEach((char, idx) => {
+                const slot = document.createElement('div');
+                slot.className = `slot ${char ? 'filled' : ''}`;
+                slot.textContent = char ? char : '';
+                slot.onclick = () => removeLetterFromSlot(idx);
+                slotsContainer.appendChild(slot);
+            });
+
+            // Render Bank
+            const bankContainer = document.getElementById('bankContainer');
+            bankContainer.innerHTML = '';
+            currentScrambled.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `letter-btn ${item.used ? 'used' : ''}`;
+                btn.textContent = item.char || item;
+                btn.onclick = () => selectLetterFromBank(idx);
+                bankContainer.appendChild(btn);
             });
         }
 
-        function updateCounter() {
-            document.getElementById('counter').textContent = `Rozsvietené: ${litCount} / ${totalLights}`;
+        // Normalize structure for bank items to track usage state
+        // We will store bank items as objects: { char: 'x', used: false, originalIndex: i }
+        let bankItems = [];
+
+        function loadWord() {
+            if (currentIndex >= wordsList.length) {
+                endGame();
+                return;
+            }
+
+            currentTargetWord = wordsList[currentIndex];
+            document.getElementById('currentWordNum').textContent = currentIndex + 1;
+            document.getElementById('scoreVal').textContent = score;
+            document.getElementById('hintsLeft').textContent = hintsLeft;
+            document.getElementById('feedbackMsg').textContent = '';
+            document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+            let letters = currentTargetWord.split('');
+            let scrambledChars = shuffle(letters);
+            
+            bankItems = scrambledChars.map((ch, idx) => ({
+                char: ch,
+                used: false,
+                id: idx
+            }));
+
+            userFilled = new Array(currentTargetWord.length).fill(null);
+            renderGameUI();
         }
 
-        function resetGame() {
-            initGame();
+        function renderGameUI() {
+            const slotsContainer = document.getElementById('slotsContainer');
+            slotsContainer.innerHTML = '';
+            userFilled.forEach((entry, idx) => {
+                const slot = document.createElement('div');
+                slot.className = `slot ${entry ? 'filled' : ''}`;
+                slot.textContent = entry ? entry.char : '';
+                slot.onclick = () => removeLetterFromSlot(idx);
+                slotsContainer.appendChild(slot);
+            });
+
+            const bankContainer = document.getElementById('bankContainer');
+            bankContainer.innerHTML = '';
+            bankItems.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `letter-btn ${item.used ? 'used' : ''}`;
+                btn.textContent = item.char;
+                btn.onclick = () => selectLetterFromBank(idx);
+                bankContainer.appendChild(btn);
+            });
         }
 
-        window.onload = initGame;
+        function selectLetterFromBank(bankIdx) {
+            if (bankItems[bankIdx].used) return;
+
+            // Find first empty slot
+            const emptySlotIdx = userFilled.indexOf(null);
+            if (emptySlotIdx !== -1) {
+                userFilled[emptySlotIdx] = {
+                    char: bankItems[bankIdx].char,
+                    bankIndex: bankIdx
+                };
+                bankItems[bankIdx].used = true;
+                renderGameUI();
+            }
+        }
+
+        function removeLetterFromSlot(slotIdx) {
+            if (!userFilled[slotIdx]) return;
+            const bankIdx = userFilled[slotIdx].bankIndex;
+            bankItems[bankIdx].used = false;
+            userFilled[slotIdx] = null;
+            renderGameUI();
+        }
+
+        function useHint() {
+            if (hintsLeft <= 0) {
+                showFeedback("Nemáš už žiadne nápovedy!", "error");
+                return;
+            }
+
+            // Find first wrong or empty position relative to target word
+            for (let i = 0; i < currentTargetWord.length; i++) {
+                const targetChar = currentTargetWord[i];
+                if (!userFilled[i] || userFilled[i].char !== targetChar) {
+                    // If slot has something wrong, free up its bank item first
+                    if (userFilled[i]) {
+                        bankItems[userFilled[i].bankIndex].used = false;
+                    }
+
+                    // Find an unused bank item matching targetChar
+                    const availableBankIdx = bankItems.findIndex(item => item.char === targetChar && !item.used);
+                    if (availableBankIdx !== -1) {
+                        userFilled[i] = {
+                            char: targetChar,
+                            bankIndex: availableBankIdx
+                        };
+                        bankItems[availableBankIdx].used = true;
+                        hintsLeft--;
+                        document.getElementById('hintsLeft').textContent = hintsLeft;
+                        renderGameUI();
+                        showFeedback("Nápoveda odhalila jedno písmeno.", "success");
+                        return;
+                    }
+                }
+            }
+        }
+
+        function checkWord() {
+            // Check if all slots are filled
+            if (userFilled.includes(null)) {
+                showFeedback("Najskôr vyplň všetky písmená!", "error");
+                return;
+            }
+
+            const currentAttempt = userFilled.map(item => item.char).join('');
+            if (currentAttempt === currentTargetWord) {
+                score++;
+                showFeedback("Správne! Úspešne rozlúštené!", "success");
+                setTimeout(() => {
+                    currentIndex++;
+                    loadWord();
+                }, 1200);
+            } else {
+                showFeedback("Nesprávne, skús to zmeniť.", "error");
+            }
+        }
+
+        function showFeedback(text, type) {
+            const msg = document.getElementById('feedbackMsg');
+            msg.textContent = text;
+            msg.className = `feedback-msg ${type}`;
+        }
+
+        function endGame() {
+            switchScreen('endScreen');
+            document.getElementById('finalMessageText').textContent = "Splnil si priania detí a zachránil Vianoce!";
+            document.getElementById('finalScoreText').textContent = `Získané skóre: ${score} / ${wordsList.length}. Elfovia ti srdečne ďakujú za pomoc v dielni!`;
+        }
+
+        function restartGame() {
+            startGame();
+        }
     </script>
 </body>
 </html>

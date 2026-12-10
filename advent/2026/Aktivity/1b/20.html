@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočná hviezda</title>
+<style>
+  :root {
+    --bg1: #0a1628;
+    --bg2: #1a2a4a;
+    --card: #1e3a5f;
+    --accent: #e8b86d;
+    --text: #f0f4f8;
+    --muted: #a8c0d8;
+    --correct: #2d8a5e;
+    --wrong: #b33a3a;
+    --btn: #c45c26;
+    --btn-hover: #e06d30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+    line-height: 1.45;
+  }
+  #app {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    overflow: hidden;
+    position: relative;
+  }
+  .snow {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .flake {
+    position: absolute;
+    color: rgba(255,255,255,0.35);
+    font-size: 14px;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+  .screen {
+    display: none;
+    padding: 28px 22px 32px;
+    position: relative;
+    z-index: 1;
+    min-height: 420px;
+  }
+  .screen.active { display: block; }
+  h1 {
+    font-size: 1.7rem;
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+  .intro {
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .progress {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .question {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+    text-align: center;
+    min-height: 60px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .opt {
+    background: rgba(255,255,255,0.08);
+    border: 2px solid transparent;
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: left;
+    min-height: 52px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt:hover:not(:disabled) {
+    background: rgba(255,255,255,0.14);
+  }
+  .opt:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .opt:disabled { cursor: default; }
+  .opt.correct {
+    background: rgba(45,138,94,0.35);
+    border-color: var(--correct);
+  }
+  .opt.wrong {
+    background: rgba(179,58,58,0.3);
+    border-color: var(--wrong);
+  }
+  .feedback {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    text-align: center;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: rgba(45,138,94,0.25);
+    color: #8fdfb0;
+  }
+  .feedback.bad {
+    background: rgba(179,58,58,0.25);
+    color: #f0a0a0;
+  }
+  .btn-row {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+  }
+  .btn {
+    background: var(--btn);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 48px;
+    min-width: 160px;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover { background: var(--btn-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .score-box {
+    text-align: center;
+    margin: 20px 0 16px;
+  }
+  .score-num {
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .eval {
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 28px;
+    font-size: 1.05rem;
+  }
+  .deco {
+    text-align: center;
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 20px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="snow" id="snow"></div>
+
+  <!-- START -->
+  <div class="screen active" id="start">
+    <div class="deco">⭐🎄❄️</div>
+    <h1>Vianočná hviezda</h1>
+    <p class="subtitle">Kvíz o Vianociach a zime</p>
+    <div class="intro">
+      8 otázok o slovenských vianočných tradíciách a zime.<br>
+      Každá má jednu správnu odpoveď.<br>
+      Pre stredoškolákov – skús, koľko toho vieš!
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="btnStart">Začať kvíz</button>
+    </div>
+    <p class="footer-note">Pre 1. ročník • Adventný kalendár</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="quiz">
+    <div class="progress" id="progress">Otázka 1 / 8</div>
+    <div class="question" id="qText"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btn-row">
+      <button class="btn" id="btnNext" style="display:none">Ďalej</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="screen" id="end">
+    <div class="deco" id="endDeco">🎄</div>
+    <h1>Výsledok</h1>
+    <div class="score-box">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">z 8 správnych</div>
+    </div>
+    <div class="eval" id="evalText"></div>
+    <div class="btn-row">
+      <button class="btn" id="btnRestart">Hrať znova</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const questions = [
+    {
+      q: "Kto podľa slovenskej tradície prináša darčeky pod stromček?",
+      opts: ["Santa Claus", "Ježiško", "Dedo Mráz"],
+      correct: 1
+    },
+    {
+      q: "Kedy sa u nás slávi Štedrý večer?",
+      opts: ["25. decembra", "24. decembra", "6. decembra"],
+      correct: 1
+    },
+    {
+      q: "Čo je kapustnica?",
+      opts: ["Polievka z kyslej kapusty", "Druh vianočného pečiva", "Ozdoba na stromček"],
+      correct: 0
+    },
+    {
+      q: "Kedy deti tradične čakajú na Mikuláša?",
+      opts: ["Na Silvestra", "6. decembra", "Na Štedrý večer"],
+      correct: 1
+    },
+    {
+      q: "Aké tradičné jedlo sa podáva na Štedrý večer spolu s kapustnicou?",
+      opts: ["Vyprážaný kapor so zemiakovým šalátom", "Pizza a hranolky", "Pečená hus s knedľami"],
+      correct: 0
+    },
+    {
+      q: "Čo znamená, keď sa v jablku po prerezaní objaví hviezdička z jadierok?",
+      opts: ["Bohatstvo v budúcom roku", "Zdravie pre celú rodinu", "Šťastie v láske"],
+      correct: 1
+    },
+    {
+      q: "Ako sa volajú tenké oblátky, ktoré sa jedia s medom a cesnakom?",
+      opts: ["Oblátky", "Perníky", "Medovníky"],
+      correct: 0
+    },
+    {
+      q: "Prečo sa pod obrus na Štedrý večer často dáva šupina z kapra?",
+      opts: ["Aby bola rodina zdravá", "Aby v dome nebolo zlo", "Aby mali peniaze po celý rok"],
+      correct: 2
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const startEl = document.getElementById('start');
+  const quizEl = document.getElementById('quiz');
+  const endEl = document.getElementById('end');
+  const progressEl = document.getElementById('progress');
+  const qTextEl = document.getElementById('qText');
+  const optionsEl = document.getElementById('options');
+  const feedbackEl = document.getElementById('feedback');
+  const btnNext = document.getElementById('btnNext');
+  const scoreNumEl = document.getElementById('scoreNum');
+  const evalTextEl = document.getElementById('evalText');
+  const endDecoEl = document.getElementById('endDeco');
+
+  function showScreen(id) {
+    startEl.classList.remove('active');
+    quizEl.classList.remove('active');
+    endEl.classList.remove('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const q = questions[current];
+    progressEl.textContent = 'Otázka ' + (current + 1) + ' / 8';
+    qTextEl.textContent = q.q;
+    optionsEl.innerHTML = '';
+    feedbackEl.className = 'feedback';
+    feedbackEl.textContent = '';
+    btnNext.style.display = 'none';
+
+    q.opts.forEach(function(text, i) {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = text;
+      btn.addEventListener('click', function() { selectAnswer(i); });
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(idx) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const buttons = optionsEl.querySelectorAll('.opt');
+
+    buttons.forEach(function(b, i) {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+      if (i === idx && i !== q.correct) b.classList.add('wrong');
+    });
+
+    if (idx === q.correct) {
+      score++;
+      feedbackEl.textContent = '✓ Správne!';
+      feedbackEl.className = 'feedback show ok';
+    } else {
+      feedbackEl.textContent = '✗ Nesprávne. Správna odpoveď: ' + q.opts[q.correct];
+      feedbackEl.className = 'feedback show bad';
+    }
+    btnNext.style.display = 'inline-block';
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current >= questions.length) {
+      showResult();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showResult() {
+    scoreNumEl.textContent = score;
+    let msg = '';
+    let deco = '🎄';
+    if (score === 8) {
+      msg = 'Dokonalé! Si pravý vianočný majster. ⭐ Poznáš tradície výborne!';
+      deco = '⭐🎄⭐';
+    } else if (score >= 6) {
+      msg = 'Výborne! Máš veľmi dobré znalosti o Vianociach a zime.';
+      deco = '🎄❄️';
+    } else if (score >= 4) {
+      msg = 'Dobrý výsledok! Poznáš základy. Nabudúce to bude ešte lepšie.';
+      deco = '❄️';
+    } else {
+      msg = 'Ešte trochu trénuj. Vianočné tradície sú zaujímavé – určite si ich zapamätáš!';
+      deco = '🌨️';
+    }
+    evalTextEl.textContent = msg;
+    endDecoEl.textContent = deco;
+    showScreen('end');
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    answered = false;
+    showScreen('start');
+  }
+
+  document.getElementById('btnStart').addEventListener('click', function() {
+    current = 0;
+    score = 0;
+    showScreen('quiz');
+    renderQuestion();
+  });
+  btnNext.addEventListener('click', nextQuestion);
+  document.getElementById('btnRestart').addEventListener('click', restart);
+
+  // simple snow
+  const snow = document.getElementById('snow');
+  const flakes = ['❄', '❅', '❆', '•'];
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = flakes[i % flakes.length];
+    f.style.left = Math.random() * 100 + '%';
+    f.style.animationDuration = (6 + Math.random() * 10) + 's';
+    f.style.animationDelay = (Math.random() * 8) + 's';
+    f.style.fontSize = (10 + Math.random() * 12) + 'px';
+    snow.appendChild(f);
+  }
+})();
+</script>
+</body>
+</html>

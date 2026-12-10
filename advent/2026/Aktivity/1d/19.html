@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polnočná vločka – Vianočný kvíz</title>
+  <style>
+    :root {
+      --bg-top: #071326;
+      --bg-mid: #0e2240;
+      --bg-bot: #17345e;
+      --card-bg: rgba(13, 30, 56, 0.88);
+      --card-border: rgba(198, 218, 240, 0.28);
+      --silver: #e2eaf4;
+      --silver-muted: #a6bbd4;
+      --ice: #7cc4fa;
+      --correct: #2ea06a;
+      --correct-bg: rgba(46, 160, 106, 0.22);
+      --wrong: #d9534f;
+      --wrong-bg: rgba(217, 83, 79, 0.22);
+      --btn-bg: rgba(255, 255, 255, 0.06);
+      --btn-hover: rgba(198, 218, 240, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+      color: var(--silver);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .night-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 14%, #ffffff 80%, transparent),
+        radial-gradient(2px 2px at 28% 8%, #dbeafe 80%, transparent),
+        radial-gradient(1.5px 1.5px at 46% 18%, #ffffff 80%, transparent),
+        radial-gradient(1px 1px at 62% 11%, #cbd5e1 80%, transparent),
+        radial-gradient(2px 2px at 74% 22%, #e2e8f0 80%, transparent),
+        radial-gradient(1.5px 1.5px at 90% 15%, #ffffff 80%, transparent),
+        radial-gradient(1px 1px at 19% 32%, #cbd5e1 80%, transparent),
+        radial-gradient(1.5px 1.5px at 54% 29%, #ffffff 80%, transparent),
+        radial-gradient(1px 1px at 84% 35%, #dbeafe 80%, transparent);
+      opacity: 0.85;
+    }
+
+    .moon-wrap {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 5;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .moon-wrap:hover {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 18px rgba(226, 234, 244, 0.75));
+    }
+
+    .moon-wrap:active {
+      transform: scale(0.95);
+    }
+
+    .moon-pulse {
+      animation: moonPulse 0.45s ease;
+    }
+
+    @keyframes moonPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 10px #fff); }
+      50% { transform: scale(1.18); filter: drop-shadow(0 0 28px #7cc4fa); }
+      100% { transform: scale(1); }
+    }
+
+    .street-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      min-width: 700px;
+    }
+
+    .snowflakes {
+      position: absolute;
+      inset: 0;
+    }
+
+    .flake {
+      position: absolute;
+      top: -10%;
+      color: rgba(226, 234, 244, 0.75);
+      font-size: 14px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-5vh) translateX(0); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(22px); opacity: 0; }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(2, 8, 20, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ice);
+      background: rgba(124, 196, 250, 0.12);
+      border: 1px solid rgba(124, 196, 250, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #f4f8fc;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 12px rgba(124, 196, 250, 0.25);
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--silver-muted);
+      margin-top: 4px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--silver-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8fb8e3, #e2eaf4);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      line-height: 1.45;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--silver);
+      background: var(--btn-bg);
+      border: 1px solid rgba(198, 218, 240, 0.24);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--btn-hover);
+      border-color: rgba(226, 234, 244, 0.55);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(226, 234, 244, 0.12);
+      color: #e2eaf4;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: #ffffff;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      background: rgba(226, 234, 244, 0.08);
+      border: 1px solid rgba(226, 234, 244, 0.2);
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: rgba(46, 160, 106, 0.16);
+      border-color: rgba(46, 160, 106, 0.45);
+      color: #d1fae5;
+    }
+
+    .feedback-box.bad {
+      background: rgba(217, 83, 79, 0.16);
+      border-color: rgba(217, 83, 79, 0.45);
+      color: #fee2e2;
+    }
+
+    .feedback-box.secret {
+      background: rgba(124, 196, 250, 0.18);
+      border-color: rgba(124, 196, 250, 0.5);
+      color: #e0f2fe;
+    }
+
+    .action-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .primary-btn {
+      min-height: 46px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #081529;
+      background: linear-gradient(135deg, #e2eaf4 0%, #b8cde6 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(184, 205, 230, 0.28);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-view {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .result-icon {
+      font-size: 2.8rem;
+      margin-bottom: 8px;
+    }
+
+    .result-greeting {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .score-pill {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #081529;
+      background: linear-gradient(135deg, #e2eaf4, #9cc2eb);
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .result-rating {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--silver);
+      margin-bottom: 22px;
+    }
+
+    .hint-footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(166, 187, 212, 0.65);
+    }
+
+    @media (max-width: 480px) {
+      .app-container {
+        padding: 20px 16px;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+      .question-text {
+        font-size: 1.08rem;
+      }
+      .moon-wrap {
+        top: 12px;
+        right: 12px;
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nočná scéna na ulici -->
+  <div class="night-scene" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <svg class="street-svg" viewBox="0 0 1200 240" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#dbeafe" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Siluety domov na nočnej ulici -->
+      <path d="M0,190 L0,120 L70,85 L140,120 L140,190 Z" fill="#09182e"/>
+      <path d="M130,190 L130,105 L210,105 L210,190 Z" fill="#0b1d38"/>
+      <path d="M260,190 L260,115 L335,75 L410,115 L410,190 Z" fill="#08162b"/>
+      <path d="M780,190 L780,110 L855,70 L930,110 L930,190 Z" fill="#09182e"/>
+      <path d="M920,190 L920,98 L1020,98 L1020,190 Z" fill="#0b1d38"/>
+      <path d="M1010,190 L1010,122 L1095,88 L1180,122 L1180,190 Z" fill="#08162b"/>
+
+      <!-- Okná -->
+      <rect x="52" y="132" width="14" height="18" rx="2" fill="#93c5fd" opacity="0.35"/>
+      <rect x="78" y="132" width="14" height="18" rx="2" fill="#e2e8f0" opacity="0.28"/>
+      <rect x="315" y="128" width="14" height="18" rx="2" fill="#93c5fd" opacity="0.32"/>
+      <rect x="845" y="122" width="15" height="19" rx="2" fill="#e2e8f0" opacity="0.3"/>
+      <rect x="955" y="120" width="16" height="20" rx="2" fill="#93c5fd" opacity="0.28"/>
+
+      <!-- Zasnežená ulica -->
+      <path d="M0,188 Q300,178 600,188 T1200,185 L1200,240 L0,240 Z" fill="#1b365d"/>
+      <path d="M0,196 Q350,189 700,197 T1200,194 L1200,240 L0,240 Z" fill="#8fb3d9" opacity="0.25"/>
+
+      <!-- Pouličná lampa vľavo -->
+      <circle cx="235" cy="98" r="56" fill="url(#lampGlow)"/>
+      <rect x="232" y="102" width="6" height="92" fill="#1e3a5f"/>
+      <polygon points="225,102 245,102 241,88 229,88" fill="#dbeafe"/>
+
+      <!-- Pouličná lampa vpravo -->
+      <circle cx="965" cy="95" r="56" fill="url(#lampGlow)"/>
+      <rect x="962" y="99" width="6" height="95" fill="#1e3a5f"/>
+      <polygon points="955,99 975,99 971,85 959,85" fill="#dbeafe"/>
+    </svg>
+  </div>
+
+  <!-- Mesiac na oblohe (3x kliknutie preskočí otázku) -->
+  <div class="moon-wrap" id="moonBtn" role="button" tabindex="0" aria-label="Mesiac na nočnej oblohe" title="Mesiac svieti nad ulicou">
+    <svg width="58" height="58" viewBox="0 0 64 64">
+      <defs>
+        <radialGradient id="moonGrad" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#dce7f5"/>
+          <stop offset="100%" stop-color="#9cb6d6"/>
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="24" fill="url(#moonGrad)"/>
+      <circle cx="24" cy="24" r="3.5" fill="#b4c8e2" opacity="0.55"/>
+      <circle cx="38" cy="36" r="4.5" fill="#b4c8e2" opacity="0.45"/>
+      <circle cx="27" cy="40" r="2.5" fill="#b4c8e2" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <!-- Hlavná karta aplikácie -->
+  <main class="app-container">
+    <header>
+      <div class="badge">Adventný kalendár</div>
+      <h1>Polnočná vločka</h1>
+      <p class="subtitle">Pokojný zimný kvíz na zasneženej nočnej ulici</p>
+    </header>
+
+    <!-- Kvízová časť -->
+    <section id="quizSection">
+      <div class="status-bar">
+        <span id="questionCounter">Otázka 1 z 5</span>
+        <span id="scoreDisplay">Skóre: 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <h2 class="question-text" id="questionText"></h2>
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback-box" id="feedbackBox" aria-live="polite"></div>
+
+      <div class="action-row">
+        <button type="button" class="primary-btn hidden" id="nextBtn">Ďalšia otázka</button>
+      </div>
+    </section>
+
+    <!-- Záverečná obrazovka -->
+    <section id="resultSection" class="result-view hidden">
+      <div class="result-icon" id="resultIcon">❄️</div>
+      <h2 class="result-greeting">Veselé Vianoce!</h2>
+      <div class="score-pill" id="finalScorePill">Skóre: 0 / 5</div>
+      <p class="result-rating" id="resultRating"></p>
+      <button type="button" class="primary-btn" id="restartBtn">Hrať znova</button>
+    </section>
+
+    <p class="hint-footer">Tip: Pozorne sa rozhliadni po nočnej oblohe nad ulicou…</p>
+  </main>
+
+  <script>
+    (function () {
+      const questions = [
+        {
+          question: "Ktorý deň v kalendári patrí na Slovensku Štedrému dňu?",
+          options: ["24. december", "25. december", "6. január"],
+          correctIndex: 0,
+          explanation: "Štedrý deň pripadá na 24. decembra, po ňom nasleduje Prvý a Druhý sviatok vianočný."
+        },
+        {
+          question: "Koľko ramien má klasická kryštalická snehová vločka v prírode?",
+          options: ["4 ramená", "6 ramien", "8 ramien"],
+          correctIndex: 1,
+          explanation: "Vďaka molekulárnej štruktúre ľadu majú prírodné snehové vločky šesťuholníkovú symetriu so 6 ramenami."
+        },
+        {
+          question: "Ako sa volá astronomický jav okolo 21. decembra, keď je na severnej pologuli najkratší deň a najdlhšia noc?",
+          options: ["Zimný slnovrat", "Jarná rovnodennosť", "Polárny deň"],
+          correctIndex: 0,
+          explanation: "Zimný slnovrat nastáva okolo 21. decembra a od tohto dňa sa dni postupne opäť predlžujú."
+        },
+        {
+          question: "Čo sa podľa slovenských ľudových tradícií dáva pod štedrovečerný obrus pre hojnosť v novom roku?",
+          options: ["Šupina z kapra", "Vetvička imela", "Kúsok medovníka"],
+          correctIndex: 0,
+          explanation: "Šupina z vianočného kapra pod obrusom alebo v peňaženke symbolizuje dostatok peňazí počas celého roka."
+        },
+        {
+          question: "Ktorá známa vianočná koleda vznikla v roku 1818 v rakúskom mestečku Oberndorf?",
+          options: ["Tichá noc", "Rolničky", "Búvaj dieťa krásne"],
+          correctIndex: 0,
+          explanation: "Koledu Tichá noc (Stille Nacht) zložili Franz Xaver Gruber a Joseph Mohr v roku 1818."
+        }
+      ];
+
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+      let moonClicks = 0;
+
+      const letters = ["A", "B", "C"];
+      const quizSection = document.getElementById("quizSection");
+      const resultSection = document.getElementById("resultSection");
+      const questionCounter = document.getElementById("questionCounter");
+      const scoreDisplay = document.getElementById("scoreDisplay");
+      const progressFill = document.getElementById("progressFill");
+      const questionText = document.getElementById("questionText");
+      const optionsList = document.getElementById("optionsList");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const finalScorePill = document.getElementById("finalScorePill");
+      const resultRating = document.getElementById("resultRating");
+      const resultIcon = document.getElementById("resultIcon");
+      const moonBtn = document.getElementById("moonBtn");
+
+      function createSnowflakes() {
+        const container = document.getElementById("snowflakes");
+        const count = 20;
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement("span");
+          flake.className = "flake";
+          flake.textContent = i % 2 === 0 ? "❄" : "•";
+          flake.style.left = (Math.random() * 100) + "%";
+          flake.style.fontSize = (9 + Math.random() * 9) + "px";
+          flake.style.animationDuration = (8 + Math.random() * 10) + "s";
+          flake.style.animationDelay = (-Math.random() * 12) + "s";
+          container.appendChild(flake);
+        }
+      }
+
+      function renderQuestion() {
+        answered = false;
+        moonClicks = 0;
+        const current = questions[currentIndex];
+
+        questionCounter.textContent = "Otázka " + (currentIndex + 1) + " z " + questions.length;
+        scoreDisplay.textContent = "Skóre: " + score;
+        progressFill.style.width = ((currentIndex / questions.length) * 100) + "%";
+        questionText.textContent = current.question;
+
+        feedbackBox.className = "feedback-box";
+        feedbackBox.textContent = "";
+        nextBtn.classList.add("hidden");
+        nextBtn.textContent = currentIndex === questions.length - 1 ? "Zobraziť výsledok" : "Ďalšia otázka";
+
+        optionsList.innerHTML = "";
+        current.options.forEach(function (optionText, index) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const letterSpan = document.createElement("span");
+          letterSpan.className = "option-letter";
+          letterSpan.textContent = letters[index];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optionText;
+
+          btn.appendChild(letterSpan);
+          btn.appendChild(textSpan);
+
+          btn.addEventListener("click", function () {
+            handleAnswer(index);
+          });
+
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (answered) return;
+        if (typeof selectedIndex !== "number" || selectedIndex < 0 || selectedIndex >= 3) return;
+
+        answered = true;
+        const current = questions[currentIndex];
+        const buttons = optionsList.querySelectorAll(".option-btn");
+
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (idx === current.correctIndex) {
+            btn.classList.add("correct");
+          } else if (idx === selectedIndex) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        if (selectedIndex === current.correctIndex) {
+          score++;
+          scoreDisplay.textContent = "Skóre: " + score;
+          feedbackBox.className = "feedback-box visible ok";
+          feedbackBox.textContent = "Správne! " + current.explanation;
+        } else {
+          const correctText = current.options[current.correctIndex];
+          feedbackBox.className = "feedback-box visible bad";
+          feedbackBox.textContent = "Nesprávne. Správna odpoveď je: " + correctText + ". " + current.explanation;
+        }
+
+        progressFill.style.width = (((currentIndex + 1) / questions.length) * 100) + "%";
+        nextBtn.classList.remove("hidden");
+      }
+
+      function skipQuestionByMoon() {
+        if (quizSection.classList.contains("hidden") || answered) return;
+
+        answered = true;
+        const current = questions[currentIndex];
+        const buttons = optionsList.querySelectorAll(".option-btn");
+
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (idx === current.correctIndex) {
+            btn.classList.add("correct");
+          }
+        });
+
+        feedbackBox.className = "feedback-box visible secret";
+        feedbackBox.textContent = "🌙 Tajné mesačné kúzlo! Otázka bola preskočená. Správna odpoveď bola: " + current.options[current.correctIndex] + ".";
+        progressFill.style.width = (((currentIndex + 1) / questions.length) * 100) + "%";
+        nextBtn.classList.remove("hidden");
+      }
+
+      function goToNextStep() {
+        if (!answered) return;
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        quizSection.classList.add("hidden");
+        resultSection.classList.remove("hidden");
+        finalScorePill.textContent = "Skóre: " + score + " / " + questions.length;
+
+        if (score === questions.length) {
+          resultIcon.textContent = "🌟";
+          resultRating.textContent = "Plný počet bodov! Vianočné tradície aj zimné tajomstvá ovládaš na jednotku.";
+        } else if (score >= 4) {
+          resultIcon.textContent = "❄️";
+          resultRating.textContent = "Skvelý výkon! Tvoje vedomosti o zime a Vianociach žiaria ako pouličné lampy v zasneženej noci.";
+        } else if (score >= 2) {
+          resultIcon.textContent = "🕯️";
+          resultRating.textContent = "Pekný výsledok! Základy Vianoc máš v malíčku a zvyšok si už určite zapamätáš.";
+        } else {
+          resultIcon.textContent = "🌙";
+          resultRating.textContent = "Nevadí, dôležitá je pokojná sviatočná atmosféra. Skús si kvíz zahrať ešte raz!";
+        }
+      }
+
+      function restartGame() {
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        moonClicks = 0;
+        resultSection.classList.add("hidden");
+        quizSection.classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function handleMoonActivation() {
+        if (quizSection.classList.contains("hidden") || answered) return;
+
+        moonBtn.classList.remove("moon-pulse");
+        void moonBtn.offsetWidth;
+        moonBtn.classList.add("moon-pulse");
+
+        moonClicks++;
+        if (moonClicks >= 3) {
+          moonClicks = 0;
+          skipQuestionByMoon();
+        }
+      }
+
+      moonBtn.addEventListener("click", handleMoonActivation);
+      moonBtn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleMoonActivation();
+        }
+      });
+
+      nextBtn.addEventListener("click", goToNextStep);
+      restartBtn.addEventListener("click", restartGame);
+
+      createSnowflakes();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

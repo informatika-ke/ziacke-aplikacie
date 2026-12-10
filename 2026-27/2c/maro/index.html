@@ -1,18 +1,1127 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALBUM COLOR GUESS</title>
+  <style>
+    :root {
+      --bg-main: #09090b;
+      --bg-card: #111115;
+      --bg-elevated: #18181f;
+      --border-subtle: #27272e;
+      --border-strong: #3f3f4a;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #fbbf24;
+      --accent-hover: #fcd34d;
+      --accent-dark: #09090b;
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #fb7185;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: right;
+      min-width: 74px;
+    }
+
+    .hud-box.accent {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .hud-box.accent .hud-label {
+      color: rgba(253, 224, 71, 0.85);
+    }
+
+    .hud-value {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .hud-box.accent .hud-value {
+      color: var(--accent);
+      font-size: 17px;
+    }
+
+    .main {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .palette-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .palette-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .palette-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .points-pill {
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .colors-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .colors-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .color-slot {
+      height: 124px;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .color-slot.locked {
+      background: rgba(9, 9, 11, 0.75);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .color-slot.revealed {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      animation: revealColor 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .color-slot.revealed:hover {
+      transform: translateY(-3px);
+    }
+
+    .color-badge {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.58);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .color-hex {
+      align-self: flex-start;
+      background: rgba(0, 0, 0, 0.58);
+      color: #f4f4f5;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .guess-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-size: 15px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .guess-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+    }
+
+    .actions-row {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .actions-row {
+        flex-direction: row;
+      }
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: #52525b;
+    }
+
+    .btn-light {
+      background: var(--text-primary);
+      color: var(--bg-main);
+    }
+
+    .btn-light:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .outcome-card {
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--border-subtle);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .outcome-card.won {
+      background: var(--success-bg);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .outcome-card.lost {
+      background: var(--danger-bg);
+      border-color: rgba(251, 113, 133, 0.4);
+    }
+
+    .outcome-body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .outcome-body {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .cover-frame {
+      width: 152px;
+      height: 152px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg-main);
+      flex-shrink: 0;
+    }
+
+    .cover-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .outcome-title {
+      margin: 8px 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .outcome-artist {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-pill.won {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--success);
+    }
+
+    .status-pill.lost {
+      background: rgba(244, 63, 94, 0.22);
+      color: var(--danger);
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stats-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .stat-tile {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-tile.highlight {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .stat-tile-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stat-tile-value {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .stat-tile.highlight .stat-tile-value {
+      color: var(--accent);
+    }
+
+    .history-list {
+      margin-top: 20px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+
+    .history-row {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    @keyframes revealColor {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.C</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+  <div id="app" class="app-shell"></div>
+
+  <script>
+    const MAX_ROUNDS = 5;
+    const QUESTIONS_PER_SESSION = 10;
+    const BEST_SCORE_STORAGE_KEY = "album_color_guess_best_score_v1";
+
+    const ROUND_POINTS = {
+      1: 5,
+      2: 4,
+      3: 3,
+      4: 2,
+      5: 1
+    };
+
+    const REGION_LABELS = {
+      global: "Svetový / US hip-hop",
+      czech: "Český rap",
+      slovak: "Slovenský rap"
+    };
+
+    function createCoverUrl() {
+      return ""; // obaly albumov sa nenačítavajú (autorské práva, bez internetu)
+    }
+
+    const ALBUMS_DATABASE = [
+      // 1. SVETOVÝ A AMERICKÝ HIP-HOP (50 ALBUMOV)
+      { id: "gl-01", title: "My Beautiful Dark Twisted Fantasy", artist: "Kanye West", region: "global", releaseYear: 2010, colors: ["#9e1b24", "#c99a2e", "#18181b", "#e4e4e7", "#521218"], acceptedAliases: ["MBDTF"] },
+      { id: "gl-02", title: "Graduation", artist: "Kanye West", region: "global", releaseYear: 2007, colors: ["#d9538f", "#6d28d9", "#f472b6", "#1e1b4b", "#f8fafc"] },
+      { id: "gl-03", title: "good kid, m.A.A.d city", artist: "Kendrick Lamar", region: "global", releaseYear: 2012, colors: ["#38bdf8", "#cbd5e1", "#1e293b", "#f97316", "#0f172a"], acceptedAliases: ["Good Kid Maad City", "GKMC"] },
+      { id: "gl-04", title: "To Pimp a Butterfly", artist: "Kendrick Lamar", region: "global", releaseYear: 2015, colors: ["#141414", "#e5e5e5", "#525252", "#262626", "#a3a3a3"], acceptedAliases: ["TPAB"] },
+      { id: "gl-05", title: "DAMN.", artist: "Kendrick Lamar", region: "global", releaseYear: 2017, colors: ["#dc2626", "#18181b", "#991b1b", "#f4f4f5", "#3f3f46"], acceptedAliases: ["Damn"] },
+      { id: "gl-06", title: "ASTROWORLD", artist: "Travis Scott", region: "global", releaseYear: 2018, colors: ["#0ea5e9", "#f59e0b", "#1e1b4b", "#ec4899", "#38bdf8"] },
+      { id: "gl-07", title: "Rodeo", artist: "Travis Scott", region: "global", releaseYear: 2015, colors: ["#d97706", "#451a03", "#fef3c7", "#92400e", "#292524"] },
+      { id: "gl-08", title: "Take Care", artist: "Drake", region: "global", releaseYear: 2011, colors: ["#eab308", "#18181b", "#713f12", "#d4d4d8", "#27272a"] },
+      { id: "gl-09", title: "Nothing Was the Same", artist: "Drake", region: "global", releaseYear: 2013, colors: ["#38bdf8", "#e0f2fe", "#0369a1", "#bae6fd", "#1e293b"], acceptedAliases: ["NWTS"] },
+      { id: "gl-10", title: "The Marshall Mathers LP", artist: "Eminem", region: "global", releaseYear: 2000, colors: ["#78716c", "#44403c", "#a8a29e", "#1c1917", "#d6d3d1"], acceptedAliases: ["MMLP"] },
+      { id: "gl-11", title: "The Eminem Show", artist: "Eminem", region: "global", releaseYear: 2002, colors: ["#b91c1c", "#f4f4f5", "#18181b", "#7f1d1d", "#9ca3af"] },
+      { id: "gl-12", title: "All Eyez on Me", artist: "2Pac", region: "global", releaseYear: 1996, colors: ["#dc2626", "#18181b", "#f87171", "#52525b", "#fef2f2"] },
+      { id: "gl-13", title: "Ready to Die", artist: "The Notorious B.I.G.", region: "global", releaseYear: 1994, colors: ["#f4f4f5", "#18181b", "#a1a1aa", "#52525b", "#3f3f46"] },
+      { id: "gl-14", title: "Illmatic", artist: "Nas", region: "global", releaseYear: 1994, colors: ["#71717a", "#27272a", "#d4d4d8", "#52525b", "#18181b"] },
+      { id: "gl-15", title: "The Blueprint", artist: "Jay-Z", region: "global", releaseYear: 2001, colors: ["#e4e4e7", "#3f3f46", "#a1a1aa", "#18181b", "#71717a"] },
+      { id: "gl-16", title: "Get Rich or Die Tryin'", artist: "50 Cent", region: "global", releaseYear: 2003, colors: ["#f4f4f5", "#18181b", "#71717a", "#d4d4d8", "#27272a"], acceptedAliases: ["Get Rich or Die Tryin", "GRODT"] },
+      { id: "gl-17", title: "IGOR", artist: "Tyler, The Creator", region: "global", releaseYear: 2019, colors: ["#f472b6", "#18181b", "#fbcfe8", "#db2777", "#3f3f46"] },
+      { id: "gl-18", title: "Flower Boy", artist: "Tyler, The Creator", region: "global", releaseYear: 2017, colors: ["#f59e0b", "#84cc16", "#ea580c", "#fde047", "#3f6212"] },
+      { id: "gl-19", title: "LONG.LIVE.A$AP", artist: "A$AP Rocky", region: "global", releaseYear: 2013, colors: ["#a1a1aa", "#27272a", "#e4e4e7", "#52525b", "#18181b"], acceptedAliases: ["Long Live ASAP", "Long.Live.ASAP", "Long Live A$AP"] },
+      { id: "gl-20", title: "2014 Forest Hills Drive", artist: "J. Cole", region: "global", releaseYear: 2014, colors: ["#18181b", "#d4d4d8", "#52525b", "#3f3f46", "#a1a1aa"], acceptedAliases: ["Forest Hills Drive"] },
+      { id: "gl-21", title: "DS2", artist: "Future", region: "global", releaseYear: 2015, colors: ["#06b6d4", "#ec4899", "#3b82f6", "#a855f7", "#0f172a"], acceptedAliases: ["Dirty Sprite 2"] },
+      { id: "gl-22", title: "HEROES & VILLAINS", artist: "Metro Boomin", region: "global", releaseYear: 2022, colors: ["#18181b", "#b91c1c", "#f59e0b", "#52525b", "#e4e4e7"], acceptedAliases: ["Heroes and Villains", "Heroes & Villains"] },
+      { id: "gl-23", title: "MM..FOOD", artist: "MF DOOM", region: "global", releaseYear: 2004, colors: ["#22c55e", "#f97316", "#eab308", "#15803d", "#fef08a"], acceptedAliases: ["MM FOOD"] },
+      { id: "gl-24", title: "Madvillainy", artist: "Madvillain", region: "global", releaseYear: 2004, colors: ["#a1a1aa", "#27272a", "#52525b", "#d4d4d8", "#18181b"] },
+      { id: "gl-25", title: "Stankonia", artist: "Outkast", region: "global", releaseYear: 2000, colors: ["#f4f4f5", "#dc2626", "#2563eb", "#18181b", "#facc15"] },
+      { id: "gl-26", title: "Tha Carter III", artist: "Lil Wayne", region: "global", releaseYear: 2008, colors: ["#f59e0b", "#d97706", "#fef3c7", "#78350f", "#292524"], acceptedAliases: ["Carter III", "Tha Carter 3"] },
+      { id: "gl-27", title: "Die Lit", artist: "Playboi Carti", region: "global", releaseYear: 2018, colors: ["#e4e4e7", "#27272a", "#71717a", "#a1a1aa", "#18181b"] },
+      { id: "gl-28", title: "Whole Lotta Red", artist: "Playboi Carti", region: "global", releaseYear: 2020, colors: ["#18181b", "#dc2626", "#f4f4f5", "#7f1d1d", "#52525b"], acceptedAliases: ["WLR"] },
+      { id: "gl-29", title: "Shoot for the Stars, Aim for the Moon", artist: "Pop Smoke", region: "global", releaseYear: 2020, colors: ["#18181b", "#f4f4f5", "#52525b", "#a1a1aa", "#27272a"], acceptedAliases: ["SFTSAFTM"] },
+      { id: "gl-30", title: "808s & Heartbreak", artist: "Kanye West", region: "global", releaseYear: 2008, colors: ["#a1a1aa", "#e4e4e7", "#52525b", "#27272a", "#71717a"], acceptedAliases: ["808s and Heartbreak"] },
+      { id: "gl-31", title: "The College Dropout", artist: "Kanye West", region: "global", releaseYear: 2004, colors: ["#991b1b", "#f59e0b", "#18181b", "#fef3c7", "#451a03"] },
+      { id: "gl-32", title: "Mr. Morale & the Big Steppers", artist: "Kendrick Lamar", region: "global", releaseYear: 2022, colors: ["#d6d3d1", "#292524", "#78716c", "#e7e5e4", "#44403c"], acceptedAliases: ["Mr Morale and the Big Steppers"] },
+      { id: "gl-33", title: "UTOPIA", artist: "Travis Scott", region: "global", releaseYear: 2023, colors: ["#18181b", "#3f3f46", "#71717a", "#d4d4d8", "#09090b"] },
+      { id: "gl-34", title: "If You're Reading This It's Too Late", artist: "Drake", region: "global", releaseYear: 2015, colors: ["#18181b", "#f4f4f5", "#52525b", "#a1a1aa", "#27272a"], acceptedAliases: ["IYRTITL", "If Youre Reading This Its Too Late"] },
+      { id: "gl-35", title: "The Slim Shady LP", artist: "Eminem", region: "global", releaseYear: 1999, colors: ["#eab308", "#18181b", "#ca8a04", "#fef08a", "#3f3f46"], acceptedAliases: ["SSLP"] },
+      { id: "gl-36", title: "Me Against the World", artist: "2Pac", region: "global", releaseYear: 1995, colors: ["#71717a", "#dc2626", "#18181b", "#d4d4d8", "#3f3f46"] },
+      { id: "gl-37", title: "Life After Death", artist: "The Notorious B.I.G.", region: "global", releaseYear: 1997, colors: ["#18181b", "#d4d4d8", "#71717a", "#3f3f46", "#f4f4f5"] },
+      { id: "gl-38", title: "The Black Album", artist: "Jay-Z", region: "global", releaseYear: 2003, colors: ["#09090b", "#18181b", "#27272a", "#52525b", "#3f3f46"] },
+      { id: "gl-39", title: "CALL ME IF YOU GET LOST", artist: "Tyler, The Creator", region: "global", releaseYear: 2021, colors: ["#38bdf8", "#fef08a", "#f59e0b", "#0284c7", "#fef9c3"], acceptedAliases: ["CMIYGL"] },
+      { id: "gl-40", title: "AT.LONG.LAST.A$AP", artist: "A$AP Rocky", region: "global", releaseYear: 2015, colors: ["#f4f4f5", "#a1a1aa", "#52525b", "#18181b", "#e4e4e7"], acceptedAliases: ["At Long Last ASAP", "ALLA"] },
+      { id: "gl-41", title: "The Off-Season", artist: "J. Cole", region: "global", releaseYear: 2021, colors: ["#f97316", "#18181b", "#ea580c", "#fed7aa", "#3f3f46"], acceptedAliases: ["The Off Season"] },
+      { id: "gl-42", title: "Aquemini", artist: "Outkast", region: "global", releaseYear: 1998, colors: ["#14b8a6", "#f59e0b", "#0f766e", "#fef3c7", "#1e293b"] },
+      { id: "gl-43", title: "Without Warning", artist: "21 Savage, Offset & Metro Boomin", region: "global", releaseYear: 2017, colors: ["#dc2626", "#18181b", "#991b1b", "#f4f4f5", "#3f3f46"] },
+      { id: "gl-44", title: "Man on the Moon: The End of Day", artist: "Kid Cudi", region: "global", releaseYear: 2009, colors: ["#1e1b4b", "#38bdf8", "#f8fafc", "#4338ca", "#0f172a"], acceptedAliases: ["Man on the Moon", "MOTM"] },
+      { id: "gl-45", title: "Because the Internet", artist: "Childish Gambino", region: "global", releaseYear: 2013, colors: ["#f4f4f5", "#d4d4d8", "#71717a", "#27272a", "#a1a1aa"] },
+      { id: "gl-46", title: "The Chronic", artist: "Dr. Dre", region: "global", releaseYear: 1992, colors: ["#22c55e", "#15803d", "#facc15", "#14532d", "#fef08a"] },
+      { id: "gl-47", title: "Doggystyle", artist: "Snoop Dogg", region: "global", releaseYear: 1993, colors: ["#3b82f6", "#f59e0b", "#1d4ed8", "#fef3c7", "#1e293b"] },
+      { id: "gl-48", title: "Liquid Swords", artist: "GZA", region: "global", releaseYear: 1995, colors: ["#f59e0b", "#dc2626", "#18181b", "#fef08a", "#7f1d1d"] },
+      { id: "gl-49", title: "Enter the Wu-Tang (36 Chambers)", artist: "Wu-Tang Clan", region: "global", releaseYear: 1993, colors: ["#eab308", "#18181b", "#ca8a04", "#fef9c3", "#3f3f46"], acceptedAliases: ["36 Chambers", "Enter the Wu-Tang"] },
+      { id: "gl-50", title: "KIDS SEE GHOSTS", artist: "KIDS SEE GHOSTS", region: "global", releaseYear: 2018, colors: ["#38bdf8", "#f97316", "#a855f7", "#fef08a", "#1e293b"] },
+
+      // 2. ČESKÝ RAP (25 ALBUMOV)
+      { id: "cz-01", title: "Česká srdce", artist: "Viktor Sheen", region: "czech", releaseYear: 2019, colors: ["#18181b", "#dc2626", "#e4e4e7", "#52525b", "#991b1b"], acceptedAliases: ["Ceska srdce"] },
+      { id: "cz-02", title: "Barvy", artist: "Viktor Sheen", region: "czech", releaseYear: 2020, colors: ["#f59e0b", "#0ea5e9", "#ec4899", "#22c55e", "#18181b"] },
+      { id: "cz-03", title: "Příběhy a sny", artist: "Viktor Sheen", region: "czech", releaseYear: 2021, colors: ["#27272a", "#a1a1aa", "#52525b", "#e4e4e7", "#18181b"], acceptedAliases: ["Pribehy a sny"] },
+      { id: "cz-04", title: "Planeta opic", artist: "Viktor Sheen", region: "czech", releaseYear: 2023, colors: ["#166534", "#18181b", "#ca8a04", "#a3e635", "#3f3f46"] },
+      { id: "cz-05", title: "Impostor syndrom", artist: "Viktor Sheen & Yzomandias", region: "czech", releaseYear: 2024, colors: ["#7e22ce", "#18181b", "#e879f9", "#3b0764", "#d4d4d8"] },
+      { id: "cz-06", title: "J.Eden Lávka", artist: "Yzomandias & Nik Tendo", region: "czech", releaseYear: 2022, colors: ["#0f172a", "#38bdf8", "#f43f5e", "#94a3b8", "#1e293b"], acceptedAliases: ["J Eden Lavka", "J. Eden Lavka"] },
+      { id: "cz-07", title: "Sondy", artist: "Yzomandias", region: "czech", releaseYear: 2018, colors: ["#18181b", "#a855f7", "#e4e4e7", "#52525b", "#3b0764"] },
+      { id: "cz-08", title: "Prózy", artist: "Yzomandias", region: "czech", releaseYear: 2021, colors: ["#d4d4d8", "#27272a", "#71717a", "#52525b", "#f4f4f5"], acceptedAliases: ["Prozy"] },
+      { id: "cz-09", title: "Bieber Fever", artist: "Calin", region: "czech", releaseYear: 2023, colors: ["#ec4899", "#f472b6", "#18181b", "#fbcfe8", "#be185d"] },
+      { id: "cz-10", title: "POPSTAR", artist: "Calin", region: "czech", releaseYear: 2022, colors: ["#f59e0b", "#18181b", "#fef3c7", "#d97706", "#52525b"] },
+      { id: "cz-11", title: "7", artist: "Nik Tendo", region: "czech", releaseYear: 2018, colors: ["#2563eb", "#18181b", "#93c5fd", "#1e3a8a", "#e4e4e7"] },
+      { id: "cz-12", title: "GoldCigo", artist: "Nik Tendo", region: "czech", releaseYear: 2020, colors: ["#eab308", "#18181b", "#ca8a04", "#fef08a", "#3f3f46"] },
+      { id: "cz-13", title: "Restart", artist: "Nik Tendo", region: "czech", releaseYear: 2021, colors: ["#10b981", "#18181b", "#6ee7b7", "#065f46", "#d4d4d8"] },
+      { id: "cz-14", title: "Silent Hill", artist: "PTK", region: "czech", releaseYear: 2022, colors: ["#71717a", "#27272a", "#a1a1aa", "#18181b", "#d4d4d8"] },
+      { id: "cz-15", title: "Alfa", artist: "Ektor", region: "czech", releaseYear: 2016, colors: ["#18181b", "#dc2626", "#71717a", "#e4e4e7", "#3f3f46"] },
+      { id: "cz-16", title: "Detektor", artist: "Ektor", region: "czech", releaseYear: 2015, colors: ["#27272a", "#f59e0b", "#52525b", "#18181b", "#d4d4d8"] },
+      { id: "cz-17", title: "Rok psa", artist: "Hugo Toxxx", region: "czech", releaseYear: 2010, colors: ["#b91c1c", "#18181b", "#f59e0b", "#7f1d1d", "#d4d4d8"] },
+      { id: "cz-18", title: "1000", artist: "Hugo Toxxx", region: "czech", releaseYear: 2021, colors: ["#06b6d4", "#18181b", "#e879f9", "#22d3ee", "#3f3f46"] },
+      { id: "cz-19", title: "Teritorium I", artist: "Orion", region: "czech", releaseYear: 2003, colors: ["#3f3f46", "#a1a1aa", "#18181b", "#d4d4d8", "#71717a"] },
+      { id: "cz-20", title: "P.S.H.", artist: "PSH", region: "czech", releaseYear: 2001, colors: ["#f97316", "#18181b", "#fed7aa", "#c2410c", "#52525b"], acceptedAliases: ["PSH", "Repertoár", "Repertoar"] },
+      { id: "cz-21", title: "Dezorient Express", artist: "Prago Union", region: "czech", releaseYear: 2007, colors: ["#e4e4e7", "#27272a", "#ef4444", "#71717a", "#18181b"] },
+      { id: "cz-22", title: "Smrt žije", artist: "Prago Union", region: "czech", releaseYear: 2013, colors: ["#18181b", "#e4e4e7", "#52525b", "#a1a1aa", "#3f3f46"], acceptedAliases: ["Smrt zije"] },
+      { id: "cz-23", title: "R!OT", artist: "Marpo", region: "czech", releaseYear: 2013, colors: ["#dc2626", "#18181b", "#52525b", "#f4f4f5", "#7f1d1d"], acceptedAliases: ["Riot"] },
+      { id: "cz-24", title: "Pouliční ekonomická", artist: "Sergei Barracuda", region: "czech", releaseYear: 2015, colors: ["#eab308", "#18181b", "#71717a", "#ca8a04", "#d4d4d8"], acceptedAliases: ["Poulicni ekonomicka"] },
+      { id: "cz-25", title: "Závod s časem", artist: "Smack One", region: "czech", releaseYear: 2014, colors: ["#22c55e", "#18181b", "#eab308", "#15803d", "#e4e4e7"], acceptedAliases: ["Zavod s casem"] },
+
+      // 3. SLOVENSKÝ RAP (25 ALBUMOV)
+      { id: "sk-01", title: "Bengoro", artist: "Rytmus", region: "slovak", releaseYear: 2006, colors: ["#eab308", "#18181b", "#dc2626", "#fef08a", "#3f3f46"] },
+      { id: "sk-02", title: "Kráľ", artist: "Rytmus", region: "slovak", releaseYear: 2009, colors: ["#f59e0b", "#18181b", "#78350f", "#fef3c7", "#52525b"], acceptedAliases: ["Kral"] },
+      { id: "sk-03", title: "Fenomén", artist: "Rytmus", region: "slovak", releaseYear: 2011, colors: ["#18181b", "#d4d4d8", "#71717a", "#3f3f46", "#f4f4f5"], acceptedAliases: ["Fenomen"] },
+      { id: "sk-04", title: "Konfident", artist: "Kontrafakt", region: "slovak", releaseYear: 2013, colors: ["#27272a", "#dc2626", "#e4e4e7", "#52525b", "#18181b"] },
+      { id: "sk-05", title: "Navždy", artist: "Kontrafakt", region: "slovak", releaseYear: 2019, colors: ["#18181b", "#eab308", "#71717a", "#d4d4d8", "#3f3f46"], acceptedAliases: ["Navzdy"] },
+      { id: "sk-06", title: "Pirát", artist: "Separ", region: "slovak", releaseYear: 2014, colors: ["#0f172a", "#e11d48", "#94a3b8", "#f8fafc", "#1e293b"], acceptedAliases: ["Pirat"] },
+      { id: "sk-07", title: "Pancier", artist: "Separ", region: "slovak", releaseYear: 2017, colors: ["#52525b", "#18181b", "#a1a1aa", "#27272a", "#d4d4d8"] },
+      { id: "sk-08", title: "OG", artist: "Separ", region: "slovak", releaseYear: 2020, colors: ["#18181b", "#f59e0b", "#52525b", "#e4e4e7", "#27272a"] },
+      { id: "sk-09", title: "207", artist: "Pil C", region: "slovak", releaseYear: 2017, colors: ["#18181b", "#38bdf8", "#e4e4e7", "#52525b", "#0284c7"] },
+      { id: "sk-10", title: "Vpred", artist: "Pil C", region: "slovak", releaseYear: 2018, colors: ["#27272a", "#a855f7", "#d4d4d8", "#52525b", "#18181b"] },
+      { id: "sk-11", title: "Lavička v parku", artist: "Gleb", region: "slovak", releaseYear: 2017, colors: ["#22c55e", "#18181b", "#86efac", "#15803d", "#e4e4e7"], acceptedAliases: ["Lavicka v parku"] },
+      { id: "sk-12", title: "Gulugulu", artist: "Gleb", region: "slovak", releaseYear: 2020, colors: ["#38bdf8", "#f97316", "#18181b", "#fef08a", "#0284c7"] },
+      { id: "sk-13", title: "Ztracený ráj", artist: "Samey", region: "slovak", releaseYear: 2016, colors: ["#1e293b", "#f472b6", "#38bdf8", "#cbd5e1", "#0f172a"], acceptedAliases: ["Ztraceny raj"] },
+      { id: "sk-14", title: "Precedens", artist: "Ego", region: "slovak", releaseYear: 2015, colors: ["#27272a", "#eab308", "#a1a1aa", "#18181b", "#e4e4e7"] },
+      { id: "sk-15", title: "Nový človek", artist: "Majk Spirit", region: "slovak", releaseYear: 2011, colors: ["#f4f4f5", "#18181b", "#eab308", "#71717a", "#3f3f46"], acceptedAliases: ["Novy clovek"] },
+      { id: "sk-16", title: "Ypsilon", artist: "Majk Spirit", region: "slovak", releaseYear: 2016, colors: ["#2563eb", "#18181b", "#93c5fd", "#e4e4e7", "#1e3a8a"] },
+      { id: "sk-17", title: "Dobré ráno", artist: "Vec", region: "slovak", releaseYear: 2005, colors: ["#f59e0b", "#d97706", "#fef3c7", "#78350f", "#292524"], acceptedAliases: ["Dobre rano"] },
+      { id: "sk-18", title: "Uhol pohľadu", artist: "Vec", region: "slovak", releaseYear: 2012, colors: ["#52525b", "#18181b", "#d4d4d8", "#71717a", "#27272a"], acceptedAliases: ["Uhol pohladu"] },
+      { id: "sk-19", title: "Užívam si to", artist: "Kali", region: "slovak", releaseYear: 2012, colors: ["#f97316", "#18181b", "#fed7aa", "#c2410c", "#52525b"], acceptedAliases: ["Uzivam si to"] },
+      { id: "sk-20", title: "100", artist: "Dame", region: "slovak", releaseYear: 2018, colors: ["#18181b", "#e4e4e7", "#71717a", "#3f3f46", "#a1a1aa"] },
+      { id: "sk-21", title: "MMXX", artist: "DMS", region: "slovak", releaseYear: 2020, colors: ["#dc2626", "#18181b", "#52525b", "#e4e4e7", "#7f1d1d"] },
+      { id: "sk-22", title: "Komfort", artist: "Nerieš", region: "slovak", releaseYear: 2018, colors: ["#10b981", "#18181b", "#a7f3d0", "#047857", "#d4d4d8"] },
+      { id: "sk-23", title: "23", artist: "Strapo", region: "slovak", releaseYear: 2013, colors: ["#0ea5e9", "#18181b", "#bae6fd", "#0369a1", "#e4e4e7"] },
+      { id: "sk-24", title: "Čierne dni", artist: "Moja Reč", region: "slovak", releaseYear: 2008, colors: ["#18181b", "#52525b", "#a1a1aa", "#27272a", "#d4d4d8"], acceptedAliases: ["Cierne dni"] },
+      { id: "sk-25", title: "420", artist: "Saul", region: "slovak", releaseYear: 2021, colors: ["#84cc16", "#18181b", "#d9f99d", "#4d7c0f", "#e4e4e7"] }
+    ];
+
+    function normalizeAnswer(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isCorrectGuess(guess, album) {
+      const normGuess = normalizeAnswer(guess);
+      if (!normGuess) return false;
+      const candidates = [album.title, ...(album.acceptedAliases || [])]
+        .map(normalizeAnswer)
+        .filter(Boolean);
+      return candidates.includes(normGuess);
+    }
+
+    function loadBestScore() {
+      try {
+        const raw = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY);
+        const val = Number.parseInt(raw || "0", 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveBestScore(score) {
+      const next = Math.max(loadBestScore(), score);
+      try {
+        window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(next));
+      } catch {}
+      return next;
+    }
+
+    function shuffleWithoutRepeats(list, count) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    function formatPointsLabel(pts) {
+      if (pts === 1) return "1 bod";
+      if (pts >= 2 && pts <= 4) return `${pts} body`;
+      return `${pts} bodov`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let state = {
+      queue: shuffleWithoutRepeats(ALBUMS_DATABASE, QUESTIONS_PER_SESSION),
+      currentIndex: 0,
+      currentRound: 1,
+      status: "active", // "active" | "won" | "lost"
+      score: 0,
+      bestScore: loadBestScore(),
+      feedbackMessage: null,
+      lastEarnedPoints: null,
+      history: [],
+      isFinished: false,
+      draftGuess: ""
+    };
+
+    function getCurrentAlbum() {
+      return state.queue[state.currentIndex];
+    }
+
+    function finishRoundWithLoss(reasonText) {
+      const album = getCurrentAlbum();
+      state.status = "lost";
+      state.lastEarnedPoints = 0;
+      state.feedbackMessage = reasonText;
+      state.history.push({
+        albumId: album.id,
+        title: album.title,
+        artist: album.artist,
+        revealedColorsCount: MAX_ROUNDS,
+        pointsEarned: 0,
+        won: false
+      });
+      state.draftGuess = "";
+    }
+
+    function handleGuessSubmit(rawGuess) {
+      const album = getCurrentAlbum();
+      if (!album || state.status !== "active" || state.isFinished) return;
+      const trimmed = rawGuess.trim();
+      if (!trimmed) return;
+
+      if (isCorrectGuess(trimmed, album)) {
+        const earned = ROUND_POINTS[state.currentRound] || 0;
+        state.score += earned;
+        state.bestScore = saveBestScore(state.score);
+        state.status = "won";
+        state.lastEarnedPoints = earned;
+        state.feedbackMessage = `Správne! Získavaš +${formatPointsLabel(earned)}.`;
+        state.history.push({
+          albumId: album.id,
+          title: album.title,
+          artist: album.artist,
+          revealedColorsCount: state.currentRound,
+          pointsEarned: earned,
+          won: true
+        });
+        state.draftGuess = "";
+        render();
+        return;
+      }
+
+      if (state.currentRound >= MAX_ROUNDS) {
+        finishRoundWithLoss("Vyčerpal si všetkých 5 farebných indícií.");
+      } else {
+        state.currentRound += 1;
+        state.feedbackMessage = `Nesprávny tip – odhaľujem farbu #${state.currentRound}.`;
+        state.draftGuess = "";
+      }
+      render();
+    }
+
+    function handleRevealNextColor() {
+      const album = getCurrentAlbum();
+      if (!album || state.status !== "active" || state.isFinished) return;
+
+      if (state.currentRound >= MAX_ROUNDS) {
+        finishRoundWithLoss("Všetkých 5 farieb bolo odhalených.");
+      } else {
+        state.currentRound += 1;
+        state.feedbackMessage = `Odhalená farba #${state.currentRound} z ${MAX_ROUNDS}.`;
+      }
+      render();
+    }
+
+    function handleNextAlbum() {
+      if (state.status === "active") return;
+      const nextIdx = state.currentIndex + 1;
+      if (nextIdx >= state.queue.length) {
+        state.isFinished = true;
+        state.feedbackMessage = null;
+      } else {
+        state.currentIndex = nextIdx;
+        state.currentRound = 1;
+        state.status = "active";
+        state.feedbackMessage = null;
+        state.lastEarnedPoints = null;
+        state.draftGuess = "";
+      }
+      render();
+    }
+
+    function handleRestartGame() {
+      state = {
+        queue: shuffleWithoutRepeats(ALBUMS_DATABASE, QUESTIONS_PER_SESSION),
+        currentIndex: 0,
+        currentRound: 1,
+        status: "active",
+        score: 0,
+        bestScore: loadBestScore(),
+        feedbackMessage: null,
+        lastEarnedPoints: null,
+        history: [],
+        isFinished: false,
+        draftGuess: ""
+      };
+      render();
+    }
+
+    function renderHeader() {
+      const questionNum = Math.min(state.currentIndex + 1, state.queue.length);
+      return `
+        <header class="header">
+          <div class="header-inner">
+            <div class="brand">
+              <div class="brand-mark" aria-hidden="true">ACG</div>
+              <div>
+                <h1 class="brand-title">ALBUM COLOR GUESS</h1>
+                <p class="brand-subtitle">Identifikuj rapový album podľa farieb coveru</p>
+              </div>
+            </div>
+
+            <div class="hud-stats">
+              ${!state.isFinished ? `
+                <div class="hud-box">
+                  <div class="hud-label">Otázka</div>
+                  <div class="hud-value">${questionNum} / ${state.queue.length}</div>
+                </div>
+                <div class="hud-box">
+                  <div class="hud-label">Kolo</div>
+                  <div class="hud-value">${state.currentRound} / ${MAX_ROUNDS}</div>
+                </div>
+              ` : ""}
+              <div class="hud-box accent">
+                <div class="hud-label">Skóre</div>
+                <div class="hud-value">${state.score}</div>
+              </div>
+              <div class="hud-box">
+                <div class="hud-label">Rekord</div>
+                <div class="hud-value">${state.bestScore}</div>
+              </div>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderPaletteBoard(album) {
+      const revealedCount = state.currentRound;
+      const remainingCount = Math.max(0, MAX_ROUNDS - revealedCount);
+      const potentialPts = state.status === "active" ? (ROUND_POINTS[revealedCount] || 0) : 0;
+
+      const slotsHtml = album.colors.map((hex, idx) => {
+        const slotNum = idx + 1;
+        if (slotNum > revealedCount) {
+          return `
+            <div class="color-slot locked" aria-label="Farba ${slotNum} skrytá">
+              <span>Farba #${slotNum}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="color-slot revealed" style="background-color: ${escapeHtml(hex)};" aria-label="Odhalená farba ${slotNum}">
+            <span class="color-badge">#${slotNum}</span>
+            <span class="color-hex">${escapeHtml(hex)}</span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="card" aria-label="Farebné indície">
+          <div class="palette-header">
+            <div class="palette-title">Odhalené farby coveru (${revealedCount} / ${MAX_ROUNDS})</div>
+            <div class="palette-meta">
+              <span>Zostáva indícií: ${remainingCount}</span>
+              ${state.status === "active" ? `<span class="points-pill">Hodnota: ${formatPointsLabel(potentialPts)}</span>` : ""}
+            </div>
+          </div>
+          <div class="colors-grid">${slotsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderGuessPanel() {
+      const canRevealMore = state.currentRound < MAX_ROUNDS;
+      return `
+        <section class="card">
+          <form id="guess-form">
+            <label for="guess-input" class="form-label">Názov albumu</label>
+            <input
+              id="guess-input"
+              class="guess-input"
+              type="text"
+              value="${escapeHtml(state.draftGuess)}"
+              placeholder="Napíš oficiálny názov albumu..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div class="actions-row">
+              <button type="submit" class="btn btn-primary">GUESS ALBUM</button>
+              <button
+                type="button"
+                id="reveal-next-btn"
+                class="btn btn-secondary"
+                ${!canRevealMore ? "disabled" : ""}
+              >
+                REVEAL NEXT COLOR
+              </button>
+            </div>
+          </form>
+          ${state.feedbackMessage ? `
+            <div class="feedback-box" role="status" aria-live="polite">
+              ${escapeHtml(state.feedbackMessage)}
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }
+
+    function renderOutcomeBanner(album) {
+      const won = state.status === "won";
+      const isLast = state.currentIndex >= state.queue.length - 1;
+      const gradient = `linear-gradient(135deg, ${album.colors[0]}, ${album.colors[1]}, ${album.colors[2]})`;
+
+      return `
+        <section class="outcome-card ${won ? "won" : "lost"}" aria-live="polite">
+          <div class="outcome-body">
+            <div class="cover-frame">
+              <div id="album-cover-fallback" class="cover-fallback" style="display: flex; background: ${escapeHtml(gradient)};">
+                <span>${escapeHtml(album.title)}</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="status-pill ${won ? "won" : "lost"}">
+                ${won ? `Správne uhádnuté (+${formatPointsLabel(state.lastEarnedPoints || 0)})` : "Neuhádnuté (0 bodov)"}
+              </span>
+              <h2 class="outcome-title">${escapeHtml(album.title)}</h2>
+              <p class="outcome-artist">
+                ${escapeHtml(album.artist)} • ${escapeHtml(REGION_LABELS[album.region] || "")} (${album.releaseYear})
+              </p>
+              <button type="button" id="next-album-btn" class="btn btn-light">
+                ${isLast ? "Zobraziť výsledky relácie" : "Ďalší album"}
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSessionSummary() {
+      const guessedCount = state.history.filter((h) => h.won).length;
+      const missedCount = state.history.length - guessedCount;
+      const totalClues = state.history.reduce((acc, h) => acc + h.revealedColorsCount, 0);
+      const avgClues = state.history.length ? (totalClues / state.history.length).toFixed(2) : "0.00";
+
+      const rowsHtml = state.history.map((item) => `
+        <div class="history-row">
+          <div>
+            <strong>${escapeHtml(item.title)}</strong>
+            <span style="color: var(--text-muted); margin: 0 6px;">•</span>
+            <span style="color: var(--text-secondary);">${escapeHtml(item.artist)}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 12px;">
+            <span style="color: var(--text-secondary);">Farby: <strong>${item.revealedColorsCount}/5</strong></span>
+            <span class="status-pill ${item.won ? "won" : "lost"}">+${formatPointsLabel(item.pointsEarned)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <section class="card">
+          <div class="summary-top">
+            <div>
+              <span class="points-pill">Herná relácia ukončená</span>
+              <h2 style="margin: 10px 0 0; font-size: 26px; font-weight: 800;">Prehľad výsledkov</h2>
+            </div>
+            <button type="button" id="restart-game-btn" class="btn btn-primary">
+              Spustiť novú hru
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile highlight">
+              <div class="stat-tile-label">Celkové skóre</div>
+              <div class="stat-tile-value">${state.score}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Najlepšie skóre</div>
+              <div class="stat-tile-value">${state.bestScore}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Uhádnuté</div>
+              <div class="stat-tile-value" style="color: var(--success);">${guessedCount}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Neuhádnuté</div>
+              <div class="stat-tile-value" style="color: var(--danger);">${missedCount}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-label">Priemer farieb</div>
+              <div class="stat-tile-value">${avgClues}</div>
+            </div>
+          </div>
+
+          <div class="history-list">${rowsHtml}</div>
+        </section>
+      `;
+    }
+
+    function bindEvents() {
+      const form = document.getElementById("guess-form");
+      const input = document.getElementById("guess-input");
+      const revealBtn = document.getElementById("reveal-next-btn");
+      const nextBtn = document.getElementById("next-album-btn");
+      const restartBtn = document.getElementById("restart-game-btn");
+      const coverImg = document.getElementById("album-cover-img");
+      const coverFallback = document.getElementById("album-cover-fallback");
+
+      if (input) {
+        input.addEventListener("input", (e) => {
+          state.draftGuess = e.target.value;
+        });
+        if (state.status === "active" && !state.isFinished) {
+          input.focus();
+        }
+      }
+
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = input ? input.value : state.draftGuess;
+          handleGuessSubmit(val);
+        });
+      }
+
+      if (revealBtn) {
+        revealBtn.addEventListener("click", handleRevealNextColor);
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", handleNextAlbum);
+      }
+
+      if (restartBtn) {
+        restartBtn.addEventListener("click", handleRestartGame);
+      }
+
+      if (coverImg && coverFallback) {
+        coverImg.addEventListener("error", () => {
+          coverImg.style.display = "none";
+          coverFallback.style.display = "flex";
+        });
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      const album = getCurrentAlbum();
+
+      const bodyContent = state.isFinished || !album
+        ? renderSessionSummary()
+        : `
+          ${renderPaletteBoard(album)}
+          ${state.status === "active" ? renderGuessPanel() : renderOutcomeBanner(album)}
+        `;
+
+      root.innerHTML = `
+        ${renderHeader()}
+        <main class="main">${bodyContent}</main>
+      `;
+
+      bindEvents();
+    }
+
+    render();
+  </script>
 </body>
 </html>

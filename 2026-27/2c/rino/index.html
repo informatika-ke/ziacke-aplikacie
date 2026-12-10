@@ -2,17 +2,343 @@
 <html lang="sk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pexeso</title>
+  <style>
+    /* ====== FARBY A ZÁKLADNÝ VZHĽAD – môžeš ich jednoducho meniť tu ====== */
+    :root {
+      --zelena: #237a45;
+      --tmava-zelena: #185b34;
+      --svetla-zelena: #eaf6ed;
+      --oranzova: #f39a32;
+      --biela: #ffffff;
+      --text: #203328;
+      --pozadie: #f4faf5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--pozadie), #e2f2e5);
+    }
+
+    button { font: inherit; }
+
+    .obal {
+      width: min(100% - 28px, 900px);
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header { text-align: center; margin-bottom: 22px; }
+    h1 {
+      margin: 0;
+      color: var(--tmava-zelena);
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      letter-spacing: 2px;
+    }
+    .podnadpis { margin: 8px 0 0; color: #52705c; }
+
+    .panel {
+      background: var(--biela);
+      border: 2px solid #d5ead9;
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 30px);
+      box-shadow: 0 12px 30px #174b2b14;
+    }
+
+    /* Úvodná a záverečná obrazovka */
+    .uvod, .koniec { text-align: center; padding: 35px 12px; }
+    .ilustracia { font-size: clamp(4rem, 13vw, 7rem); margin: 8px 0 18px; }
+    .uvod h2, .koniec h2 { color: var(--zelena); margin: 8px 0; }
+    .uvod p, .koniec p { line-height: 1.6; color: #55705d; }
+
+    .tlacidlo {
+      border: 0;
+      border-radius: 999px;
+      background: var(--oranzova);
+      color: #34200a;
+      font-weight: 800;
+      padding: 15px 32px;
+      min-width: 175px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d77c19;
+      transition: transform .12s, box-shadow .12s, filter .12s;
+    }
+    .tlacidlo:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .tlacidlo:active { transform: translateY(3px); box-shadow: 0 2px 0 #d77c19; }
+    .tlacidlo:focus-visible, .karta:focus-visible { outline: 3px solid #245e38; outline-offset: 3px; }
+
+    .hra { display: none; }
+    .info {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 20px;
+    }
+    .stat {
+      background: var(--svetla-zelena);
+      border-radius: 14px;
+      padding: 10px 18px;
+      color: var(--tmava-zelena);
+      font-weight: 700;
+    }
+
+    /* Hracie pole – počet stĺpcov sa prispôsobí šírke obrazovky */
+    .mriezka {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .karta {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      perspective: 700px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .karta-vnutro {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .42s ease;
+    }
+    .karta.otocena .karta-vnutro,
+    .karta.najdena .karta-vnutro { transform: rotateY(180deg); }
+    .strana {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .rub {
+      background: var(--zelena);
+      color: white;
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 8px #163c2425;
+      font-size: clamp(1.4rem, 5vw, 2.4rem);
+    }
+    .rub::after { content: "✦"; opacity: .9; }
+    .lic {
+      transform: rotateY(180deg);
+      background: #fff;
+      border: 3px solid var(--oranzova);
+      box-shadow: 0 3px 8px #163c2420;
+      font-size: clamp(1.7rem, 6vw, 3rem);
+    }
+    .lic img { width: 75%; height: 75%; object-fit: contain; }
+    .karta.najdena { cursor: default; }
+    .karta.najdena .lic { background: #e4f5e7; border-color: var(--zelena); }
+
+    .ovladanie { text-align: center; margin-top: 20px; }
+    .mensie { min-width: 0; padding: 11px 22px; font-size: .95rem; }
+    .skryte { display: none !important; }
+
+    @media (max-width: 600px) {
+      .obal { width: min(100% - 18px, 500px); padding-top: 18px; }
+      .panel { padding: 14px; border-radius: 18px; }
+      .mriezka { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .strana { border-radius: 11px; }
+      .rub, .lic { border-width: 2px; }
+      .info { gap: 7px; }
+      .stat { padding: 8px 12px; font-size: .9rem; }
+    }
+    @media (max-width: 360px) {
+      .mriezka { gap: 6px; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.C</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+  <main class="obal">
+    <header>
+      <h1>PEXESO</h1>
+      <p class="podnadpis">Nájdi všetkých 10 rovnakých dvojíc!</p>
+    </header>
+
+    <section class="panel uvod" id="uvod">
+      <div class="ilustracia" aria-hidden="true">🧠 🃏 🍀</div>
+      <h2>Trénuj svoju pamäť!</h2>
+      <p>Otoč vždy dve karty a skús nájsť rovnaké obrázky.<br>Koľko ťahov budeš potrebovať?</p>
+      <button class="tlacidlo" id="spustit">SPUSTIŤ</button>
+    </section>
+
+    <section class="panel hra" id="hra" aria-label="Hracia plocha">
+      <div class="info">
+        <div class="stat">Ťahy: <span id="tahy">0</span></div>
+        <div class="stat">Dvojice: <span id="dvojice">0</span> / 10</div>
+      </div>
+      <div class="mriezka" id="mriezka"></div>
+      <div class="ovladanie">
+        <button class="tlacidlo mensie" id="restart">Začať odznova</button>
+      </div>
+    </section>
+
+    <section class="panel koniec skryte" id="koniec">
+      <div class="ilustracia" aria-hidden="true">🏆 🎉</div>
+      <h2>Výborne! Našiel/našla si všetky dvojice!</h2>
+      <p>Dokončené na <strong><span id="vysledneTahy">0</span> ťahov</strong>.</p>
+      <button class="tlacidlo" id="znova">HRAŤ ZNOVA</button>
+    </section>
+  </main>
+
+  <script>
+    // ====== OBSAH KARIET ======
+    // Ak chceš použiť vlastné obrázky, vlož ich do priečinka 03_OBRAZKY
+    // vedľa tohto HTML súboru a doplň názvy do vlastnosti image.
+    // Príklad: { id: 1, emoji: "🍎", image: "03_OBRAZKY/jablko.png" }
+    // Ak image necháš prázdne, zobrazí sa emoji.
+    const motivy = [
+      { id: 1, emoji: "🏗️", image: "" }, // žeriav
+      { id: 2, emoji: "🚧", image: "" }, // stavebné zábrany
+      { id: 3, emoji: "🧱", image: "" }, // tehla
+      { id: 4, emoji: "🔨", image: "" }, // kladivo
+      { id: 5, emoji: "🪚", image: "" }, // píla
+      { id: 6, emoji: "🦺", image: "" }, // reflexná vesta
+      { id: 7, emoji: "👷", image: "" }, // stavbár
+      { id: 8, emoji: "🚜", image: "" }, // pracovný stroj
+      { id: 9, emoji: "🛠️", image: "" }, // náradie
+      { id: 10, emoji: "🏠", image: "" } // dom
+    ];
+
+    const uvod = document.getElementById("uvod");
+    const hra = document.getElementById("hra");
+    const koniec = document.getElementById("koniec");
+    const mriezka = document.getElementById("mriezka");
+    const tahyText = document.getElementById("tahy");
+    const dvojiceText = document.getElementById("dvojice");
+
+    let prvaKarta = null;
+    let druhaKarta = null;
+    let zamknute = false;
+    let tahy = 0;
+    let najdeneDvojice = 0;
+
+    // Zamieša karty náhodným poradím (Fisher-Yates algoritmus).
+    function zamiesaj(pole) {
+      const vysledok = [...pole];
+      for (let i = vysledok.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [vysledok[i], vysledok[j]] = [vysledok[j], vysledok[i]];
+      }
+      return vysledok;
+    }
+
+    function spustiHru() {
+      uvod.classList.add("skryte");
+      koniec.classList.add("skryte");
+      hra.style.display = "block";
+
+      prvaKarta = null;
+      druhaKarta = null;
+      zamknute = false;
+      tahy = 0;
+      najdeneDvojice = 0;
+      tahyText.textContent = tahy;
+      dvojiceText.textContent = najdeneDvojice;
+      mriezka.innerHTML = "";
+
+      const vsetkyKarty = zamiesaj([...motivy, ...motivy]);
+      vsetkyKarty.forEach((motiv, index) => {
+        const karta = document.createElement("button");
+        karta.type = "button";
+        karta.className = "karta";
+        karta.setAttribute("aria-label", "Otočiť kartu " + (index + 1));
+        karta.dataset.id = motiv.id;
+
+        const vnutro = document.createElement("span");
+        vnutro.className = "karta-vnutro";
+
+        const rub = document.createElement("span");
+        rub.className = "strana rub";
+        rub.setAttribute("aria-hidden", "true");
+
+        const lic = document.createElement("span");
+        lic.className = "strana lic";
+        if (motiv.image) {
+          const obrazok = document.createElement("img");
+          obrazok.src = motiv.image;
+          obrazok.alt = motiv.emoji;
+          obrazok.onerror = () => { lic.textContent = motiv.emoji; };
+          lic.appendChild(obrazok);
+        } else {
+          lic.textContent = motiv.emoji;
+        }
+
+        vnutro.append(rub, lic);
+        karta.appendChild(vnutro);
+        karta.addEventListener("click", () => otocKartu(karta));
+        mriezka.appendChild(karta);
+      });
+    }
+
+    function otocKartu(karta) {
+      // Nedovolíme otočiť už nájdenú kartu, tú istú kartu dvakrát
+      // ani ďalšie karty, kým sa nevyhodnotí predchádzajúca dvojica.
+      if (zamknute || karta.classList.contains("otocena") ||
+          karta.classList.contains("najdena")) return;
+
+      karta.classList.add("otocena");
+
+      if (!prvaKarta) {
+        prvaKarta = karta;
+        return;
+      }
+
+      druhaKarta = karta;
+      tahy++;
+      tahyText.textContent = tahy;
+
+      if (prvaKarta.dataset.id === druhaKarta.dataset.id) {
+        // Správna dvojica zostane otočená.
+        prvaKarta.classList.add("najdena");
+        druhaKarta.classList.add("najdena");
+        najdeneDvojice++;
+        dvojiceText.textContent = najdeneDvojice;
+        vycistiVyber();
+
+        if (najdeneDvojice === motivy.length) {
+          setTimeout(zobrazKoniec, 450);
+        }
+      } else {
+        // Nesprávna dvojica sa po krátkej chvíli otočí naspäť.
+        zamknute = true;
+        setTimeout(() => {
+          prvaKarta.classList.remove("otocena");
+          druhaKarta.classList.remove("otocena");
+          vycistiVyber();
+        }, 850);
+      }
+    }
+
+    function vycistiVyber() {
+      prvaKarta = null;
+      druhaKarta = null;
+      zamknute = false;
+    }
+
+    function zobrazKoniec() {
+      hra.style.display = "none";
+      koniec.classList.remove("skryte");
+      document.getElementById("vysledneTahy").textContent = tahy;
+    }
+
+    document.getElementById("spustit").addEventListener("click", spustiHru);
+    document.getElementById("restart").addEventListener("click", spustiHru);
+    document.getElementById("znova").addEventListener("click", spustiHru);
+  </script>
 </body>
 </html>

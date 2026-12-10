@@ -1,18 +1,1672 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="galeria-placeholder" content="1">
-  <title>Pripravuje sa</title>
-  <link rel="stylesheet" href="../../../assets/galeria.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SlovakWordle | Spisovná slovenská slovná hra</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #d1d5db;
+            --border-active: #6b7280;
+            --key-bg: #e5e7eb;
+            --key-text: #111827;
+            --color-correct: #538d4e;
+            --color-present: #c9b458;
+            --color-absent: #787c7e;
+            --tile-text-revealed: #ffffff;
+        }
+
+        html.dark {
+            --bg-primary: #121213;
+            --bg-secondary: #1e1e20;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #3a3a3c;
+            --border-active: #6e6e73;
+            --key-bg: #818384;
+            --key-text: #ffffff;
+            --color-correct: #538d4e;
+            --color-present: #b59f3b;
+            --color-absent: #3a3a3c;
+            --tile-text-revealed: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            max-width: 768px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .header-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 8px 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+
+        .icon-btn:hover {
+            opacity: 0.85;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .icon-btn svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .title-block {
+            text-align: center;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .title-badge {
+            background-color: var(--color-correct);
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 1.15rem;
+        }
+
+        .title-sub {
+            margin: 2px 0 0 0;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Notifications & Hint */
+        .top-alerts {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 8px 16px 0 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background-color: #1f2937;
+            color: #ffffff;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        html.dark .toast {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+
+        #hint-banner {
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Board */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+        }
+
+        #board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 7px;
+            width: 100%;
+            max-width: 330px;
+        }
+
+        .board-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+        }
+
+        .tile {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.4rem, 4.5vw, 1.95rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            user-select: none;
+            border-radius: 10px;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .tile[data-state="active"] {
+            border-color: var(--border-active);
+            animation: popIn 0.12s ease-out;
+        }
+
+        .tile[data-state="correct"] {
+            background-color: var(--color-correct);
+            border-color: var(--color-correct);
+            color: var(--tile-text-revealed);
+        }
+
+        .tile[data-state="present"] {
+            background-color: var(--color-present);
+            border-color: var(--color-present);
+            color: var(--tile-text-revealed);
+        }
+
+        .tile[data-state="absent"] {
+            background-color: var(--color-absent);
+            border-color: var(--color-absent);
+            color: var(--tile-text-revealed);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes flipTile {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+
+        .tile.flip {
+            animation: flipTile 0.5s ease forwards;
+        }
+
+        @keyframes shakeRow {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .row-shake {
+            animation: shakeRow 0.35s ease-in-out;
+        }
+
+        @keyframes bounceTile {
+            0%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-14px); }
+            70% { transform: translateY(-6px); }
+        }
+
+        .tile.bounce {
+            animation: bounceTile 0.6s ease;
+        }
+
+        /* Keyboard */
+        footer {
+            width: 100%;
+            max-width: 660px;
+            margin: 0 auto;
+            padding: 4px 8px 14px 8px;
+            user-select: none;
+        }
+
+        #keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .kb-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .key-btn {
+            background-color: var(--key-bg);
+            color: var(--key-text);
+            font-family: inherit;
+            font-weight: 700;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s ease, transform 0.08s ease, opacity 0.15s ease;
+            border: none;
+            padding: 0;
+            height: 46px;
+            flex: 1;
+            max-width: 44px;
+            font-size: 0.95rem;
+        }
+
+        .key-btn.diacritic {
+            height: 38px;
+            max-width: none;
+            font-size: 0.8rem;
+        }
+
+        .key-btn.wide {
+            flex: 1.5;
+            max-width: 68px;
+            font-size: 0.78rem;
+            padding: 0 6px;
+        }
+
+        .key-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .key-btn:active {
+            transform: scale(0.93);
+        }
+
+        .key-btn[data-state="correct"] {
+            background-color: var(--color-correct);
+            color: #ffffff;
+        }
+
+        .key-btn[data-state="present"] {
+            background-color: var(--color-present);
+            color: #ffffff;
+        }
+
+        .key-btn[data-state="absent"] {
+            background-color: var(--color-absent);
+            color: #ffffff;
+            opacity: 0.65;
+        }
+
+        /* Modals */
+        .hidden {
+            display: none !important;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-card {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 440px;
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .modal-header h2 {
+            margin: 4px 0 0 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            opacity: 0.7;
+            cursor: pointer;
+            font-size: 1.6rem;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .close-btn:hover {
+            opacity: 1;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .word-card {
+            border-radius: 14px;
+            padding: 16px;
+            margin: 16px 0;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .word-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .word-reveal {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-correct);
+        }
+
+        .pos-tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #b45309;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        html.dark .pos-tag {
+            color: #fcd34d;
+        }
+
+        .meaning-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 0 0 4px 0;
+        }
+
+        .meaning-text {
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            font-weight: 500;
+        }
+
+        .stats-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+            margin: 16px 0;
+            padding: 10px 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        .stat-box {
+            padding: 10px 6px;
+            border-radius: 12px;
+            background-color: var(--bg-secondary);
+        }
+
+        .stat-num {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .stat-lbl {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-correct);
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-primary:hover, .btn-secondary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .help-example {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            font-size: 0.875rem;
+        }
+
+        .help-tile {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .tip-box {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            margin-top: 12px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .dist-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .dist-bar-bg {
+            flex: 1;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .dist-bar-fill {
+            padding: 3px 8px;
+            text-align: right;
+            color: #ffffff;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            .btn-label-desktop {
+                display: none;
+            }
+            .key-btn {
+                height: 44px;
+                font-size: 0.9rem;
+            }
+            .key-btn.diacritic {
+                height: 34px;
+                font-size: 0.72rem;
+            }
+            .kb-row {
+                gap: 3px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <nav class="crumbs"><a href="../../../">Žiacke aplikácie</a> › <a href="../../">2026-27</a> › <a href="../">2.A</a></nav>
-    <h1>Pripravuje sa</h1>
-    <p>Na aplikácii sa ešte pracuje. Pozrite sa sem neskôr.</p>
-  </header>
+
+    <header>
+        <div class="header-group">
+            <button id="btn-help" class="icon-btn" title="Pravidlá hry" aria-label="Pravidlá hry">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </button>
+            <button id="btn-hint" class="icon-btn" title="Nápoveda (slovný druh)">
+                <span>💡</span>
+                <span class="btn-label-desktop">Nápoveda</span>
+            </button>
+        </div>
+
+        <div class="title-block">
+            <h1>
+                <span>Slovak</span>
+                <span class="title-badge">WORDLE</span>
+            </h1>
+            <p class="title-sub">Spisovné slovenské slová</p>
+        </div>
+
+        <div class="header-group">
+            <button id="btn-stats" class="icon-btn" title="Štatistiky" aria-label="Štatistiky">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </button>
+            <button id="btn-theme" class="icon-btn" title="Prepnúť tmavý/svetlý režim" aria-label="Prepnúť režim">
+                <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <svg id="icon-sun" class="hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="top-alerts">
+        <div id="toast-container"></div>
+        <div id="hint-banner" class="hidden"></div>
+    </div>
+
+    <main>
+        <div id="board"></div>
+    </main>
+
+    <footer>
+        <div id="keyboard"></div>
+    </footer>
+
+    <!-- MODÁLNE OKNO: Koniec hry -->
+    <div id="modal-endgame" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <span id="endgame-badge" class="badge-pill">Výhra</span>
+                    <h2 id="endgame-title">Výborne! Uhádol si!</h2>
+                </div>
+                <button class="close-btn" onclick="closeModal('modal-endgame')">&times;</button>
+            </div>
+
+            <div class="word-card">
+                <div class="word-card-top">
+                    <span id="endgame-word" class="word-reveal">ŠKOLA</span>
+                    <span id="endgame-region" class="pos-tag">Podstatné meno</span>
+                </div>
+                <p class="meaning-label">Výklad a príklad použitia:</p>
+                <p id="endgame-meaning" class="meaning-text">
+                    Vzdelávacia ustanovizeň; budova, v ktorej prebieha vyučovanie.
+                </p>
+            </div>
+
+            <div class="stats-grid-3">
+                <div>
+                    <div id="end-stat-played" class="stat-num">0</div>
+                    <div class="stat-lbl">Odohrané</div>
+                </div>
+                <div>
+                    <div id="end-stat-winpct" class="stat-num">0%</div>
+                    <div class="stat-lbl">Úspešnosť</div>
+                </div>
+                <div>
+                    <div id="end-stat-streak" class="stat-num">0</div>
+                    <div class="stat-lbl">Séria výhier</div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-share" class="btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                    <span>Zdieľať výsledok</span>
+                </button>
+                <button id="btn-new-game" class="btn-primary">
+                    Nová hra ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODÁLNE OKNO: Pravidlá hry -->
+    <div id="modal-help" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Ako hrať SlovakWordle?</h2>
+                <button class="close-btn" onclick="closeModal('modal-help')">&times;</button>
+            </div>
+
+            <div style="font-size: 0.9rem; line-height: 1.55;">
+                <p style="margin-top: 0;">Uhádni tajné <strong>5-písmenové spisovné slovenské slovo</strong> na maximálne <strong>6 pokusov</strong>.</p>
+                <p>Hra prijíma <strong>iba existujúce spisovné 5-písmenové slovenské slová</strong> (náhodné zhluky písmen slovník nepovolí).</p>
+
+                <div class="help-example">
+                    <div class="help-tile" style="background-color: var(--color-correct);">Š</div>
+                    <div><strong>Zelená:</strong> Písmeno sa v slove nachádza a je na <strong>správnom mieste</strong>.</div>
+                </div>
+                <div class="help-example">
+                    <div class="help-tile" style="background-color: var(--color-present);">K</div>
+                    <div><strong>Žltá:</strong> Písmeno sa v slove nachádza, ale je na <strong>inom mieste</strong>.</div>
+                </div>
+                <div class="help-example">
+                    <div class="help-tile" style="background-color: var(--color-absent);">A</div>
+                    <div><strong>Sivá:</strong> Písmeno sa v hľadanom slove <strong>vôbec nenachádza</strong>.</div>
+                </div>
+
+                <div class="tip-box">
+                    <strong>Tip:</strong> Nezabúdaj na dĺžne a mäkčene (Á, Ä, Č, Ď, É, Í, Ĺ, Ľ, Ň, Ó, Ô, Ŕ, Š, Ť, Ú, Ý, Ž). Nájdeš ich v hornom rade virtuálnej klávesnice alebo ich môžeš písať priamo na svojej klávesnici.
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-help')" class="btn-primary btn-full">
+                Poďme hrať!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODÁLNE OKNO: Štatistiky -->
+    <div id="modal-stats" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Tvoje štatistiky</h2>
+                <button class="close-btn" onclick="closeModal('modal-stats')">&times;</button>
+            </div>
+
+            <div class="stats-grid-4">
+                <div class="stat-box">
+                    <div id="stat-played" class="stat-num">0</div>
+                    <div class="stat-lbl">Hry</div>
+                </div>
+                <div class="stat-box">
+                    <div id="stat-winpct" class="stat-num">0%</div>
+                    <div class="stat-lbl">Výhry</div>
+                </div>
+                <div class="stat-box">
+                    <div id="stat-streak" class="stat-num">0</div>
+                    <div class="stat-lbl">Aktuálna séria</div>
+                </div>
+                <div class="stat-box">
+                    <div id="stat-maxstreak" class="stat-num">0</div>
+                    <div class="stat-lbl">Najlepšia séria</div>
+                </div>
+            </div>
+
+            <p class="meaning-label" style="margin-top: 16px; margin-bottom: 8px;">Rozloženie pokusov</p>
+            <div id="guess-distribution"></div>
+
+            <button onclick="closeModal('modal-stats')" class="btn-secondary btn-full">
+                Zavrieť
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const RAW_TARGET_WORDS = [
+            { word: "ŠKOLA", pos: "Podstatné meno", meaning: "Vzdelávacia ustanovizeň; budova, v ktorej prebieha vyučovanie. (Príklad: Deti ráno kráčajú do školy.)" },
+            { word: "KNIHA", pos: "Podstatné meno", meaning: "Väčší tlačený alebo rukopisný slovesný útvar spojený do väzby. (Príklad: Večer si rád prečítam dobrú knihu.)" },
+            { word: "MESTO", pos: "Podstatné meno", meaning: "Väčšie sídlisko s mestskými právami, rozvinutou infraštruktúrou a kultúrou. (Príklad: Košice sú krásne historické mesto.)" },
+            { word: "STROM", pos: "Podstatné meno", meaning: "Trváca drevina s kmeňom a rozkonárenou korunou. (Príklad: Na lúke rástol starý košatý strom.)" },
+            { word: "OBLAK", pos: "Podstatné meno", meaning: "Viditeľný zhluk vodných kvapiek alebo ľadových kryštálikov v atmosfére. (Príklad: Slnko sa skrylo za biely oblak.)" },
+            { word: "SLNKO", pos: "Podstatné meno", meaning: "Centrálna hviezda našej slnečnej sústavy, zdroj svetla a tepla. (Príklad: Ráno vyšlo jasné jarné slnko.)" },
+            { word: "RYBÁR", pos: "Podstatné meno", meaning: "Človek, ktorý loví ryby ako zamestnanie alebo záľubu. (Príklad: Trpezlivý rybár sedel na brehu rieky.)" },
+            { word: "KOVÁČ", pos: "Podstatné meno", meaning: "Remeselník spracúvajúci rozžeravené železo a iné kovy kutím. (Príklad: Kováč ukoval pre koňa novú podkovu.)" },
+            { word: "LAMPA", pos: "Podstatné meno", meaning: "Svietidlo určené na osvetlenie miestnosti alebo pracovného stola. (Príklad: Na nočnom stolíku svietila malá lampa.)" },
+            { word: "DVERE", pos: "Podstatné meno", meaning: "Pohyblivá konštrukcia uzatvárajúca vchod do budovy alebo miestnosti. (Príklad: Pri odchode nezabudni zamknúť dvere.)" },
+            { word: "STENA", pos: "Podstatné meno", meaning: "Zvislá stavebná konštrukcia ohraničujúca miestnosť alebo budovu. (Príklad: Na bielej stene visel rodinný obraz.)" },
+            { word: "CESTO", pos: "Podstatné meno", meaning: "Hustá tvárna zmes múky, vody alebo mlieka na pečenie a varenie. (Príklad: Babička vymiesila kysnuté cesto na koláč.)" },
+            { word: "MASLO", pos: "Podstatné meno", meaning: "Mliečny tuk získaný stĺkaním smotany. (Príklad: Čerstvý chlieb natrela tenkou vrstvou masla.)" },
+            { word: "BANÁN", pos: "Podstatné meno", meaning: "Podlhovasté sladké tropické ovocie so žltou šupkou. (Príklad: Na desiatu si zbalil zrelý banán.)" },
+            { word: "MRKVA", pos: "Podstatné meno", meaning: "Koreňová zelenina so sladkastým oranžovým koreňom. (Príklad: Do polievky nakrájala čerstvú mrkvu.)" },
+            { word: "ŠALÁT", pos: "Podstatné meno", meaning: "Listová zelenina alebo pokrm pripravený z nakrájanej zeleniny či ovocia. (Príklad: K obedu sme si dali čerstvý zeleninový šalát.)" },
+            { word: "KOLÁČ", pos: "Podstatné meno", meaning: "Sladké pečivo z kysnutého, krehkého alebo piškótového cesta. (Príklad: V nedeľu voňal v kuchyni makový koláč.)" },
+            { word: "TORTA", pos: "Podstatné meno", meaning: "Slávnostný plnený a zdobený múčnik okrúhleho alebo hranatého tvaru. (Príklad: Oslávenec sfúkol sviečky na narodeninovej torte.)" },
+            { word: "POHÁR", pos: "Podstatné meno", meaning: "Nádoba na pitie zo skla, porcelánu či kovu; aj športová trofej. (Príklad: Nalial si pohár čistej pramenitej vody.)" },
+            { word: "NOŽÍK", pos: "Podstatné meno", meaning: "Menší ručný nástroj s ostrou čepeľou na krájanie alebo strúhanie. (Príklad: Vreckový nožík sa v lese vždy zíde.)" },
+            { word: "SÚBOR", pos: "Podstatné meno", meaning: "Usporiadaný celok údajov v počítači alebo skupina umeleckých účinkujúcich. (Príklad: Dokument uložil ako nový textový súbor.)" },
+            { word: "HESLO", pos: "Podstatné meno", meaning: "Tajný reťazec znakov na overenie prístupu; aj stručná výstižná myšlienka. (Príklad: Do účtu sa prihlásiš zadaním správneho hesla.)" },
+            { word: "ODKAZ", pos: "Podstatné meno", meaning: "Stručná správa zanechaná niekomu; aj duchovné dedičstvo. (Príklad: Na stole nechal krátky písomný odkaz.)" },
+            { word: "OBRAZ", pos: "Podstatné meno", meaning: "Výtvarné dielo namaľované na plátne alebo papieri; aj vizuálny vnem. (Príklad: Maliar dokončil svoj najnovší krajinársky obraz.)" },
+            { word: "SOCHA", pos: "Podstatné meno", meaning: "Trojrozmerné výtvarné dielo vytesané z kameňa, dreva alebo odliate z kovu. (Príklad: Uprostred námestia stála bronzová socha.)" },
+            { word: "HUDBA", pos: "Podstatné meno", meaning: "Umenie vyjadrujúce myšlienky a city prostredníctvom tónov a rytmu. (Príklad: V sále znela príjemná klasická hudba.)" },
+            { word: "TANEC", pos: "Podstatné meno", meaning: "Rytmický pohyb tela v sprievode hudby. (Príklad: Ľudový tanec zožal u divákov veľký potlesk.)" },
+            { word: "HEREC", pos: "Podstatné meno", meaning: "Umelec stvárňujúci postavy v divadle, vo filme alebo v televízii. (Príklad: Hlavný herec podal na javisku strhujúci výkon.)" },
+            { word: "BÁSEŇ", pos: "Podstatné meno", meaning: "Literárne dielo písané vo veršoch s rytmickou a zvukovou stavbou. (Príklad: Recitátor predniesol známu lyrickú báseň.)" },
+            { word: "ROMÁN", pos: "Podstatné meno", meaning: "Rozsiahle epické prozaické dielo so zložitým dejom a viacerými postavami. (Príklad: Historický román si získal tisíce čitateľov.)" },
+            { word: "ZOŠIT", pos: "Podstatné meno", meaning: "Zviazané čisté, linajkové alebo štvorčekové hárky papiera na písanie. (Príklad: Žiak si zapísal poznámky do zošita.)" },
+            { word: "JAZYK", pos: "Podstatné meno", meaning: "Sústava dorozumievacích znakov národa; aj svalnatý orgán v ústach. (Príklad: Slovenský jazyk je bohatý na melodické slová.)" },
+            { word: "SLOVO", pos: "Podstatné meno", meaning: "Základná jazyková jednotka nesúca určitý význam. (Príklad: Každé spisovné slovo má v texte svoje miesto.)" },
+            { word: "ČÍSLO", pos: "Podstatné meno", meaning: "Matematický pojem vyjadrujúci množstvo alebo poradie. (Príklad: Päť je prvé nepárne číslo väčšie ako tri.)" },
+            { word: "ULICA", pos: "Podstatné meno", meaning: "Komunikácia v obci alebo meste lemovaná domami. (Príklad: Naša ulica je na jar plná rozkvitnutých stromov.)" },
+            { word: "RIEKA", pos: "Podstatné meno", meaning: "Väčší prirodzený vodný tok tečúci v koryte po zemskom povrchu. (Príklad: Najdlhšou slovenskou riekou je Váh.)" },
+            { word: "POTOK", pos: "Podstatné meno", meaning: "Menší prirodzený vodný tok, často prameniaci v horách. (Príklad: Horský potok veselo žblnkotal po kameňoch.)" },
+            { word: "OCEÁN", pos: "Podstatné meno", meaning: "Rozsiahla súvislá vodná plocha pokrývajúca väčšinu povrchu Zeme. (Príklad: Tichý oceán je najväčší na svete.)" },
+            { word: "MAČKA", pos: "Podstatné meno", meaning: "Menšia domáca alebo divá šelma známa obratnosťou a lovom myší. (Príklad: Domáca mačka spokojne priadla na pohovke.)" },
+            { word: "KRAVA", pos: "Podstatné meno", meaning: "Samica hovädzieho dobytka chovaná najmä pre mlieko. (Príklad: Na horskej pasienke sa pokojne pásla krava.)" },
+            { word: "PRASA", pos: "Podstatné meno", meaning: "Domáci alebo divý párnokopytník so zavalitým telom a rypákom. (Príklad: Na gazdovskom dvore chovali ružové prasa.)" },
+            { word: "KOHÚT", pos: "Podstatné meno", meaning: "Samec kury domácej s výrazným hrebeňom a pestrým perím. (Príklad: Kohút každé ráno kikiríkaním budil celú dedinu.)" },
+            { word: "HOLUB", pos: "Podstatné meno", meaning: "Stredne veľký vták so štíhlym zobákom, často žijúci v mestách. (Príklad: Poštový holub spoľahlivo našiel cestu domov.)" },
+            { word: "VRANA", pos: "Podstatné meno", meaning: "Inteligentný spevavý vták s čiernym alebo čierno-sivým perím. (Príklad: Na konári vysokej brezy sedela vrana.)" },
+            { word: "LÍŠKA", pos: "Podstatné meno", meaning: "Psovitá šelma s ryšavou srsťou a dlhým huňatým chvostom. (Príklad: V rozprávkach býva líška symbolom prefíkanosti.)" },
+            { word: "JELEŇ", pos: "Podstatné meno", meaning: "Veľký lesný párnokopytník, ktorého samce nosia rozvetvené parohy. (Príklad: Na lesnej čistinke sa objavil majestátny jeleň.)" },
+            { word: "SRNKA", pos: "Podstatné meno", meaning: "Samica srnca lesného, štíhly a plachý lesný prežúvavec. (Príklad: Mladá srnka preskočila lesný chodník.)" },
+            { word: "ZAJAC", pos: "Podstatné meno", meaning: "Rýchly bylinožravý cicavec s dlhými ušami a silnými zadnými nohami. (Príklad: Poľný zajac sa skryl vo vysokej tráve.)" },
+            { word: "JEŽKO", pos: "Podstatné meno", meaning: "Drobný hmyzožravý cicavec s chrbtom pokrytým pichliačmi. (Príklad: Večer sa v záhrade prechádzal malý ježko.)" },
+            { word: "MOTÝĽ", pos: "Podstatné meno", meaning: "Krídlatý hmyz s dvoma pármi pestrých šupinatých krídel. (Príklad: Pestrá babôčka je náš známy denný motýľ.)" },
+            { word: "VČELA", pos: "Podstatné meno", meaning: "Užitočný blanokrídly hmyz opeľujúci kvety a tvoriaci med. (Príklad: Včela medonosná zberá nektár z rozkvitnutej lipy.)" },
+            { word: "PAVÚK", pos: "Podstatné meno", meaning: "Osemnohý článkonožec schopný priasť jemné hodvábne siete. (Príklad: V rohu okna uplietol pavúk jemnú pavučinu.)" },
+            { word: "KOMÁR", pos: "Podstatné meno", meaning: "Drobný dvojkrídly bodavý hmyz žijúci najmä v blízkosti vôd. (Príklad: Pri večernom posedení pri jazere bzučal komár.)" },
+            { word: "MUCHA", pos: "Podstatné meno", meaning: "Bežný dvojkrídly hmyz s párom blanitých krídel. (Príklad: Na okennú tabuľu sadla obyčajná mucha.)" },
+            { word: "DIEŤA", pos: "Podstatné meno", meaning: "Mladý človek v období od narodenia po dospievanie; potomok. (Príklad: Zvedavé dieťa sa pýtalo na všetko okolo seba.)" },
+            { word: "MATKA", pos: "Podstatné meno", meaning: "Žena vo vzťahu k svojim deťom; mama. (Príklad: Starostlivá matka uspávala svoje bábätko.)" },
+            { word: "DCÉRA", pos: "Podstatné meno", meaning: "Osoba ženského pohlavia vo vzťahu k svojim rodičom. (Príklad: Ich staršia dcéra úspešne zmaturovala.)" },
+            { word: "BABKA", pos: "Podstatné meno", meaning: "Matka otca alebo matky; stará mama. (Príklad: Babka nám v nedeľu upiekla výborné buchty.)" },
+            { word: "DEDKO", pos: "Podstatné meno", meaning: "Otec otca alebo matky; starý otec. (Príklad: Dedko v dielni opravoval staré drevené hodiny.)" },
+            { word: "SUSED", pos: "Podstatné meno", meaning: "Človek bývajúci v bezprostrednom okolí, vo vedľajšom dome či byte. (Príklad: Ochotný sused nám pomohol pokosiť trávnik.)" },
+            { word: "LEKÁR", pos: "Podstatné meno", meaning: "Odborník s vysokoškolským medicínskym vzdelaním liečiaci chorých. (Príklad: Lekár dôkladne vyšetril pacienta a predpísal liečbu.)" },
+            { word: "ZUBÁR", pos: "Podstatné meno", meaning: "Lekár špecializujúci sa na prevenciu a liečbu chrupu a ústnej dutiny. (Príklad: Pravidelná kontrola u zubára chráni zdravé zuby.)" },
+            { word: "KAŠEĽ", pos: "Podstatné meno", meaning: "Prudký obranný výdychový reflex čistiaci dýchacie cesty. (Príklad: Bylinkový čaj s medom upokojil nepríjemný kašeľ.)" },
+            { word: "ŠPORT", pos: "Podstatné meno", meaning: "Pohybová a súťažná činnosť zameraná na rozvoj fyzickej zdatnosti. (Príklad: Pravidelný šport posilňuje zdravie aj psychiku.)" },
+            { word: "HOKEJ", pos: "Podstatné meno", meaning: "Rýchla kolektívna loptová alebo puková hra hraná hokejkami. (Príklad: Ľadový hokej patrí medzi najobľúbenejšie športy.)" },
+            { word: "TENIS", pos: "Podstatné meno", meaning: "Loptová hra pre dvoch alebo štyroch hráčov hraná raketami cez sieť. (Príklad: V lete si radi zahráme tenis na antukovom kurte.)" },
+            { word: "LOPTA", pos: "Podstatné meno", meaning: "Guľatý športový predmet používaný pri mnohých loptových hrách. (Príklad: Futbalová lopta skončila presne v hornom rohu bránky.)" },
+            { word: "ZÁPAS", pos: "Podstatné meno", meaning: "Športové stretnutie dvoch súperov alebo družstiev; aj úsilie o niečo. (Príklad: Finálový zápas sledovalo vypredané hľadisko.)" },
+            { word: "VÍŤAZ", pos: "Podstatné meno", meaning: "Ten, kto zvíťazil v súťaži, zápase alebo boji. (Príklad: Víťaz pretekov prevzal zlatú medailu.)" },
+            { word: "DIVÁK", pos: "Podstatné meno", meaning: "Človek sledujúci divadelné predstavenie, film alebo športové podujatie. (Príklad: Každý divák v sále pozorne sledoval dej.)" },
+            { word: "CESTA", pos: "Podstatné meno", meaning: "Dopravná komunikácia spájajúca miesta; aj smer putovania. (Príklad: Horská cesta sa kľukatila pomedzi vysoké jedle.)" },
+            { word: "VODIČ", pos: "Podstatné meno", meaning: "Osoba riadiaca motorové vozidlo; vo fyzike látka vedúca prúd. (Príklad: Skúsený vodič prispôsobil jazdu hustému dažďu.)" },
+            { word: "KUFOR", pos: "Podstatné meno", meaning: "Pevná prenosná batožina s rúčkou na uloženie vecí pri cestovaní. (Príklad: Pred dovolenkou si zbalil veľký cestovný kufor.)" },
+            { word: "BATOH", pos: "Podstatné meno", meaning: "Cestovná alebo turistická taška nosená pomocou popruhov na chrbte. (Príklad: Turista si na plecia vyložil ľahký batoh.)" },
+            { word: "KABÁT", pos: "Podstatné meno", meaning: "Vrchný dlhší odev nosený v chladnom počasí. (Príklad: V zime si obliekol teplý vlnený kabát.)" },
+            { word: "BUNDA", pos: "Podstatné meno", meaning: "Kratší vrchný odev zapínaný vpredu, vhodný na prechodné či zimné obdobie. (Príklad: Nepremokavá bunda ho ochránila pred vetrom.)" },
+            { word: "SUKŇA", pos: "Podstatné meno", meaning: "Ženský vrchný odev siahajúci od pása nadol. (Príklad: K bielej blúzke si obliekla modrú skladanú sukňu.)" },
+            { word: "ČIŽMY", pos: "Podstatné meno", meaning: "Vysoká obuv siahajúca nad členky alebo až po kolená. (Príklad: Do hlbokého snehu si obula zateplené čižmy.)" },
+            { word: "KARTA", pos: "Podstatné meno", meaning: "Obdĺžnikový lístok z tvrdého papiera alebo plastu; platobná či hracia karta. (Príklad: V obchode zaplatil bezkontaktne platobnou kartou.)" },
+            { word: "BANKA", pos: "Podstatné meno", meaning: "Finančná inštitúcia spravujúca vklady, úvery a platobný styk. (Príklad: Banka sídli v modernej budove v centre mesta.)" },
+            { word: "ZĽAVA", pos: "Podstatné meno", meaning: "Zníženie pôvodnej predajnej ceny tovaru alebo služby. (Príklad: Na zimné bundy bola v obchode tridsaťpercentná zľava.)" },
+            { word: "NÁKUP", pos: "Podstatné meno", meaning: "Kúpa tovaru alebo súhrn zakúpených vecí. (Príklad: Veľký víkendový nákup odniesli v plátenných taškách.)" },
+            { word: "TOVAR", pos: "Podstatné meno", meaning: "Výrobok alebo produkt určený na predaj a výmenu na trhu. (Príklad: Čerstvý tovar vyložili na pulty hneď ráno.)" },
+            { word: "ZÁMOK", pos: "Podstatné meno", meaning: "Honosné šľachtické sídlo; aj mechanizmus na zamykanie dverí. (Príklad: Bojnický zámok patrí k najkrajším pamiatkam na Slovensku.)" },
+            { word: "MAREC", pos: "Podstatné meno", meaning: "Tretí mesiac kalendárneho roka, v ktorom sa začína astronomická jar. (Príklad: Marec je tradične označovaný ako mesiac knihy.)" },
+            { word: "APRÍL", pos: "Podstatné meno", meaning: "Štvrtý mesiac kalendárneho roka známy premenlivým počasím. (Príklad: Prvý apríl je dňom veselých žartov.)" },
+            { word: "JESEŇ", pos: "Podstatné meno", meaning: "Ročné obdobie medzi letom a zimou typické opadávaním lístia. (Príklad: Farebná jeseň vymaľovala lesy do zlatista.)" },
+            { word: "VEČER", pos: "Podstatné meno", meaning: "Časť dňa od západu slnka do noci. (Príklad: Letný večer bol príjemne teplý a tichý.)" },
+            { word: "BUDÍK", pos: "Podstatné meno", meaning: "Hodiny vybavené zvukovým signálom na zobudenie v určený čas. (Príklad: Budík zazvonil presne o šiestej hodine ráno.)" },
+            { word: "BÚRKA", pos: "Podstatné meno", meaning: "Prudký atmosférický jav sprevádzaný bleskami, hromami, vetrom a dažďom. (Príklad: Popoludní sa nad horami prehnala silná búrka.)" },
+            { word: "BLESK", pos: "Podstatné meno", meaning: "Silný svetelný elektrický výboj v atmosfére počas búrky. (Príklad: Jasný blesk na okamih osvetlil nočnú oblohu.)" },
+            { word: "FARBA", pos: "Podstatné meno", meaning: "Zrakový vnem vyvolaný svetlom určitej vlnovej dĺžky; náterová látka. (Príklad: Zelená farba pôsobí na oči upokojujúco.)" },
+            { word: "BIELA", pos: "Prídavné meno", meaning: "Majúca farbu čerstvého snehu alebo mlieka. (Príklad: Biela košeľa sa hodí na každú slávnostnú príležitosť.)" },
+            { word: "MODRÁ", pos: "Prídavné meno", meaning: "Majúca farbu jasnej dennej oblohy alebo hlbokého mora. (Príklad: Nad hlavami sa rozprestierala bezoblačná modrá obloha.)" },
+            { word: "HNEDÁ", pos: "Prídavné meno", meaning: "Majúca farbu gaštanov, kôry stromov alebo čokolády. (Príklad: Hnedá kožená taška vyzerala veľmi elegantne.)" },
+            { word: "PÍSAŤ", pos: "Sloveso", meaning: "Zaznamenávať písmená, slová a myšlienky na papier alebo klávesnicou. (Príklad: Žiaci sa učia úhľadne písať perom.)" },
+            { word: "ČÍTAŤ", pos: "Sloveso", meaning: "Vnímať a rozumieť písanému alebo tlačenému textu. (Príklad: Rada chodí do knižnice a učí sa rýchlo čítať.)" },
+            { word: "BEŽAŤ", pos: "Sloveso", meaning: "Pohybovať sa rýchlym krokom, pri ktorom sú chvíľu obe nohy vo vzduchu. (Príklad: Športovec začal bežať posledné kolo pretekov.)" },
+            { word: "VARIŤ", pos: "Sloveso", meaning: "Pripravovať pokrm pôsobením tepla vo vode alebo inej tekutine. (Príklad: V nedeľu ráno začala mama variť slepačí vývar.)" },
+            { word: "POČUŤ", pos: "Sloveso", meaning: "Vnímať zvuky sluchovým orgánom. (Príklad: Z diaľky bolo počuť spev lesných vtákov.)" },
+            { word: "VÁŽIŤ", pos: "Sloveso", meaning: "Zisťovať hmotnosť na váhe; mať určitú hmotnosť; ctiť si niekoho. (Príklad: Musíme si vážiť úprimné priateľstvo.)" },
+            { word: "HÁDAŤ", pos: "Sloveso", meaning: "Usudzovať, tipovať riešenie hádanky alebo neznámeho slova. (Príklad: V tejto hre môžeš hádať slovo na šesť pokusov.)" },
+            { word: "DÚFAŤ", pos: "Sloveso", meaning: "Očakávať niečo priaznivé, veriť v dobrý výsledok. (Príklad: Všetci sme začali dúfať v pekné slnečné počasie.)" },
+            { word: "ČAKAŤ", pos: "Sloveso", meaning: "Zotrvávať na mieste dovtedy, kým niekto nepríde alebo sa niečo nestane. (Príklad: Na nástupišti musel čakať na rýchlik desať minút.)" },
+            { word: "LEŽAŤ", pos: "Sloveso", meaning: "Mať telo vo vodorovnej polohe na podložke; nachádzať sa niekde. (Príklad: Po náročnej túre si chcel chvíľu ležať v tráve.)" },
+            { word: "VSTAŤ", pos: "Sloveso", meaning: "Zdvihnúť sa zo sedu alebo ľahu na nohy; prebudiť sa z postele. (Príklad: Ráno musel vstať o hodinu skôr než zvyčajne.)" },
+            { word: "HODIŤ", pos: "Sloveso", meaning: "Švihom ruky uviesť predmet do pohybu vzduchom. (Príklad: Brankár dokázal hodiť loptu až za polovicu ihriska.)" },
+            { word: "ŤAHAŤ", pos: "Sloveso", meaning: "Pôsobiť silou smerom k sebe alebo za sebou. (Príklad: Kone pomáhali ťažiť a ťahať drevo z lesa.)" },
+            { word: "REZAŤ", pos: "Sloveso", meaning: "Oddeľovať alebo deliť materiál ostrým nástrojom (nožom, pílou). (Príklad: Ostrá pílka dokázala ľahko rezať suché drevo.)" },
+            { word: "PIECŤ", pos: "Sloveso", meaning: "Upravovať pokrm suchým teplom v rúre alebo peci. (Príklad: Pred sviatkami budeme piecť medovníky.)" },
+            { word: "VOŇAŤ", pos: "Sloveso", meaning: "Šíriť príjemnú vôňu; vnímať vôňu čuchom. (Príklad: Celá lúka začala voňať po materinej dúške.)" },
+            { word: "PRŠAŤ", pos: "Sloveso", meaning: "Padať vo forme dažďových kvapiek z oblakov. (Príklad: Podľa predpovede má popoludní mierne pršať.)" },
+            { word: "FÚKAŤ", pos: "Sloveso", meaning: "Prúdiť (o vetre); vyfukovať vzduch z úst. (Príklad: Na hrebeni hôr začal fúkať silný vietor.)" },
+            { word: "ZRIEŤ", pos: "Sloveso", meaning: "Nadobúdať zrelosť (o ovocí, obilí alebo človeku). (Príklad: Na slnečnom svahu začalo sladké hrozno zrieť.)" },
+            { word: "SADIŤ", pos: "Sloveso", meaning: "Vkladať rastliny, sadenice alebo hľuzy do pôdy, aby rástli. (Príklad: Na jar budeme v záhrade sadiť mladé stromčeky.)" },
+            { word: "KŔMIŤ", pos: "Sloveso", meaning: "Podávať potravu zvieratám alebo malému dieťaťu. (Príklad: V zime chodíme kŕmiť vtáčiky do kŕmidla.)" },
+            { word: "LOVIŤ", pos: "Sloveso", meaning: "Chytať divú zver alebo ryby. (Príklad: Vydra dokáže obratne loviť ryby pod vodou.)" },
+            { word: "SUŠIŤ", pos: "Sloveso", meaning: "Zbavovať vlhkosti pôsobením tepla alebo vzduchu. (Príklad: Na povale sme zvykli sušiť liečivé bylinky.)" },
+            { word: "LEPIŤ", pos: "Sloveso", meaning: "Spájať dva predmety pomocou lepidla. (Príklad: Deti na výtvarnej výchove začali lepiť papierový model.)" },
+            { word: "FOTIŤ", pos: "Sloveso", meaning: "Zhotovovať snímky fotoaparátom alebo mobilným telefónom. (Príklad: Turisti si začali fotiť panorámu Vysokých Tatier.)" },
+            { word: "MENIŤ", pos: "Sloveso", meaning: "Robiť iným, premieňať podobu alebo vymieňať jednu vec za druhú. (Príklad: Počasie v horách sa dokáže meniť z minúty na minútu.)" },
+            { word: "TEPLO", pos: "Podstatné meno", meaning: "Príjemne vysoká teplota vzduchu alebo telesa; forma energie. (Príklad: Po dlhej zime sme sa všetci tešili na jarné teplo.)" },
+            { word: "SVETLÝ", pos: "Prídavné meno", meaning: "Dobre osvetlený, jasný alebo majúci bledý odtieň. (Príklad: Priestranný a svetlý byt mal veľké okná.)" },
+            { word: "TMAVÝ", pos: "Prídavné meno", meaning: "Majúci málo svetla alebo sýty tmavý odtieň farby. (Príklad: Vstúpili sme do chladného a tmavého lesa.)" },
+            { word: "DOBRÝ", pos: "Prídavné meno", meaning: "Majúci kladné vlastnosti, kvalitný, láskavý alebo chutný. (Príklad: Dobrý priateľ pomôže aj v ťažkej chvíli.)" },
+            { word: "VEĽKÝ", pos: "Prídavné meno", meaning: "Majúci značné rozmery, rozsah alebo význam. (Príklad: Na námestí stál veľký vianočný stromček.)" },
+            { word: "STARÝ", pos: "Prídavné meno", meaning: "Majúci vysoký vek; existujúci už dávno. (Príklad: Starý dub pamätá mnohé generácie.)" },
+            { word: "MLADÝ", pos: "Prídavné meno", meaning: "Majúci nízky vek, svieži, v počiatočnom štádiu vývoja. (Príklad: Mladý stromček potrebuje dostatok vlahy.)" },
+            { word: "ČISTÝ", pos: "Prídavné meno", meaning: "Zbavený nečistôt, špiny alebo prímesí; priezračný. (Príklad: Čistý horský vzduch osviežil všetkých turistov.)" },
+            { word: "SLADKÝ", pos: "Prídavné meno", meaning: "Majúci chuť cukru alebo medu; milý, príjemný. (Príklad: Dozretý melón bol mimoriadne sladký.)" },
+            { word: "SLANÝ", pos: "Prídavné meno", meaning: "Obsahujúci soľ alebo majúci chuť soli. (Príklad: Morský vzduch aj slaný príboj pripomínali leto.)" },
+            { word: "TICHÝ", pos: "Prídavné meno", meaning: "Nevydávajúci takmer nijaký zvuk, pokojný, nehlučný. (Príklad: Večer nastal tichý pokoj v celej dedine.)" },
+            { word: "RÝCHLY", pos: "Prídavné meno", meaning: "Pohybujúci sa alebo prebiehajúci veľkou rýchlosťou. (Príklad: Rýchly vlak skrátil cestu medzi mestami.)" },
+            { word: "SILNÝ", pos: "Prídavné meno", meaning: "Majúci veľkú fyzickú alebo vnútornú silu, intenzívny. (Príklad: Silný vietor ohýbal koruny vysokých stromov.)" }
+        ];
+
+        const DICTIONARY = Array.from(
+            new Map(
+                RAW_TARGET_WORDS
+                    .map(item => ({ ...item, word: item.word.trim().toLocaleUpperCase("sk-SK") }))
+                    .filter(item => Array.from(item.word).length === 5)
+                    .map(item => [item.word, item])
+            ).values()
+        );
+
+        const EXTRA_VALID_WORDS = [
+            "KVETY", "VTÁKY", "SYRÁR", "MYŠKA", "EMAIL", "POČAS", "HRÁČI", "ŽIACI", "DVORY", "LÚKAM",
+            "LÚKOU", "POLIA", "POLÍM", "HRADY", "VEŽOU", "ZVONY", "MESTÁ", "MESTU", "MESTE", "ŠKOLY",
+            "ŠKOLE", "ŠKOLU", "KNIHY", "KNIHE", "KNIHU", "STROM", "STROMU", "OBLAK", "SLNKU", "LAMPU",
+            "LAMPE", "DVERÍ", "STENU", "STENE", "CESTU", "CESTE", "MASLA", "MASLU", "MASLE", "BANÁN",
+            "MRKVU", "MRKVE", "ŠALÁT", "KOLÁČ", "TORTU", "TORTE", "POHÁR", "NOŽÍK", "SÚBOR", "HESLÁ",
+            "HESLU", "HESLE", "ODKAZ", "OBRAZ", "SOCHY", "SOCHE", "SOCHU", "HUDBU", "HUDBE", "TANCE",
+            "TANCU", "HERCI", "HERCA", "BÁSNE", "BÁSNI", "ROMÁN", "ZOŠIT", "JAZYK", "SLOVÁ", "SLOVU",
+            "SLOVE", "ČÍSLA", "ČÍSLU", "ČÍSLE", "ULICU", "ULICI", "RIEKU", "RIEKE", "POTOK", "OCEÁN",
+            "PÚŠTE", "PÚŠTI", "MAČKY", "MAČKE", "MAČKU", "KRAVY", "KRAVE", "KRAVU", "PRASÁ", "KOHÚT",
+            "HOLUB", "VRANY", "VRANE", "VRANU", "LÍŠKY", "LÍŠKE", "LÍŠKU", "JELEŇ", "SRNKY", "SRNKE",
+            "SRNKU", "ZAJAC", "JEŽKA", "MOTÝĽ", "VČELY", "VČELE", "VČELU", "PAVÚK", "KOMÁR", "MUCHY",
+            "MUCHE", "MUCHU", "MATKY", "MATKE", "MATKU", "DCÉRY", "DCÉRE", "DCÉRU", "BABKY", "BABKE",
+            "BABKU", "DEDKA", "SUSED", "LEKÁR", "ZUBÁR", "KAŠĽA", "KAŠĽU", "ŠPORT", "HOKEJ", "TENIS",
+            "LOPTY", "LOPTE", "LOPTU", "ZÁPAS", "VÍŤAZ", "DIVÁK", "VODIČ", "KUFOR", "BATOH", "KABÁT",
+            "BUNDY", "BUNDE", "BUNDU", "SUKNE", "SUKNI", "SUKŇU", "KARTY", "KARTE", "KARTU", "ÚČTY",
+            "ÚČTU", "ÚČTE", "BANKY", "BANKE", "BANKU", "ZĽAVY", "ZĽAVE", "ZĽAVU", "NÁKUP", "TOVAR",
+            "ZÁMOK", "MARCA", "MARCU", "APRÍL", "VEČER", "BUDÍK", "DAŽĎA", "DAŽĎU", "BÚRKY", "BÚRKE",
+            "BÚRKU", "BLESK", "FARBY", "FARBE", "FARBU", "TEPLA", "TEPLU", "TEPLE", "HLAVA", "RUKOU",
+            "NOHOU", "SRDCE", "KRVOU", "KOŽOU", "TVÁRE", "OČAMI", "UŠAMI", "ZUBOV", "BRADA", "PRSTY",
+            "NECHT", "VLASY", "BRADU", "ROŽOK", "MÚKOU", "CUKOR", "SOĽOU", "MÄSOM", "RYBOU", "VAJCE",
+            "SYROM", "VODOU", "ČAJOM", "KÁVOU", "DŽÚSY", "VÍNOM", "PIVOM", "MEDOM", "DŽEMY", "OVOCE",
+            "ORECH", "HRACH", "RYŽOU", "KÁŠOU", "HRNCE", "RÚROU", "FILMY", "HUDBY", "PEROM", "GUMOU",
+            "DVORA", "PARKY", "MOSTY", "JAZER", "MORIA", "PLÁŽE", "OVCOU", "HUSOU", "SOVOU", "ORLOM",
+            "VLKOM", "OSAMI", "MUŽOM", "ŽENOU", "CHLAP", "OTCOM", "SYNOM", "TETOU", "NEMOC", "LIEKY",
+            "BEHOM", "AUTOM", "ZNAČK", "SVETE", "ŠATAM", "ŠÁLOM", "MINCA", "MINCE", "TRHOM", "CENOU",
+            "OSLAV", "VEŽOU", "UMENÍ", "VEDOU", "VETOU", "ZNAKY", "ZNÁMK", "JAROU", "LETOM", "ZIMOU",
+            "RÁNOM", "OBEDO", "NOCOU", "DŇAMI", "ROKOM", "HODÍN", "MINÚT", "ČASOM", "SNEHU", "HROMU",
+            "DÚHOU", "HMLOU", "MRÁZU", "AKÝSI", "AKÁSI", "AKÉSI", "ALEBO", "ASPOŇ", "AVŠAK", "BÁJEK",
+            "BALÍK", "BARAN", "BÁZEŇ", "BEDRO", "BEHÁK", "BERLA", "BETÓN", "BEŽEC", "BIČÍK", "BIEDA",
+            "BIELY", "BITKA", "BLATO", "BLOND", "BLÚZA", "BOBOR", "BOČNÝ", "BODÁK", "BOJKO", "BOKOM",
+            "BOLIA", "BOREC", "BOXER", "BRÁNA", "BREZA", "BRIDŽ", "BRONZ", "BRVNO", "BUBON", "BUČAŤ",
+            "BUFET", "BUKVA", "BUĽVA", "BUNKA", "BURZA", "BÝVAŤ", "CÁROK", "CEDÁK", "CELEK", "CELOK",
+            "CELÝM", "CENIŤ", "CENNÝ", "CERIŤ", "CESTA", "CICAŤ", "CIGÁŇ", "CIEĽA", "CIEVA", "CIFRA",
+            "CÍTIŤ", "CITÁT", "CIVIL", "CLIVÝ", "CLONA", "CNOTA", "CUDZÍ", "CVENG", "ČAJÍK", "ČASTÝ",
+            "ČESAŤ", "ČESKÝ", "ČIARA", "ČINEL", "ČÍTAJ", "ČÍTAL", "ČLENA", "ČLNOK", "ČOČKA", "ČOMU",
+            "ČREVO", "ČRPÁK", "ČUČAŤ", "ČUDNÝ", "ČUHAŤ", "ĎALEJ", "DÁMSK", "DARCA", "DAROM", "DÁTUM",
+            "DÁVAŤ", "DÁVKA", "DÁVNY", "DEBNA", "DEJÍN", "DEKOR", "DELIŤ", "DÉMON", "DENNÝ", "DESAŤ",
+            "DESIŤ", "DESNÝ", "DEVÄŤ", "DEŽMA", "DIELA", "DIELO", "DIERA", "DIETA", "DÍLER", "DIÓDA",
+            "DIVNÝ", "DLÁTO", "DLHŠÍ", "DOBEH", "DOBIŤ", "DOBRÁ", "DOBRE", "DOBRÉ", "DOBYŤ", "DODAŤ",
+            "DOJEM", "DOJIŤ", "DOLÁR", "DOLNÝ", "DOMEK", "DOMOV", "DOPAD", "DOPIŤ", "DOPIS", "DOSAH",
+            "DOSKA", "DOTYK", "DOVOD", "DOVOZ", "DOZOR", "DRÁHA", "DRAHÝ", "DRÁMA", "DREVO", "DRGAŤ",
+            "DRIEK", "DRINA", "DROGA", "DROZD", "DRSNÝ", "DRUHÁ", "DRUHÉ", "DRUHÝ", "DRVIŤ", "DRŽAŤ",
+            "DRŽBA", "DUBÁK", "DUDÁK", "DUKÁT", "DUMAŤ", "DUNAJ", "DUNIŤ", "DUPAŤ", "DUSÍK", "DUSIŤ",
+            "DUŠOU", "DÚŠOK", "DUTÝ", "DVAJA", "DVERE", "DÝZY", "DŽBÁN", "DŽÍNS", "EFEKT", "ELITA",
+            "ENZYM", "ESTÉT", "ETAPA", "ETIKA", "EXTRA", "FÁBKA", "FAJKA", "FALOŠ", "FARÁR", "FARBA",
+            "FARMA", "FAUNA", "FILTER", "FIRMA", "FÍZEĽ", "FĽAŠA", "FLÓRA", "FLOTA", "FÓBIA", "FÓKUS",
+            "FÓLIA", "FORMA", "FÓRUM", "FOTKA", "FRÁZA", "FRÉZA", "FRONT", "FUČAŤ", "FÚZY", "GALOP",
+            "GARÁŽ", "GARDA", "GAZDA", "GESTA", "GESTO", "GLOSA", "GRANT", "GRUPA", "GUMÁK", "GUSTO",
+            "HABIT", "HÁČIK", "HÁDAJ", "HÁDAL", "HÁDKA", "HÁJIŤ", "HALDA", "HANBA", "HÁREM", "HARFA",
+            "HASÁK", "HASIČ", "HASIŤ", "HÁVEĎ", "HELMA", "HERBA", "HEREC", "HERŇA", "HESLO", "HIENA",
+            "HLADN", "HLAVA", "HLINA", "HLIVA", "HĹBKA", "HLTAŤ", "HLÚPY", "HMOTA", "HNEDÝ", "HNEVA",
+            "HNILÝ", "HODIŤ", "HODNÝ", "HOJNÝ", "HOKEJ", "HOLIČ", "HOLIŤ", "HOLUB", "HONBA", "HORÁR",
+            "HORKÝ", "HORNÝ", "HOROR", "HOTEL", "HOVOR", "HRABA", "HRADA", "HRANA", "HRANÍ", "HRAŤ",
+            "HRDLO", "HRDZA", "HROCH", "HRUBÝ", "HRÚZA", "HUBÁR", "HUČAŤ", "HUDBA", "HUKOT", "HUMOR",
+            "HÚPAŤ", "HUSÁR", "HÚSKA", "HUSLE", "HUSTÝ", "HÚŽVA", "HYBNÝ", "HYENA", "HYMNA", "CHABÝ",
+            "CHAOS", "CHARM", "CHATA", "CHLAD", "CHLAP", "CHMEL", "CHODI", "CHORÝ", "CHRÁM", "CHREN",
+            "CHUDÝ", "CHYBA", "IDEÁL", "IDYLA", "IHNEĎ", "IKONA", "INDEX", "ISKRA", "ÍVER", "JADRO",
+            "JAHŇA", "JAMKA", "JARMO", "JARNÝ", "JASEŇ", "JASNÝ", "JAVOR", "JAZDA", "JAZVA", "JAZYK",
+            "JEDEN", "JEDLO", "JEDNÁ", "JEDNÉ", "JEDNO", "JELEŇ", "JEMNÝ", "JESEŇ", "JEŽKO", "JUŽNÝ",
+            "KÁBEL", "KABÁT", "KAČKA", "KAHAN", "KAJAŤ", "KAKAO", "KALIŤ", "KALNÝ", "KALUŽ", "KAMEŇ",
+            "KAMOŠ", "KANÁL", "KANEC", "KAŇON", "KAPAŤ", "KAPIA", "KAPOR", "KAPSA", "KAPUT", "KARÁT",
+            "KARTA", "KAŠEĽ", "KAUZA", "KAVKA", "KÁZAŤ", "KÁZEŇ", "KAŽDÁ", "KAŽDÉ", "KAŽDÝ", "KEPER",
+            "KESAŤ", "KIOSK", "KIPER", "KISŇA", "KLAMA", "KLAPA", "KLÍMA", "KMOTR", "KŇAZ", "KNIHA",
+            "KOCÚR", "KOČÍK", "KODEX", "KOHÚT", "KOJEC", "KOJIŤ", "KOKOS", "KOLÁČ", "KOLÍK", "KOLMÝ",
+            "KOMÁR", "KOMÍN", "KOMPA", "KONÁR", "KONEC", "KONÍK", "KONTO", "KOPAŤ", "KOPEC", "KÓPIA",
+            "KORÁB", "KORÁL", "KORBA", "KOREŇ", "KORUN", "KOSIŤ", "KOŠÍK", "KOTOL", "KOTVA", "KOVÁČ",
+            "KOZÁK", "KOŽUCH", "KRÁJA", "KRÁSA", "KRAVA", "KRČAH", "KRČMA", "KRÉDO", "KRIEDA", "KŔMIŤ",
+            "KRUTÝ", "KRYHA", "KRYŤ", "KŔDEĽ", "KŠEFT", "KTORÁ", "KTORÉ", "KTORÝ", "KUBÍK", "KUFOR",
+            "KUKLA", "KUKUK", "KÚPEĽ", "KÚPIŤ", "KUPÓN", "KURIČ", "KÚRIŤ", "KÚSOK", "KUTÁČ", "KÚZLO",
+            "KVAKA", "KVÓTA", "KYJÁK", "KYPRÝ", "LABKA", "LABUŤ", "LACNÝ", "LADIŤ", "ĽAHKÝ", "LAJNO",
+            "LÁKAŤ", "LAKTE", "LÁMAŤ", "LAMPA", "LAPAČ", "LAPAŤ", "LÁSKA", "LÁTKA", "LAVÓR", "LÁVKA",
+            "LEBKA", "LEDVA", "LEKÁR", "LEKNO", "LEPIŤ", "LEPŠÍ", "LESKL", "LESNÝ", "LETÁK", "LETEC",
+            "LETNÝ", "LEŽAŤ", "LIANA", "LÍČIŤ", "LIKÉR", "LILOK", "LIMIT", "LINEA", "LINIA", "LIPOV",
+            "LÍŠKA", "LIŠAJ", "LITER", "LÍZAŤ", "LOĎKA", "LÓDŽA", "LOKÁL", "LOKET", "LOMIŤ", "LOPTA",
+            "LOSOS", "LÔŽKO", "LOVEC", "LOVIŤ", "LÚPAŤ", "LUPEŇ", "LUPEN", "LUPIC", "ĽÚBIŤ", "ĽUDIA",
+            "MAČKA", "MADLO", "MÁGIA", "MAGMA", "MAJÁK", "MAKOV", "MAĽBA", "MÁLIŤ", "MÁMIŤ", "MAREC",
+            "MARHA", "MARKA", "MARNÝ", "MÁRNY", "MASÁŽ", "MASÍV", "MASKA", "MASLO", "MÄSOV", "MAŠĽA",
+            "MATKA", "MATNÝ", "MAZAŤ", "MEDOV", "MEDZA", "MEDZI", "MÄKKÝ", "MELÓN", "MENIŤ", "MENŠÍ",
+            "MERAŤ", "MESTO", "MEŠEC", "METAL", "METER", "METLA", "METRO", "MIERA", "MIKRO", "MINCA",
+            "MINÚŤ", "MÍŇAŤ", "MÍNUS", "MISIA", "MISKA", "MLADÝ", "MLÁĎA", "MLÁKA", "MLČAŤ", "MNÍCH",
+            "MOCNÝ", "MODEL", "MODLA", "MÓDNY", "MODRÝ", "MOKRÝ", "MORAL", "MORKA", "MORSK", "MOSTÍ",
+            "MOTÍV", "MOTOR", "MOTÝĽ", "MOZOG", "MOŽNO", "MOŽNÝ", "MRAVE", "MRAZÍ", "MRIEŤ", "MRKVA",
+            "MRTVY", "MŔTVY", "MÚDRY", "MUCHA", "MÚMIA", "MUŠĽA", "MUŽNÝ", "MYDLO", "MÝLIŤ", "MYSEĽ",
+            "MYŠKA", "MÝTUS", "NÁBEH", "NÁBOJ", "NÁBOR", "NÁČRT", "NÁDEJ", "NÁDOR", "NÁDCH", "NÁHLY",
+            "NAHOR", "NÁJOM", "NÁJSŤ", "NÁKUP", "NÁLET", "NÁLEV", "NÁMAH", "NÁMET", "NÁNOS", "NÁPAD",
+            "NÁPIS", "NÁPOJ", "NÁPOR", "NÁRAZ", "NÁREČ", "NÁREK", "NÁROD", "NÁROK", "NÁRUČ", "NÁTER",
+            "NÁTOR", "NÁTUR", "NÁUKA", "NÁVAL", "NÁVÄZ", "NÁVRH", "NÁVYK", "NÁZOR", "NÁZOV", "NEČAS",
+            "NECHT", "NEMÝ", "NIESŤ", "NIEČO", "NIKDY", "NIKTO", "NÍZKY", "NOČNÝ", "NORMA", "NOSIČ",
+            "NOSIŤ", "NOSNÝ", "NOTÁR", "NOŽÍK", "NUDNÝ", "NÚTIŤ", "NÚDZA", "OBAJA", "OBAVA", "OBČAN",
+            "OBČAS", "OBCHO", "OBJAV", "OBJEM", "OBLAK", "OBLEK", "OBLOK", "OBLÚK", "OBORA", "OBRAD",
+            "OBRAT", "OBRAZ", "OBRÍS", "OBRUB", "OBRUS", "OBSAH", "OBVOD", "OCEÁN", "OČNÝ", "ODBER",
+            "ODBOR", "ODBYT", "ODDYC", "ODHAD", "ODIAŤ", "ODÍSŤ", "ODKAZ", "ODKUP", "ODLET", "ODLEV",
+            "ODPAD", "ODPIS", "ODPOR", "ODRAZ", "ODREZ", "ODROD", "ODROK", "ODSEK", "ODSUN", "ODTOK",
+            "ODVAR", "ODVOD", "ODVOZ", "ODZNA", "ODZVA", "OHAVN", "OHLAS", "OHĽAD", "OHNÚŤ", "OHREV",
+            "OCHOT", "OKOLO", "OKRAJ", "OKREM", "OKRES", "OKRUH", "OLIVA", "OLOVO", "OLTÁR", "OMAMA",
+            "OMEGA", "ONAKÝ", "OPERA", "OPICA", "OPIEŤ", "OPÍSA", "OPONA", "OPORA", "OPUCH", "ORÁČ",
+            "ORGÁN", "OSADA", "OSIVO", "OSLOV", "OSOBA", "OSTAŤ", "OSTEŇ", "OSTRÝ", "OSÚCH", "OSVIT",
+            "OTCOV", "OTČIM", "OTIEŇ", "OTRAS", "OTROK", "OTVOR", "OVČÍ", "OVIES", "OVOCE", "OVŠEM",
+            "OZNAM", "OŽIŤ", "PÁČIŤ", "PADAŤ", "PAJTA", "PAKET", "PALÁC", "PALBA", "PALEC", "PÁLIŤ",
+            "PALMA", "PAMÄŤ", "PANEL", "PANIK", "PANNA", "PANVA", "PÁPEŽ", "PÁRAŤ", "PARNÝ", "PAROH",
+            "PAROK", "PASÁŽ", "PASEK", "PASIA", "PÁSIK", "PÁSKA", "PÁSMO", "PATEK", "PAUZA", "PAVÚK",
+            "PAZÚR", "PAŽBA", "PAŽIT", "PEČAŤ", "PEČEN", "PEDÁL", "PEKÁR", "PEKLO", "PEKNÝ", "PERIE",
+            "PERLA", "PERÓN", "PESTO", "PEVNÝ", "PIANO", "PIATY", "PIECŤ", "PIESK", "PIEST", "PÍJAŤ",
+            "PÍLIŤ", "PILNÝ", "PILOT", "PÍSMO", "PITIE", "PITNÝ", "PLÁCA", "PLAST", "PLÁŠŤ", "PLAVÝ",
+            "PLÁŽ", "PLECE", "PLECH", "PLESK", "PLESO", "PLESŤ", "PLNKA", "PLÚCA", "POCIT", "POČAS",
+            "POČET", "POČIŤ", "POČUŤ", "PODAŤ", "PODME", "POHÁR", "POHOD", "POHON", "POHOR", "POHOT",
+            "POHOV", "POHYB", "POJEM", "POKER", "POKOJ", "POKON", "POKOP", "POKOR", "POKRM", "POKUS",
+            "POKUT", "POKYV", "POLET", "POLIA", "POLIS", "POLKA", "POMER", "POMOC", "PONOR", "PONOS",
+            "POPEL", "POPIS", "POPOL", "POPRI", "POPUD", "PORAD", "PORAZ", "POROB", "POROD", "POROS",
+            "PORTA", "PORUČ", "PORUH", "PORUK", "POSAD", "POSEL", "POSIL", "POSOL", "POSTA", "POSTE",
+            "POSTI", "POSTO", "POSTU", "POSUN", "POSUV", "POŠTA", "POTEČ", "POTEM", "POTEŠ", "POTIŤ",
+            "POTKA", "POTOK", "POTOM", "POTOP", "POUKA", "POVEL", "POVES", "POVOD", "POVOL", "POVOZ",
+            "POZAD", "POZDE", "POZEM", "POZOR", "POZRI", "POZVA", "POŽIŤ", "PRÁCA", "PRACÍ", "PRACH",
+            "PRASA", "PRASK", "PRAVÁ", "PRAVÉ", "PRÁVE", "PRAVO", "PRAVÝ", "PREČÍ", "PREČO", "PREDA",
+            "PREDE", "PREDI", "PREDO", "PREJA", "PREJE", "PRELA", "PRELE", "PRELI", "PRELO", "PREMA",
+            "PREME", "PREMI", "PREMO", "PRENA", "PRENE", "PRENO", "PREOD", "PREOR", "PREOS", "PREPA",
+            "PREPE", "PREPI", "PREPO", "PREPU", "PRERA", "PRERE", "PRERI", "PRERO", "PRERU", "PRESA",
+            "PRESE", "PRESI", "PRESN", "PRESO", "PRESP", "PREST", "PRESU", "PREŠI", "PRETE", "PRETI",
+            "PRETO", "PREUČ", "PREVA", "PREVE", "PREVI", "PREVO", "PREVY", "PREZA", "PREZE", "PREZI",
+            "PREŽI", "PRIBI", "PRIBO", "PRIBU", "PRIDA", "PRIDE", "PRIDU", "PRIEK", "PRIEL", "PRIEM",
+            "PRIEN", "PRIEP", "PRIES", "PRIET", "PRIEV", "PRIEZ", "PRIHO", "PRIJA", "PRIJE", "PRIKA",
+            "PRIKO", "PRIKU", "PRILA", "PRILE", "PRILI", "PRILO", "PRIMA", "PRIME", "PRIMI", "PRIMO",
+            "PRINA", "PRINE", "PRINO", "PRIOD", "PRIOR", "PRIPA", "PRIPE", "PRIPI", "PRIPO", "PRIPU",
+            "PRIRA", "PRIRE", "PRIRO", "PRISA", "PRISE", "PRISI", "PRISP", "PRIST", "PRISU", "PRIŠI",
+            "PRITI", "PRITO", "PRITU", "PRIVÁ", "PRIVE", "PRIVI", "PRIVO", "PRIVY", "PRIZA", "PRIZE",
+            "PRIZI", "PRIZN", "PRIŽI", "PRÍBE", "PRÍBO", "PRÍBU", "PRÍDA", "PRÍDE", "PRÍJE", "PRÍKA",
+            "PRÍLE", "PRÍLI", "PRÍLO", "PRÍMA", "PRÍME", "PRÍMO", "PRÍNO", "PRÍPA", "PRÍPE", "PRÍPI",
+            "PRÍPO", "PRÍRA", "PRÍRO", "PRÍSA", "PRÍSE", "PRÍSL", "PRÍSN", "PRÍSP", "PRÍST", "PRÍSU",
+            "PRÍTO", "PRÍVA", "PRÍVE", "PRÍVO", "PROFI", "PROSI", "PROSO", "PROST", "PROTI", "PRÓZA",
+            "PRŠAŤ", "PRÚDI", "PRÚTI", "PRVOK", "PSÍK", "PŠENO", "PUČAŤ", "PÚDER", "PUKAŤ", "PUMPA",
+            "PUNKT", "PUPEN", "PUPOK", "PUSTA", "PUSTÝ", "PÚTAŤ", "PÝCHA", "PYŠNÝ", "PÝTAŤ", "PYTEL",
+            "RÁČIŤ", "RÁDIO", "RADIŤ", "RADNÝ", "RÁFEK", "RAJÓN", "RAKVA", "RÁMEC", "RANIŤ", "RANNÝ",
+            "RAPOT", "RÁTAŤ", "RAZIŤ", "RÁZNY", "REBEL", "REBRO", "REGÁL", "REHOŤ", "REMEŇ", "REMÍZ",
+            "REPER", "REPÍK", "REŤAZ", "REUMA", "REVAŤ", "REVÍR", "REZAŤ", "REZBA", "REZÍV", "REZNÝ",
+            "REZOR", "REŽIM", "RIADI", "RIASA", "RIEKA", "RÍMSK", "RÍZOK", "ROBOT", "ROČNÝ", "RODIČ",
+            "RODIŤ", "RODNÝ", "ROHÁČ", "ROHOŽ", "ROKOV", "ROMÁN", "RONIŤ", "ROSIŤ", "ROTOR", "ROVÁŠ",
+            "ROVEŇ", "ROVNA", "ROVNÝ", "ROZBE", "ROZBI", "ROZBO", "ROZBU", "ROZDA", "ROZDE", "ROZDI",
+            "ROZDU", "ROZEH", "ROZJA", "ROZJE", "ROZKA", "ROZKO", "ROZKU", "ROZLA", "ROZLE", "ROZLI",
+            "ROZLO", "ROZMA", "ROZME", "ROZMI", "ROZMO", "ROZNA", "ROZNE", "ROZNO", "ROZOB", "ROZOD",
+            "ROZOH", "ROZOP", "ROZOR", "ROZOS", "ROZPA", "ROZPE", "ROZPI", "ROZPO", "ROZPU", "ROZRA",
+            "ROZRE", "ROZRI", "ROZRO", "ROZRU", "ROZSA", "ROZSE", "ROZSI", "ROZSO", "ROZSP", "ROZST",
+            "ROZSU", "ROZŠI", "ROZTE", "ROZTI", "ROZTO", "ROZTU", "ROZUM", "ROZVA", "ROZVE", "ROZVI",
+            "ROZVO", "ROZVY", "ROZZA", "ROZZE", "ROZZI", "ROZZU", "ROŽOK", "RÚBAŤ", "RUBÍN", "RÚČKA",
+            "RUČNÝ", "RÚCHO", "RUKÁV", "RULAD", "RÚŠKO", "RUŠIŤ", "RUŠNÝ", "RÚTIŤ", "RYBÁR", "RYBÍ",
+            "RÝDZI", "RYPAŤ", "RYSOV", "RYTIE", "RYTMU", "RYŽOV", "SÁČOK", "SADAŤ", "SADIŤ", "SADLO",
+            "SADRA", "SADZA", "SAHAŤ", "SALÁM", "SALÓN", "SALTO", "SAMEC", "SAMOT", "SÁNKY", "SATÉN",
+            "SATIR", "SAVEC", "SAZBA", "SCÉNA", "SČÍTA", "SEBEC", "SEDÁK", "SEDAŤ", "SEDEM", "SEDIE",
+            "SEDLO", "SEJBA", "SEKAČ", "SEKAŤ", "SEKNÚ", "SELÁN", "SEMEN", "SENÁT", "SÉRIA", "SERVI",
+            "SHODA", "SCHOD", "SCHOP", "SCHOV", "SIAHA", "SÍDLO", "SILNÝ", "SILON", "SIMUL", "SINGL",
+            "SIRÉN", "SIROT", "SIRUP", "SKÁKA", "SKALA", "SKAUT", "SKAZA", "SKICA", "SKLAD", "SKLAM",
+            "SKLEP", "SKLON", "SKOČI", "SKOKÁ", "SKONČ", "SKORO", "SKORÝ", "SKRAT", "SKRÍŇ", "SKROM",
+            "SKRUT", "SKRYŤ", "SKRÝŠ", "SKRZE", "SKÚMA", "SKUPI", "SKÚSI", "SKÚŠA", "SKÚŠK", "SKUTO",
+            "SKVEL", "SLABÝ", "SLÁVA", "SLÁVI", "SLÁVN", "SLEČN", "SLEDO", "SLEPÝ", "SLINA", "SLNKO",
+            "SLONÍ", "SLOVN", "SLOVO", "SLUHA", "SLUCH", "SLUŠN", "SLÚŽI", "SLUŽB", "SLZIŤ", "SMAŽI",
+            "SMELÝ", "SMERO", "SMETI", "SMIAŤ", "SMIECH", "SMIEŠ", "SMIEŤ", "SMOLA", "SMRTO", "SMRZN",
+            "SMÚTO", "SMÚTI", "SNAHA", "SNAŽI", "SNEHO", "SNEŽI", "SNÍMA", "SNÍVA", "SOBÁŠ", "SOCHA",
+            "SOCHÁ", "SOKOL", "SOLIŤ", "SONDA", "SONET", "SOPKA", "SORTA", "SOSNA", "SOVÍ", "SPADN",
+            "SPÁJA", "SPÁLI", "SPÁNO", "SPÁVA", "SPEVÁ", "SPIEV", "SPISA", "SPÍSA", "SPLAT", "SPLAV",
+            "SPLNI", "SPOČI", "SPODN", "SPOJI", "SPOJK", "SPOKO", "SPOLU", "SPOMI", "SPORÁ", "SPORI",
+            "SPORN", "SPORT", "SPÔSO", "SPRÁV", "SPREV", "SPROS", "SPUST", "SPÚŠŤ", "SRDCE", "SRDEČ",
+            "SRDÍČ", "SRDIE", "SRNKA", "SRNČÍ", "SRŠEŇ", "STÁČA", "STÁDO", "STÁLE", "STÁLY", "STANI",
+            "STANO", "STARÁ", "STARÉ", "STARI", "STARO", "STARÝ", "STATI", "STATO", "STAVA", "STAVB",
+            "STAVI", "STÁVK", "STEBL", "STEHN", "STENA", "STIER", "STIHN", "STISK", "STLÁČ", "STĹPI",
+            "STOJA", "STOKA", "STOKR", "STOLI", "STOPA", "STOVI", "STRÁC", "STRAN", "STRAŠ", "STRAT",
+            "STRÁV", "STRÁŽ", "STRČI", "STRED", "STREH", "STREL", "STRES", "STRET", "STRIE", "STRIH",
+            "STRIK", "STRMÝ", "STROJ", "STROM", "STROP", "STRÚH", "STRUN", "STRUČ", "STRÝK", "STUDE",
+            "STUHA", "STUPA", "STÚPA", "STUPE", "STVÁR", "STVOR", "SÚBEH", "SÚBOJ", "SÚBOR", "SÚČAS",
+            "SÚČET", "SÚČIN", "SÚDIŤ", "SUDCA", "SÚDNÝ", "SÚDOK", "SUCHÁ", "SUCHÉ", "SUCHO", "SUCHÝ",
+            "SÚKNO", "SUKŇA", "SÚKRO", "SÚLAD", "SÚLOŽ", "SÚMRA", "SUNÚŤ", "SUPER", "SÚPER", "SÚPIS",
+            "SÚPRA", "SUROV", "SUSED", "SUŠIŤ", "SÚŤAŽ", "SÚVIS", "SÚZNE", "SÚŽIŤ", "SVALN", "SVÄTÝ",
+            "SVEDČ", "SVEDO", "SVERI", "SVETE", "SVETL", "SVETO", "SVIEČ", "SVIET", "SVIEŽ", "SVIŇA",
+            "SVIST", "SVITA", "SVOJA", "SVOJE", "SVOJÍ", "SVORN", "SVRAB", "SYNAČ", "SYNÁK", "SYNČE",
+            "SYNOV", "SÝPKA", "SYRÁR", "SYROV", "SYSTÉ", "ŠABĽA", "ŠACHT", "ŠALÁT", "ŠÁLKA", "ŠAMPI",
+            "ŠANCA", "ŠATKA", "ŠATNÍ", "ŠEDÝ", "ŠELMA", "ŠEPKA", "ŠEPOT", "ŠETRI", "ŠIBAL", "ŠIBAŤ",
+            "ŠIKMÝ", "ŠIKOV", "ŠILTO", "ŠÍPKA", "ŠÍRIŤ", "ŠÍRKA", "ŠIROK", "ŠIŠKA", "ŠITIE", "ŠKÁLA",
+            "ŠKÁRA", "ŠKODA", "ŠKODI", "ŠKODN", "ŠKOLA", "ŠKOLÁ", "ŠKÔLK", "ŠKRAB", "ŠKRIAT", "ŠKRIP",
+            "ŠKRTN", "ŠKVAR", "ŠKVRN", "ŠĽACH", "ŠĽAHA", "ŠĽAPA", "ŠMÝKA", "ŠNÚRA", "ŠOFÉR", "ŠOŠOV",
+            "ŠPÁRA", "ŠPECI", "ŠPERK", "ŠPIÓN", "ŠPORT", "ŠPINA", "ŠPINI", "ŠTÁTN", "ŠŤAST", "ŠŤAVA",
+            "ŠTEBO", "ŠTEKA", "ŠTEŇA", "ŠTETI", "ŠTÍHL", "ŠTUDE", "ŠTÚDI", "ŠUCHA", "ŠUMIE", "ŠUNKA",
+            "ŠUŠKA", "ŠVAJČ", "ŠVIHA", "TABAK", "TABUĽ", "TÁBOR", "TAHAŤ", "ŤAHAŤ", "TAJIŤ", "TAJNE",
+            "TAJNÝ", "TAJOM", "TAKTO", "TAKŽE", "TALEN", "TALIE", "TAMTO", "TANEC", "TANIE", "ŤAPKA",
+            "ŤARCH", "TAŠKA", "TATRA", "TAVBA", "TAVIŤ", "ŤAŽBA", "ŤAŽIŤ", "ŤAŽKÝ", "TEČIE", "TEHLA",
+            "TEHOT", "TECHN", "TEKUT", "TEKVI", "TELES", "TEMER", "TEMNÝ", "TEMPO", "TENIS", "TENKÝ",
+            "TENTO", "TEÓRI", "TEPAŤ", "TEPLÁ", "TEPLÉ", "TEPLO", "TEPLÝ", "TERAZ", "TERÉN", "TEROR",
+            "TESÁK", "TESAŤ", "TESNÝ", "TEŠIŤ", "TETKA", "TICHÁ", "TICHÉ", "TICHO", "TICHÝ", "TIECT",
+            "TIESE", "TIGER", "TIKAŤ", "TIKET", "TÍŠIŤ", "TITUL", "TKANI", "TLAČI", "TLAPA", "TLIES",
+            "TLKOT", "TLMIŤ", "TLSTÝ", "TOČIŤ", "TOHTO", "TOKAJ", "TOĽKO", "TONÚŤ", "TOPÁN", "TOPIŤ",
+            "TOPOL", "TORTA", "TOVAR", "TRAMP", "TRASA", "TRÁVA", "TRÁVI", "TRÉNE", "TRENI", "TRESK",
+            "TREST", "TRHAŤ", "TRHNÚ", "TRIČK", "TRIED", "TRIEŤ", "TRIEZ", "TRIKO", "TRNKA", "TROCH",
+            "TROJK", "TROSK", "TRPEŤ", "TRPKÝ", "TRÚBA", "TRÚBI", "TRUHL", "TRVAŤ", "TRVAL", "TRŽBA",
+            "TRŽNÝ", "TUČNÝ", "TULÁK", "TÚLAŤ", "TULEŇ", "TULIP", "TUNEL", "TUNI", "TUPÝ", "TURIS",
+            "TURNÉ", "TUŠIŤ", "TÚŽBA", "TÚŽIŤ", "TVARO", "TVORB", "TVORI", "TVRDÝ", "TYČIN", "TYČKA",
+            "TÝKAŤ", "TÝRAN", "TÝŽDE", "UBERA", "UBLÍŽ", "UBOHÝ", "UBOŽI", "UBRAŤ", "UBÚDA", "ÚČASŤ",
+            "ÚČES", "ÚČET", "UČIŤ", "UČITE", "UČIVO", "ÚČTOV", "ÚDAJ", "ÚDEL", "ÚDER", "UDERI",
+            "UDIAŤ", "UDICA", "ÚDOLÍ", "UDRŽA", "UDUSI", "UHLIE", "UHLÍK", "UHORK", "UHRAD", "UHRYZ",
+            "UCHOP", "UJESŤ", "UKÁZA", "UKÁŽK", "ÚKLAD", "UKLON", "ÚKOL", "UKONČ", "ÚKRYT", "UKRYŤ",
+            "UĽAHČ", "UĽAKN", "ÚLAVA", "ÚĽAVA", "ÚLOHA", "ULICA", "ULIČK", "ULIEŤ", "ÚLOME", "ULOVI",
+            "ULOŽI", "UMELÝ", "UMENI", "UMERA", "UMIES", "UMREŤ", "UMÝVA", "ÚNAVA", "UNAVI", "UNIES",
+            "ÚNIK", "UNIKA", "UNIVE", "ÚNOS", "UNÚVA", "UPADN", "UPÁLI", "UPÍNA", "ÚPLNÝ", "UPNUŤ",
+            "UPOKO", "UPOZO", "UPRAV", "ÚPRAV", "UPRIE", "UPUST", "ÚRAD", "URAZI", "ÚRAZ", "URČIŤ",
+            "URČIT", "ÚRODA", "ÚROK", "ÚROVE", "ÚRYVO", "USADI", "ÚSEK", "ÚSIL", "USINA", "ÚSMEV",
+            "USMIA", "USMRC", "USPAŤ", "ÚSPECH", "USPIE", "USPOK", "USPOR", "USTAŤ", "ÚSTAV", "USTÁL",
+            "ÚSTIE", "ÚSTNY", "USTÚP", "ÚSVIT", "UŠETR", "UŠIŤ", "ÚTECH", "UTECI", "UTIEK", "UTÍŠI",
+            "UTKAŤ", "ÚTOK", "ÚTOČI", "UTORO", "ÚTRAT", "ÚTROB", "ÚTVAR", "UVARI", "UVÁŽI", "ÚVAHA",
+            "ÚVÄZ", "UVEDO", "UVERI", "UVIES", "UVÍTA", "ÚVOD", "UVOĽN", "ÚVOZ", "UZEMI", "ÚZEMÍ",
+            "UZNAŤ", "UZRIE", "ÚŽAS", "ÚŽASN", "UŽITO", "UŽIŤ", "UŽÍVA", "VÁBIŤ", "VAČOK", "VADIŤ",
+            "VÁHAŤ", "VÁHOV", "VAJCE", "VAJEČ", "VALEC", "VALIŤ", "VAĽOK", "VÁĽAŤ", "VANÚŤ", "VÁPEN",
+            "VÁPNO", "VARIČ", "VARIŤ", "VAROV", "VÁŠEŇ", "VAVRÍ", "VÁŽIŤ", "VÁŽKA", "VÁŽNY", "VČELA",
+            "VČERA", "VĎAKA", "VĎAČN", "VDOVA", "VDYCH", "VECNÝ", "VEČER", "VEČNÝ", "VEDEC", "VEDIE",
+            "VEDĽA", "VEDOM", "VEDRO", "VEGET", "VEKOV", "VEĽKÝ", "VEĽMI", "VEĽRY", "VENEC", "VENOV",
+            "VEREJ", "VERIŤ", "VERNÝ", "VERZI", "VESEL", "VESLO", "VESMÍ", "VESNÁ", "VESTA", "VEŠAŤ",
+            "VEŠIA", "VETVA", "VEVER", "VHODN", "VIANO", "VIAZA", "VIBRÁ", "VIDIE", "VIDLI", "VIDNO",
+            "VIERA", "VIESŤ", "VIETO", "VIEZŤ", "VÍKEN", "VIKTO", "VINIČ", "VINIŤ", "VINNÝ", "VINOH",
+            "VIŠŇA", "VÍTAŤ", "VÍŤAZ", "VÍZIA", "VÍZUM", "VKLAD", "VKUSN", "VLÁDA", "VLÁDN", "VLAHA",
+            "VLAJKA", "VLÁKN", "VLAST", "VLÁČI", "VLAŽN", "VLIEZ", "VLNEN", "VLNIŤ", "VLOŽI", "VLOŽK",
+            "VĽAVO", "VNÁŠA", "VNÍMA", "VNÚČA", "VNÚTR", "VODCA", "VODIČ", "VODIŤ", "VODKA", "VODNÝ",
+            "VOJAK", "VOJNA", "VOJSC", "VOJSŤ", "VOLAŤ", "VOLEB", "VOLIČ", "VOLIŤ", "VOĽBA", "VOĽNÝ",
+            "VOŇAŤ", "VONKA", "VONKU", "VOZIČ", "VOZID", "VOZIŤ", "VOZOV", "VPRED", "VRANA", "VRÁSK",
+            "VRÁTA", "VRÁTI", "VRATN", "VRAVI", "VRAŽD", "VRCHN", "VRCHO", "VRECK", "VRELÝ", "VRESK",
+            "VRIEŤ", "VRHNÚ", "VRKÔČ", "VŔTAČ", "VŔTAŤ", "VRTUĽ", "VRÚCN", "VRZGA", "VSADI", "VSTAŤ",
+            "VSTUP", "VŠADE", "VŠETK", "VŠIMN", "VTÁČI", "VTEDY", "VTIPN", "VTRHN", "VULKÁ", "VÝBER",
+            "VÝBOJ", "VÝBOR", "VÝČIN", "VÝDAJ", "VYDAŤ", "VÝDOH", "VÝDRŽ", "VÝFUK", "VÝHĽA", "VÝHOD",
+            "VÝHON", "VÝHRA", "VYHRA", "VÝCHO", "VÝJAZ", "VÝJAV", "VÝKAZ", "VÝKLA", "VÝKON", "VÝKOP",
+            "VÝKRI", "VÝKUP", "VÝLET", "VÝLEV", "VÝLOH", "VÝLUK", "VÝMEN", "VÝMER", "VÝMOĽ", "VÝNOS",
+            "VÝPAD", "VÝPIS", "VÝPLA", "VÝPOČ", "VÝPRA", "VÝRAZ", "VÝREZ", "VÝROB", "VÝROČ", "VÝROK",
+            "VÝRUB", "VÝSAD", "VÝSEK", "VÝSKO", "VÝSLE", "VÝSLU", "VÝSME", "VÝSPA", "VÝSTA", "VÝSTR",
+            "VÝSTU", "VÝSUN", "VÝSVI", "VÝŠKA", "VÝŠIV", "VÝŤAH", "VÝŤAZ", "VÝTER", "VÝTLA", "VÝTOK",
+            "VÝTVA", "VÝUČB", "VÝUKA", "VÝVAR", "VÝVIN", "VÝVOJ", "VÝVOZ", "VÝZBR", "VÝZDO", "VÝZNA",
+            "VÝZOR", "VÝZVA", "ZÁBAV", "ZABEH", "ZABES", "ZABIŤ", "ZÁBOJ", "ZABRA", "ZABUD", "ZACIE",
+            "ZÁCPA", "ZAČAŤ", "ZAČIA", "ZADAŤ", "ZADNÝ", "ZADOK", "ZADUS", "ZÁHAD", "ZÁHON", "ZÁHRA",
+            "ZÁCHR", "ZÁJEM", "ZÁJAZ", "ZAJAC", "ZAKÁZ", "ZÁKAZ", "ZÁKLA", "ZÁKON", "ZÁKOP", "ZÁKRU",
+            "ZAKRY", "ZÁKUS", "ZÁLEŽ", "ZÁLOH", "ZÁLUB", "ZÁMEK", "ZÁMER", "ZÁMKA", "ZÁMOK", "ZÁMOR",
+            "ZÁMUT", "ZÁNIK", "ZÁPAD", "ZÁPAL", "ZÁPAS", "ZÁPÄS", "ZÁPIS", "ZÁPLA", "ZÁPOR", "ZÁPRA",
+            "ZARAZ", "ZÁRAZ", "ZÁRMO", "ZÁROB", "ZÁRUK", "ZÁRYV", "ZÁSAH", "ZÁSAD", "ZÁSEH", "ZÁSEK",
+            "ZÁSIE", "ZÁSIL", "ZÁSLU", "ZÁSOB", "ZÁSTA", "ZÁSTR", "ZÁSTU", "ZÁSUN", "ZÁŠTI", "ZATIA",
+            "ZÁŤAŽ", "ZÁTOK", "ZÁTOP", "ZÁTOR", "ZATVO", "ZÁVÄZ", "ZÁVER", "ZÁVES", "ZÁVET", "ZÁVID",
+            "ZÁVIS", "ZÁVIT", "ZÁVOD", "ZÁVOJ", "ZÁVOR", "ZÁVRA", "ZÁŽIT", "ZBERA", "ZBIER", "ZBIŤ",
+            "ZBOŽI", "ZBRAŇ", "ZBROJ", "ZBÚRA", "ZDAŤ", "ZDELI", "ZDEŠI", "ZDIHA", "ZDOBI", "ZDOCH",
+            "ZDOLA", "ZDRAV", "ZDRŽA", "ZDUCH", "ZDVIH", "ZEBRA", "ZELEŇ", "ZELEN", "ZEMIA", "ZEMNÝ",
+            "ZHORA", "ZHORE", "ZHOVÁ", "ZHRUB", "ZHUBA", "ZHYNÚ", "ZÍSKA", "ZÍSŤ", "ZÍVAŤ", "ZIMNÝ",
+            "ZJAVI", "ZJEDN", "ZJESŤ", "ZLATO", "ZLATÝ", "ZĽAVA", "ZLEPŠ", "ZLÍZA", "ZLOMI", "ZLOSŤ",
+            "ZLOŽI", "ZLOŽK", "ZMANA", "ZMÄTO", "ZMENA", "ZMENI", "ZMENŠ", "ZMERA", "ZMIES", "ZMIEŠ",
+            "ZMIER", "ZMIZN", "ZMLUV", "ZMOCN", "ZMOKN", "ZMRZN", "ZMYSE", "ZNAČI", "ZNAČK", "ZNÁMY",
+            "ZNÁŠA", "ZNELA", "ZNIEŤ", "ZNIČI", "ZNÍŽI", "ZNOVA", "ZNOVU", "ZOBAŤ", "ZOBRA", "ZOBUD",
+            "ZOHNA", "ZOHRI", "ZOJAZ", "ZOMRI", "ZOPÁR", "ZORAD", "ZORIŤ", "ZOSTA", "ZOŠIT", "ZOTME",
+            "ZOTRE", "ZOTRV", "ZOVRE", "ZOZNA", "ZRAČI", "ZRADA", "ZRADI", "ZRANI", "ZRAZU", "ZRELÝ",
+            "ZRETE", "ZRIAD", "ZRIEŤ", "ZRKAD", "ZRODI", "ZRÚCA", "ZRUČN", "ZRUŠI", "ZRÝCH", "ZUBÁR",
+            "ZUBAT", "ZUBNÝ", "ZÚFAŤ", "ZÚFAL", "ZÚRIŤ", "ZÚRIV", "ZÚŽIŤ", "ZVAŽO", "ZVÁŽI", "ZVEDA",
+            "ZVEČE", "ZVELI", "ZVERI", "ZVESŤ", "ZVEZI", "ZVIER", "ZVÍŤA", "ZVLÁŠ", "ZVONI", "ZVONČ",
+            "ZVONK", "ZVUKO", "ZVYKA", "ZVYŠO", "ŽABÍ", "ŽÁNER", "ŽALOB", "ŽALÚD", "ŽEHLI", "ŽEHNA",
+            "ŽELAŤ", "ŽELEZ", "ŽENIŤ", "ŽENSK", "ŽERAV", "ŽERIA", "ŽETÓN", "ŽIAČK", "ŽIADA", "ŽIADO",
+            "ŽIARA", "ŽIARI", "ŽIARÚ", "ŽIČIŤ", "ŽILKA", "ŽITIE", "ŽITNÝ", "ŽIVEL", "ŽIVIŤ", "ŽIVNÝ",
+            "ŽIVOT", "ŽÍZEŇ", "ŽLTÝ", "ŽMÚRI", "ŽOLÍK", "ŽRALO", "ŽRIEB", "ŽUVAČ", "ŽUŽLA"
+        ];
+
+        const VALID_WORDS_SET = new Set([
+            ...DICTIONARY.map(entry => entry.word),
+            ...EXTRA_VALID_WORDS
+                .map(w => w.trim().toLocaleUpperCase("sk-SK"))
+                .filter(w => Array.from(w).length === 5)
+        ]);
+
+        const KEYBOARD_ROWS = [
+            ["Á", "Ä", "Č", "Ď", "É", "Í", "Ĺ", "Ľ", "Ň", "Ó", "Ô", "Ŕ", "Š", "Ť", "Ú", "Ý", "Ž"],
+            ["Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P"],
+            ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+            ["ENTER", "Y", "X", "C", "V", "B", "N", "M", "BACKSPACE"]
+        ];
+
+        const MAX_GUESSES = 6;
+        const WORD_LENGTH = 5;
+
+        let targetEntry = null;
+        let currentRow = 0;
+        let currentCol = 0;
+        let boardState = [];
+        let gameOver = false;
+        let isRevealing = false;
+        let hintUsed = false;
+        let lastUsedIndex = -1;
+
+        let stats = {
+            played: 0,
+            wins: 0,
+            currentStreak: 0,
+            maxStreak: 0,
+            distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+        };
+
+        function loadSavedData() {
+            try {
+                const savedStats = localStorage.getItem("slovak_wordle_stats");
+                if (savedStats) {
+                    stats = { ...stats, ...JSON.parse(savedStats) };
+                }
+                const savedTheme = localStorage.getItem("slovak_wordle_theme");
+                if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                    document.documentElement.classList.add("dark");
+                    updateThemeIcons(true);
+                }
+            } catch (e) {}
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem("slovak_wordle_stats", JSON.stringify(stats));
+            } catch (e) {}
+        }
+
+        function updateThemeIcons(isDark) {
+            document.getElementById("icon-moon").classList.toggle("hidden", isDark);
+            document.getElementById("icon-sun").classList.toggle("hidden", !isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            updateThemeIcons(isDark);
+            try {
+                localStorage.setItem("slovak_wordle_theme", isDark ? "dark" : "light");
+            } catch (e) {}
+        }
+
+        function buildBoard() {
+            const boardEl = document.getElementById("board");
+            boardEl.innerHTML = "";
+            boardState = Array.from({ length: MAX_GUESSES }, () => Array(WORD_LENGTH).fill(""));
+
+            for (let r = 0; r < MAX_GUESSES; r++) {
+                const rowEl = document.createElement("div");
+                rowEl.className = "board-row";
+                rowEl.id = `row-${r}`;
+
+                for (let c = 0; c < WORD_LENGTH; c++) {
+                    const tileEl = document.createElement("div");
+                    tileEl.className = "tile";
+                    tileEl.id = `tile-${r}-${c}`;
+                    rowEl.appendChild(tileEl);
+                }
+                boardEl.appendChild(rowEl);
+            }
+        }
+
+        function buildKeyboard() {
+            const kbEl = document.getElementById("keyboard");
+            kbEl.innerHTML = "";
+
+            KEYBOARD_ROWS.forEach((rowKeys, rowIndex) => {
+                const rowDiv = document.createElement("div");
+                rowDiv.className = "kb-row";
+
+                rowKeys.forEach((key) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "key-btn";
+                    btn.dataset.key = key;
+
+                    if (rowIndex === 0) {
+                        btn.classList.add("diacritic");
+                        btn.textContent = key;
+                    } else if (key === "ENTER") {
+                        btn.classList.add("wide");
+                        btn.textContent = "ENTER";
+                    } else if (key === "BACKSPACE") {
+                        btn.classList.add("wide");
+                        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" /></svg>`;
+                    } else {
+                        btn.textContent = key;
+                    }
+
+                    btn.addEventListener("click", () => handleKeyInput(key));
+                    rowDiv.appendChild(btn);
+                });
+
+                kbEl.appendChild(rowDiv);
+            });
+        }
+
+        function updateKeyboardKey(letter, newState) {
+            const btn = document.querySelector(`.key-btn[data-key="${letter}"]`);
+            if (!btn) return;
+            const priority = { absent: 1, present: 2, correct: 3 };
+            const currentState = btn.dataset.state;
+            if (!currentState || priority[newState] > priority[currentState]) {
+                btn.dataset.state = newState;
+            }
+        }
+
+        function pickRandomWord() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * DICTIONARY.length);
+            } while (idx === lastUsedIndex && DICTIONARY.length > 1);
+            lastUsedIndex = idx;
+            return DICTIONARY[idx];
+        }
+
+        function initNewGame() {
+            targetEntry = pickRandomWord();
+            currentRow = 0;
+            currentCol = 0;
+            gameOver = false;
+            isRevealing = false;
+            hintUsed = false;
+
+            const hintBanner = document.getElementById("hint-banner");
+            hintBanner.classList.add("hidden");
+            hintBanner.textContent = "";
+
+            buildBoard();
+            buildKeyboard();
+            closeModal("modal-endgame");
+        }
+
+        function showToast(message, duration = 2000) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        function handleKeyInput(key) {
+            if (gameOver || isRevealing) return;
+
+            if (key === "BACKSPACE" || key === "DELETE") {
+                deleteLetter();
+            } else if (key === "ENTER") {
+                submitGuess();
+            } else if (/^[A-ZÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ]$/i.test(key)) {
+                addLetter(key.toLocaleUpperCase("sk-SK"));
+            }
+        }
+
+        function addLetter(letter) {
+            if (currentCol >= WORD_LENGTH) return;
+            boardState[currentRow][currentCol] = letter;
+            const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+            tile.textContent = letter;
+            tile.dataset.state = "active";
+            currentCol++;
+        }
+
+        function deleteLetter() {
+            if (currentCol <= 0) return;
+            currentCol--;
+            boardState[currentRow][currentCol] = "";
+            const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+            tile.textContent = "";
+            delete tile.dataset.state;
+        }
+
+        function evaluateGuess(guessArr, targetStr) {
+            const targetArr = Array.from(targetStr);
+            const result = Array(WORD_LENGTH).fill("absent");
+            const letterCounts = {};
+
+            for (const ch of targetArr) {
+                letterCounts[ch] = (letterCounts[ch] || 0) + 1;
+            }
+
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (guessArr[i] === targetArr[i]) {
+                    result[i] = "correct";
+                    letterCounts[guessArr[i]]--;
+                }
+            }
+
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (result[i] !== "correct") {
+                    const ch = guessArr[i];
+                    if (letterCounts[ch] && letterCounts[ch] > 0) {
+                        result[i] = "present";
+                        letterCounts[ch]--;
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        function submitGuess() {
+            const rowEl = document.getElementById(`row-${currentRow}`);
+
+            if (currentCol < WORD_LENGTH) {
+                rowEl.classList.remove("row-shake");
+                void rowEl.offsetWidth;
+                rowEl.classList.add("row-shake");
+                showToast("Slovo musí mať 5 písmen!");
+                return;
+            }
+
+            const guessArr = boardState[currentRow];
+            const guessWord = guessArr.join("");
+
+            if (!VALID_WORDS_SET.has(guessWord)) {
+                rowEl.classList.remove("row-shake");
+                void rowEl.offsetWidth;
+                rowEl.classList.add("row-shake");
+                showToast("Slovo nie je v slovníku");
+                return;
+            }
+
+            const targetWord = targetEntry.word;
+            const statuses = evaluateGuess(guessArr, targetWord);
+
+            isRevealing = true;
+
+            statuses.forEach((status, idx) => {
+                const tile = document.getElementById(`tile-${currentRow}-${idx}`);
+                setTimeout(() => {
+                    tile.classList.add("flip");
+                    setTimeout(() => {
+                        tile.dataset.state = status;
+                        updateKeyboardKey(guessArr[idx], status);
+                    }, 250);
+                }, idx * 240);
+            });
+
+            setTimeout(() => {
+                isRevealing = false;
+                const isWin = guessWord === targetWord;
+
+                if (isWin) {
+                    for (let i = 0; i < WORD_LENGTH; i++) {
+                        const tile = document.getElementById(`tile-${currentRow}-${i}`);
+                        setTimeout(() => tile.classList.add("bounce"), i * 90);
+                    }
+                    gameOver = true;
+                    recordGameEnd(true, currentRow + 1);
+                    setTimeout(() => showEndgameModal(true), 900);
+                } else if (currentRow === MAX_GUESSES - 1) {
+                    gameOver = true;
+                    recordGameEnd(false, MAX_GUESSES);
+                    setTimeout(() => showEndgameModal(false), 500);
+                } else {
+                    currentRow++;
+                    currentCol = 0;
+                }
+            }, WORD_LENGTH * 240 + 300);
+        }
+
+        function recordGameEnd(isWin, attempts) {
+            stats.played++;
+            if (isWin) {
+                stats.wins++;
+                stats.currentStreak++;
+                if (stats.currentStreak > stats.maxStreak) {
+                    stats.maxStreak = stats.currentStreak;
+                }
+                stats.distribution[attempts] = (stats.distribution[attempts] || 0) + 1;
+            } else {
+                stats.currentStreak = 0;
+            }
+            saveStats();
+        }
+
+        function showEndgameModal(isWin) {
+            const badge = document.getElementById("endgame-badge");
+            const title = document.getElementById("endgame-title");
+
+            if (isWin) {
+                badge.textContent = `Uhádnuté na ${currentRow + 1}. pokus`;
+                badge.style.backgroundColor = "var(--color-correct)";
+                const praises = ["Výborne! Uhádol si!", "Skvelá práca!", "Paráda, trafil si!", "Výborná slovná zásoba!"];
+                title.textContent = praises[Math.min(currentRow, praises.length - 1)];
+            } else {
+                badge.textContent = "Koniec hry";
+                badge.style.backgroundColor = "#dc2626";
+                title.textContent = "Tentokrát to nevyšlo";
+            }
+
+            document.getElementById("endgame-word").textContent = targetEntry.word;
+            document.getElementById("endgame-region").textContent = targetEntry.pos;
+            document.getElementById("endgame-meaning").textContent = targetEntry.meaning;
+
+            const winPct = stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : 0;
+            document.getElementById("end-stat-played").textContent = stats.played;
+            document.getElementById("end-stat-winpct").textContent = `${winPct}%`;
+            document.getElementById("end-stat-streak").textContent = stats.currentStreak;
+
+            openModal("modal-endgame");
+        }
+
+        function openStatsModal() {
+            const winPct = stats.played > 0 ? Math.round((stats.wins / stats.played) * 100) : 0;
+            document.getElementById("stat-played").textContent = stats.played;
+            document.getElementById("stat-winpct").textContent = `${winPct}%`;
+            document.getElementById("stat-streak").textContent = stats.currentStreak;
+            document.getElementById("stat-maxstreak").textContent = stats.maxStreak;
+
+            const distContainer = document.getElementById("guess-distribution");
+            distContainer.innerHTML = "";
+            const maxVal = Math.max(1, ...Object.values(stats.distribution));
+
+            for (let i = 1; i <= MAX_GUESSES; i++) {
+                const count = stats.distribution[i] || 0;
+                const widthPct = Math.max(8, Math.round((count / maxVal) * 100));
+                const row = document.createElement("div");
+                row.className = "dist-row";
+                row.innerHTML = `
+                    <span style="width: 16px; text-align: right;">${i}</span>
+                    <div class="dist-bar-bg">
+                        <div class="dist-bar-fill" style="width: ${widthPct}%; background-color: ${count > 0 ? 'var(--color-correct)' : 'var(--color-absent)'};">
+                            ${count}
+                        </div>
+                    </div>
+                `;
+                distContainer.appendChild(row);
+            }
+
+            openModal("modal-stats");
+        }
+
+        function shareResult() {
+            const totalRows = gameOver && boardState[currentRow].join("") === targetEntry.word ? currentRow + 1 : "X";
+            let text = `SlovakWordle (${targetEntry.word}) ${totalRows}/${MAX_GUESSES}\n\n`;
+
+            const usedRows = totalRows === "X" ? MAX_GUESSES : totalRows;
+            for (let r = 0; r < usedRows; r++) {
+                const statuses = evaluateGuess(boardState[r], targetEntry.word);
+                const line = statuses.map(s => {
+                    if (s === "correct") return "🟩";
+                    if (s === "present") return "🟨";
+                    return "⬛";
+                }).join("");
+                text += line + "\n";
+            }
+
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text.trim();
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast("Výsledok skopírovaný do schránky!");
+            } catch (err) {
+                showToast("Nepodarilo sa skopírovať výsledok.");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showHint() {
+            if (!targetEntry) return;
+            const hintBanner = document.getElementById("hint-banner");
+            hintBanner.innerHTML = `💡 <strong>Slovný druh:</strong> ${targetEntry.pos}`;
+            hintBanner.classList.remove("hidden");
+            if (!hintUsed) {
+                hintUsed = true;
+                showToast("Zobrazená nápoveda slovného druhu!");
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const openModals = document.querySelectorAll(".modal-backdrop:not(.hidden)");
+            if (openModals.length > 0) {
+                if (e.key === "Escape") {
+                    openModals.forEach(m => closeModal(m.id));
+                }
+                return;
+            }
+
+            if (e.key === "Enter") {
+                e.preventDefault();
+                handleKeyInput("ENTER");
+            } else if (e.key === "Backspace" || e.key === "Delete") {
+                e.preventDefault();
+                handleKeyInput("BACKSPACE");
+            } else if (e.key.length === 1) {
+                handleKeyInput(e.key);
+            }
+        });
+
+        document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+        document.getElementById("btn-help").addEventListener("click", () => openModal("modal-help"));
+        document.getElementById("btn-stats").addEventListener("click", openStatsModal);
+        document.getElementById("btn-hint").addEventListener("click", showHint);
+        document.getElementById("btn-new-game").addEventListener("click", initNewGame);
+        document.getElementById("btn-share").addEventListener("click", shareResult);
+
+        document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+            backdrop.addEventListener("click", (e) => {
+                if (e.target === backdrop) {
+                    closeModal(backdrop.id);
+                }
+            });
+        });
+
+        window.onload = () => {
+            loadSavedData();
+            initNewGame();
+        };
+    </script>
 </body>
 </html>
